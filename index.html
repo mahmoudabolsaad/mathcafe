@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 27/11</small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 30/11</small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -988,7 +988,7 @@ function rep4Text(g, s){ const ds = attDates(g, curDate).slice(-4); const es = d
   return t + `\n\nMr. Mahmoud Abolsaad | Math Cafe`; }
 
 function folderOf(g, s){ const k = (g.name + '|' + s.name).toLowerCase(); return (DB.folders && DB.folders[k]) || DEF_FOLDERS[k] || ''; }
-function folderMsg(s, url, g){ const f = g && FORMS[g.grade]; return `السلام عليكم ورحمة الله وبركاته\n${s.boy ? 'الطالب' : 'الطالبة'}: ${s.name}\n\n📂 لينك متابعة الورق المصحح والدرجات:\n${url}` + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nاحتفظوا باللينكات دي 🙏\nMr. Mahmoud Abolsaad | Math Cafe`; }
+function folderMsg(s, url, g){ const f = g && FORMS[g.grade]; return `السلام عليكم ورحمة الله وبركاته\n${s.boy ? 'الطالب' : 'الطالبة'}: ${s.name}\n\n📂 لينك متابعة ${s.boy ? 'الطالب' : 'الطالبة'}:\n${url}\n\nهتلاقوا فيه:\n🎬 فيديوهات المراجعة والحصص — مهم ${s.boy ? 'يتفرج' : 'تتفرج'} عليها أول بأول\n📝 الورق المصحح ونموذج الإجابة\n📊 كشف الدرجات والواجبات المطلوبة` + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nاللينك ثابت وبيتحدّث لوحده — احتفظوا بيه وافتحوه كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`; }
 let trTab = 'miss', r4i = 0;
 function trRender(){ const g = cur; $('#trG').textContent = g.name;
   document.querySelectorAll('#trTabs [data-tt]').forEach(b => b.classList.toggle('on', b.dataset.tt === trTab));
