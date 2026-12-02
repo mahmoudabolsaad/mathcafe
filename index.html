@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 3/12</small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 3/12 ب</small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -652,11 +652,17 @@ function hwLog(groups){ const its = hwItems(); const titles = (its.length > 1 ? 
   groups.forEach(g => titles.forEach(t => { const k = g.id + '|' + t + '|' + curDate; if (!DB.hwLog.some(x => x.k === k)) DB.hwLog.push({k, g: g.name, t, d: curDate, s: 0}); }));
   DB.hwLog = DB.hwLog.filter(x => !x.s).concat(DB.hwLog.filter(x => x.s).slice(-300)); save(); hwFlush(); }
 let hwFlushing = false;
-async function hwFlush(){ if (hwFlushing || !HWLOG.g.startsWith('entry.') || !(DB.hwLog||[]).some(x => !x.s)) return; if (navigator.onLine === false) return; hwFlushing = true;
+function attSync(){ if (!DB.records || !DB.groups) return; DB.hwLog = DB.hwLog || []; const lim = new Date(Date.now() - 8*864e5).toISOString().slice(0,10);
+  Object.keys(DB.records).forEach(k => { const i = k.lastIndexOf('|'), gid = k.slice(0, i), d = k.slice(i + 1); if (!(d >= lim)) return;
+    const g = DB.groups.find(x => x.id === gid); if (!g) return; const r = DB.records[k];
+    const names = vidPresent(g, d).map(s => s.name).join(' ; '); if (!names || r._attSent === names) return;
+    const kk = gid + '|ATT|' + d; DB.hwLog = DB.hwLog.filter(x => !(String(x.k).startsWith(kk) && !x.s));
+    DB.hwLog.push({k: kk + '|' + Date.now(), g: g.name, d, v: 'ATT', p: names, t: '✔ حضور', s: 0}); r._attSent = names; }); }
+async function hwFlush(){ try { attSync(); } catch(e){} if (hwFlushing || !HWLOG.g.startsWith('entry.') || !(DB.hwLog||[]).some(x => !x.s)) return; if (navigator.onLine === false) return; hwFlushing = true;
   for (const x of DB.hwLog.filter(x => !x.s)) { try { const body = {[HWLOG.g]: x.g, [HWLOG.d]: x.d}; if (x.v) { body[HWLOG.v] = x.v; body[HWLOG.p] = x.p || ''; if (x.t) body[HWLOG.t] = x.t; } else body[HWLOG.t] = x.t; await fetch(HWLOG.url, {method:'POST', mode:'no-cors', body: new URLSearchParams(body)}); x.s = 1; } catch(e){ break; } }
   hwFlushing = false; save(); }
 window.addEventListener('online', () => setTimeout(hwFlush, 1500));
-setTimeout(hwFlush, 4000);
+setTimeout(hwFlush, 4000); setInterval(hwFlush, 60000);
 
 /* ---------- Session video → logged with attendees ---------- */
 function vidPresent(g, date){ const r = recOf(g, date); return g.students.filter(s => { const a = (r[s.id]||{}).att; return a === 'P' || a === 'L'; }); }
