@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 3/12 ب</small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 3/12 ج</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -299,7 +299,8 @@ $('#lg').src = LOGO;
 let storageOK = true;
 try { localStorage.setItem('__t','1'); storageOK = localStorage.getItem('__t') === '1'; localStorage.removeItem('__t'); } catch(e){ storageOK = false; }
 function load(){ try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){ storageOK = false; if (!IN_ART) showWarn(); } cloudPush(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){ storageOK = false; if (!IN_ART) showWarn(); } cloudPush(); if (typeof syMark === 'function' && !syQuiet) syMark(); }
+var syQuiet = false;
 const IN_ART = !!(window.claude && window.claude.use);
 function seed(){
   return { v:1, groups: SEED.map((g,gi)=>({ id:'g'+gi, name:g[0], grade:g[1], day:g[2],
@@ -731,6 +732,8 @@ function parseStudents(txt){ const rows = [], miss = [];
     rows.push({g, name: q[1].replace(/\s+/g, ' '), boy: /ولد|boy|^m$/i.test(sex) ? true : /بنت|girl|^f$/i.test(sex) ? false : null, phone: ph(q[3]), sphone: ph(q[4]), link}); }
   if (!rows.length) throw 'الكود مفيهوش طلبة'; return {kind:'STUDENTS', rows, miss, out:[]}; }
 function parseGrades(txt){
+  if (/^\s*MATHCAFE-SYNC/.test(txt)) { const q = (txt.split(/\r?\n/)[1] || '').split('|').map(x => x.trim());
+    if (!/^https:\/\/script\.google\.com\//.test(q[0] || '') || !q[1]) throw 'كود المزامنة مش كامل'; return {kind:'SYNC', url:q[0], k:q[1], out:[], miss:[]}; }
   if (/^\s*MATHCAFE-STUDENTS/.test(txt)) return parseStudents(txt);
   if (/^\s*MATHCAFE-FOLDERS/.test(txt)) { const map = {}; txt.split(/\r?\n/).slice(1).forEach(l => { const q = l.split('|').map(x => x.trim()); if (q.length >= 3 && /^https?:/.test(q[2])) map[nk(q[0]) + '|' + nk(q[1])] = q[2]; });
     if (!Object.keys(map).length) throw 'الكود مفيهوش لينكات'; return {kind:'FOLDERS', map, out:[], miss:[]}; }
@@ -764,6 +767,7 @@ function parseOne(txt){
 }
 $('#impG').addEventListener('click', () => { $('#gText').value=''; $('#gPrev').textContent=''; $('#gOk').disabled = true; gParsed = null; $('#mG').hidden = false; });
 $('#gText').addEventListener('input', () => { try { gParsed = parseGrades($('#gText').value);
+    if (gParsed.kind === 'SYNC') { $('#gPrev').innerHTML = '<b>☁️ ربط المزامنة مع جوجل درايف</b><br>بعد الحفظ الجهاز ده هيتزامن تلقائي مع أي جهاز تاني متربط.'; $('#gOk').disabled = false; return; }
     if (gParsed.kind === 'STUDENTS') { const nw = gParsed.rows.filter(r => !r.g.students.some(x => nk(x.name) === nk(r.name))).length;
       $('#gPrev').innerHTML = `<b>👥 طلبة: ${gParsed.rows.length}</b> (جديد ${nw} · تحديث ${gParsed.rows.length - nw})<br>` + gParsed.rows.map(r => `• ${esc(r.g.name)} – ${esc(r.name)} · ولي الأمر ${esc(r.phone || '—')} · الطالب ${esc(r.sphone || '—')}${r.link ? ' · 📚' : ''}`).join('<br>') + (gParsed.miss.length ? `<br><span style="color:var(--bad)">مش موجود: ${esc(gParsed.miss.join('، '))}</span>` : '');
       $('#gOk').disabled = false; return; }
@@ -777,6 +781,7 @@ $('#gText').addEventListener('input', () => { try { gParsed = parseGrades($('#gT
     $('#gPrev').innerHTML = `<b>${{HW:'📚 واجب',QUIZ:'📝 كويز',EXAM:'🧾 امتحان'}[gParsed.kind]}${gParsed.title ? ': ' + esc(gParsed.title) : ''}</b><br>${dateLabel(gParsed.date)} · ${gParsed.out.length} طالب · المجموعات: <b dir="ltr">${gs.map(esc).join('، ')}</b>` + (gParsed.ans ? '<br>✅ فيه لينك نموذج الإجابة' : '') + (gParsed.out.some(o => o.paper) ? `<br>📝 لينكات الورق المصحح: ${gParsed.out.filter(o => o.paper).length} طالب` : '') + (gParsed.miss.length ? `<br><span style="color:var(--bad)">أسامي مش موجودة في المجموعة: ${gParsed.miss.map(esc).join('، ')}</span>` : '');
     $('#gOk').disabled = !gParsed.out.length; } catch(e){ gParsed = null; $('#gOk').disabled = true; $('#gPrev').innerHTML = `<span style="color:var(--bad)">${esc(e)}</span>`; } });
 $('#gOk').addEventListener('click', () => { if (!gParsed) return;
+  if (gParsed.kind === 'SYNC') { SY = {url: gParsed.url, k: gParsed.k, base: 0, dirty: 0}; sySave(); $('#mG').hidden = true; toast('☁️ جاري المزامنة…'); syRun(true); return; }
   if (gParsed.kind === 'STUDENTS') { let a = 0, u = 0; DB.folders = DB.folders || {};
     gParsed.rows.forEach(r => { let st = r.g.students.find(x => nk(x.name) === nk(r.name));
       if (!st) { st = {id:'s' + Date.now() + '_' + a, name:r.name, boy:!!r.boy, phone:'', sphone:''}; r.g.students.push(st); a++; } else u++;
@@ -1297,6 +1302,36 @@ let tt; function toast(t){ let el = $('.toast'); if (!el){ el = document.createE
   el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(()=> el.hidden = true, 2200); }
 render();
 cloudInit();
+
+/* ---------- Drive sync (Google Apps Script) — linked by pasting a MATHCAFE-SYNC code ---------- */
+var SYK = KEY + '_sync'; var SY = (() => { try { return JSON.parse(localStorage.getItem(SYK)) || {}; } catch(e){ return {}; } })();
+function sySave(){ try { localStorage.setItem(SYK, JSON.stringify(SY)); } catch(e){} }
+var syTimer = null, syBusy = false, syAgain = false;
+function syMark(){ if (!SY || !SY.url) return; SY.dirty = 1; sySave(); clearTimeout(syTimer); syTimer = setTimeout(syRun, 2500); }
+function syBadge(err){ const el = $('#syncBadge'); if (!el) return; if (!SY.url) { el.textContent = ''; return; }
+  el.textContent = err ? '⚠️ المزامنة واقفة' : (SY.dirty ? '☁️ بيترفع…' : '☁️ متزامن ' + (SY.at ? new Date(SY.at).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) : '')); }
+function syLocal(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){} }
+function syRerender(){ const id = cur && cur.id; cur = DB.groups.find(g => g.id === id) || DB.groups[0]; syQuiet = true; try { render(); } finally { syQuiet = false; } }
+async function syRun(first){ if (!SY.url || navigator.onLine === false) return; if (syBusy) { syAgain = true; return; } syBusy = true;
+  try { const o = await (await fetch(SY.url + '?k=' + encodeURIComponent(SY.k) + '&_=' + Date.now())).json(); if (o.err) throw o.err;
+    let remote = null; if (o.j && o.j.length > 2) { try { remote = JSON.parse(o.j); } catch(e){} } if (remote && !remote.groups) remote = null;
+    const rt = o.t || 0;
+    if (!remote) SY.dirty = 1;
+    if (SY.dirty) {
+      if (remote && rt > (SY.base || 0)) { DB = mergeDB(DB, remote); syLocal(); syRerender(); }
+      const p = await (await fetch(SY.url, {method:'POST', body: JSON.stringify({k: SY.k, j: JSON.stringify(DB)})})).json(); if (p.err) throw p.err;
+      SY.base = p.t; SY.dirty = 0;
+    } else if (rt > (SY.base || 0)) {
+      if (!SY.base) { try { localStorage.setItem(KEY + '_pre_sync', JSON.stringify(DB)); } catch(e){} }
+      DB = remote; syLocal(); syRerender(); SY.base = rt; if (first) toast('☁️ اتجابت آخر نسخة من الدرايف');
+    }
+    SY.at = Date.now(); sySave(); syBadge(); if (first && SY.dirty === 0 && !remote) toast('☁️ اترفعت النسخة على الدرايف');
+  } catch(e){ console.warn('sync', e); syBadge(true); }
+  syBusy = false; if (syAgain) { syAgain = false; setTimeout(syRun, 500); } }
+syBadge(); if (SY.url) syRun();
+setInterval(() => { if (document.visibilityState === 'visible') syRun(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syRun(); });
+window.addEventListener('online', () => setTimeout(syRun, 1000));
 (function newCopyBanner(){
   const empty = !Object.keys(DB.records || {}).some(k => Object.keys(DB.records[k]).some(f => !f.startsWith('_'))) && !(DB.hwRes || []).length;
   if (!empty) return;
