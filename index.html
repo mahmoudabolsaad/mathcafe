@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 1/12</small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 2/12</small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -148,7 +148,7 @@ button{cursor:pointer}
     <button class="btn" id="exBtn">🧾 مكتبة الامتحانات</button>
   </div>
   <div class="stats" id="stats"></div>
-  <div id="vidBar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:12px"><span style="font-weight:700;white-space:nowrap">🎬 فيديو الحصة</span><input id="vidUrl" type="url" dir="ltr" placeholder="https://youtu.be/..." style="flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--line);border-radius:9px"><button id="vidSave" class="btn" style="white-space:nowrap">سجّل للحاضرين</button><span id="vidInfo" style="font-size:12px;color:var(--muted);width:100%"></span></div>
+  <div id="vidBar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:12px"><span style="font-weight:700;white-space:nowrap">🎬 فيديو الحصة</span><input id="vidUrl" type="url" dir="ltr" placeholder="https://youtu.be/..." style="flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--line);border-radius:9px"><button id="vidSave" class="btn" style="white-space:nowrap">سجّل للحاضرين</button><button id="vidPick" class="btn" style="white-space:nowrap;border-color:#2B7BD8;color:#1858A8">🎬 لطلاب معينين</button><span id="vidInfo" style="font-size:12px;color:var(--muted);width:100%"></span></div>
   <div class="list" id="list"></div>
   <div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" id="exp">حفظ نسخة احتياطية</button>
@@ -194,6 +194,17 @@ button{cursor:pointer}
   <label style="display:flex;gap:6px;align-items:center;font-size:14px;margin:6px 0"><input type="checkbox" id="pmHead" checked> ابدأ الرسالة بـ "السلام عليكم" واسم الطالب</label>
   <a class="big" id="pmGo" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">افتح واتساب وابعت</a>
   <p class="hint">الرسالة دي بتتبعت زي ما إنت كاتبها بالظبط – من غير واجب ولا درجات – ومش بتأثر على "لسه متبعتش".</p>
+</div></div>
+<div class="modal" id="mVid" hidden><div class="box">
+  <h3><span>🎬 فيديو لطلاب معينين</span><button class="x" data-close>×</button></h3>
+  <p class="hint">علّم على الطلاب من أي جروب. الفيديو بيتسجل في "🎬 فيديوهات الحصص" في مكتبة كل واحد فيهم بس (بيظهر بالليل)، وبعدها تقدر تبعتلهم رسالة واتساب.</p>
+  <div class="field"><label>اسم الفيديو</label><input type="text" id="vpTitle" placeholder="مثلاً: شرح Lesson 3-3 Dilation"></div>
+  <div class="field"><label>لينك الفيديو</label><input type="url" id="vpUrl" dir="ltr" placeholder="https://youtu.be/..."></div>
+  <div class="field"><label>الصف</label><div id="vpGrades" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <input type="search" id="vpQ" placeholder="🔎 دوّر على اسم طالب" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px">
+  <div id="vpList" style="display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto"></div>
+  <button class="big" id="vpSave" style="margin-top:10px">سجّل في مكتباتهم</button>
+  <div id="vpSend" style="display:flex;flex-direction:column;gap:6px;margin-top:10px"></div>
 </div></div>
 <div class="modal" id="mOb" hidden><div class="box">
   <h3><span>📬 نتايج لسه متبعتتش</span><button class="x" data-close>×</button></h3>
@@ -640,7 +651,7 @@ function hwLog(groups){ const its = hwItems(); const titles = (its.length > 1 ? 
   DB.hwLog = DB.hwLog.filter(x => !x.s).concat(DB.hwLog.filter(x => x.s).slice(-300)); save(); hwFlush(); }
 let hwFlushing = false;
 async function hwFlush(){ if (hwFlushing || !HWLOG.g.startsWith('entry.') || !(DB.hwLog||[]).some(x => !x.s)) return; if (navigator.onLine === false) return; hwFlushing = true;
-  for (const x of DB.hwLog.filter(x => !x.s)) { try { const body = {[HWLOG.g]: x.g, [HWLOG.d]: x.d}; if (x.v) { body[HWLOG.v] = x.v; body[HWLOG.p] = x.p || ''; } else body[HWLOG.t] = x.t; await fetch(HWLOG.url, {method:'POST', mode:'no-cors', body: new URLSearchParams(body)}); x.s = 1; } catch(e){ break; } }
+  for (const x of DB.hwLog.filter(x => !x.s)) { try { const body = {[HWLOG.g]: x.g, [HWLOG.d]: x.d}; if (x.v) { body[HWLOG.v] = x.v; body[HWLOG.p] = x.p || ''; if (x.t) body[HWLOG.t] = x.t; } else body[HWLOG.t] = x.t; await fetch(HWLOG.url, {method:'POST', mode:'no-cors', body: new URLSearchParams(body)}); x.s = 1; } catch(e){ break; } }
   hwFlushing = false; save(); }
 window.addEventListener('online', () => setTimeout(hwFlush, 1500));
 setTimeout(hwFlush, 4000);
@@ -655,6 +666,45 @@ $('#vidSave').addEventListener('click', () => { const v = $('#vidUrl').value.tri
   DB.hwLog = DB.hwLog || []; const k = cur.id + '|VID|' + curDate; DB.hwLog = DB.hwLog.filter(x => !(x.k === k && !x.s));
   DB.hwLog.push({k: k + '|' + Date.now(), g: cur.name, d: curDate, v, p: pres.map(s => s.name).join(' ; '), s: 0});
   save(); vidRender(); hwFlush(); toast(`🎬 اتسجل الفيديو لـ ${pres.length} طالب حاضر`); });
+
+/* ---------- Video for selected students (any groups) ---------- */
+let vpSel = new Set(), vpGrade = '', vpDone = null;
+function vpKey(g, s){ return g.id + '|' + s.id; }
+function vpDraw(){
+  const grades = [...new Set(DB.groups.map(g => g.grade))];
+  $('#vpGrades').innerHTML = ['', ...grades].map(x => `<button class="chip${x===vpGrade?' on':''}" data-vg="${esc(x)}">${x?esc(x):'الكل'}</button>`).join('');
+  const q = $('#vpQ').value.trim().toLowerCase();
+  const gs = DB.groups.filter(g => (!vpGrade || g.grade === vpGrade) && g.students.length);
+  $('#vpList').innerHTML = gs.map(g => { const st = g.students.filter(s => !q || s.name.toLowerCase().includes(q)); if (!st.length) return '';
+    const all = st.every(s => vpSel.has(vpKey(g, s)));
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:6px 10px"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" data-vga="${g.id}" ${all?'checked':''}> ${esc(g.name)} <small style="color:var(--muted);font-weight:400">${esc(g.grade)}</small></label>
+      <div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px">${st.map(s => `<label style="display:flex;gap:4px;align-items:center;font-size:14px" dir="ltr"><input type="checkbox" data-vs="${vpKey(g, s)}" ${vpSel.has(vpKey(g, s))?'checked':''}> ${esc(s.name)}</label>`).join('')}</div></div>`; }).join('') || '<p class="hint">مفيش طلاب.</p>';
+  $('#vpSave').textContent = vpSel.size ? `سجّل في مكتبات ${vpSel.size} طالب` : 'سجّل في مكتباتهم';
+}
+function vpMsg(s, t, v){ return `السلام عليكم ورحمة الله وبركاته\n${s.boy ? 'الطالب' : 'الطالبة'}: ${s.name}\n\n🎬 ${t || 'فيديو جديد'}\n${v}\n\nالفيديو اتضاف كمان في مكتبة ${s.boy ? 'الطالب' : 'الطالبة'} 📚\nMr. Mahmoud Abolsaad | Math Cafe`; }
+function vpSendDraw(){ if (!vpDone) { $('#vpSend').innerHTML = ''; return; }
+  $('#vpSend').innerHTML = `<p class="hint" style="margin:0">✓ اتسجل. ابعت الرسالة لكل واحد (اللي بعته بيتعلّم عليه):</p>` + vpDone.list.map((x, i) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding:4px 0"><span style="flex:1;min-width:140px" dir="ltr">${esc(x.s.name)} <small style="color:var(--muted)">${esc(x.g.name)}</small></span>
+    ${x.s.phone ? `<a class="btn wa" target="_blank" rel="noopener" data-vpi="${i}p" href="${esc(waTo(x.s.phone, vpMsg(x.s, vpDone.t, vpDone.v)))}">${x.p?'✓ ':''}ولي الأمر</a>` : ''}
+    ${x.s.sphone ? `<a class="btn wa" target="_blank" rel="noopener" data-vpi="${i}s" href="${esc(waTo(x.s.sphone, vpMsg(x.s, vpDone.t, vpDone.v)))}">${x.st?'✓ ':''}الطالب</a>` : ''}
+    ${!x.s.phone && !x.s.sphone ? '<small style="color:var(--muted)">مفيش رقم</small>' : ''}</div>`).join(''); }
+$('#vidPick').addEventListener('click', () => { vpSel = new Set(); vpDone = null; vpGrade = cur.grade || ''; $('#vpQ').value = ''; $('#vpUrl').value = $('#vidUrl').value.trim(); $('#vpTitle').value = ''; $('#mVid').hidden = false; vpDraw(); vpSendDraw(); });
+$('#vpQ').addEventListener('input', vpDraw);
+$('#vpGrades').addEventListener('click', ev => { const b = ev.target.closest('[data-vg]'); if (!b) return; vpGrade = b.dataset.vg; vpDraw(); });
+$('#vpList').addEventListener('change', ev => { const t = ev.target;
+  if (t.dataset.vs) { t.checked ? vpSel.add(t.dataset.vs) : vpSel.delete(t.dataset.vs); }
+  if (t.dataset.vga) { const g = DB.groups.find(x => x.id === t.dataset.vga); const q = $('#vpQ').value.trim().toLowerCase();
+    g.students.filter(s => !q || s.name.toLowerCase().includes(q)).forEach(s => t.checked ? vpSel.add(vpKey(g, s)) : vpSel.delete(vpKey(g, s))); }
+  vpDraw(); });
+$('#vpSave').addEventListener('click', () => { const v = $('#vpUrl').value.trim(), t = $('#vpTitle').value.trim();
+  if (!/^https?:\/\//.test(v)) { toast('حط لينك الفيديو الأول'); return; }
+  if (!vpSel.size) { toast('علّم على طالب واحد على الأقل'); return; }
+  const list = []; DB.groups.forEach(g => g.students.forEach(s => { if (vpSel.has(vpKey(g, s))) list.push({g, s}); }));
+  const d = todayISO(); DB.hwLog = DB.hwLog || [];
+  DB.groups.forEach(g => { const ns = list.filter(x => x.g === g).map(x => x.s.name); if (!ns.length) return;
+    DB.hwLog.push({k: g.id + '|VIDX|' + d + '|' + Date.now(), g: g.name, d, v, p: ns.join(' ; '), t: t ? '🎬 ' + t : '', s: 0}); });
+  save(); hwFlush(); vpDone = {v, t, list}; vpSendDraw(); toast(`🎬 اتسجل الفيديو لـ ${list.length} طالب`); });
+$('#vpSend').addEventListener('click', ev => { const a = ev.target.closest('[data-vpi]'); if (!a || !vpDone) return; const i = parseInt(a.dataset.vpi), w = a.dataset.vpi.slice(-1);
+  const x = vpDone.list[i]; if (w === 'p') x.p = 1; else x.st = 1; setTimeout(vpSendDraw, 300); });
 
 /* ---------- Import homework grades ---------- */
 let gParsed = null;
