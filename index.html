@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 2/12 ب</small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 3/12</small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -716,7 +716,16 @@ function parseLib(lines){
     if (grade && title && link) items.push({grade, t:title, l:link, a:ans||''}); }
   return items;
 }
+function parseStudents(txt){ const rows = [], miss = [];
+  for (const l of txt.split(/\r?\n/).slice(1)) { if (/^\s*END/.test(l)) break; if (!l.trim()) continue;
+    const q = l.split('|').map(x => x.trim()); if (q.length < 2 || !q[0] || !q[1]) continue;
+    const g = DB.groups.find(x => nk(x.name) === nk(q[0])); if (!g) { miss.push(q[0] + ' | ' + q[1] + ' (الجروب مش موجود)'); continue; }
+    const ph = t => String(t||'').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9+]/g, '');
+    const sex = q[2] || '', link = q.find(x => /^https?:/.test(x)) || '';
+    rows.push({g, name: q[1].replace(/\s+/g, ' '), boy: /ولد|boy|^m$/i.test(sex) ? true : /بنت|girl|^f$/i.test(sex) ? false : null, phone: ph(q[3]), sphone: ph(q[4]), link}); }
+  if (!rows.length) throw 'الكود مفيهوش طلبة'; return {kind:'STUDENTS', rows, miss, out:[]}; }
 function parseGrades(txt){
+  if (/^\s*MATHCAFE-STUDENTS/.test(txt)) return parseStudents(txt);
   if (/^\s*MATHCAFE-FOLDERS/.test(txt)) { const map = {}; txt.split(/\r?\n/).slice(1).forEach(l => { const q = l.split('|').map(x => x.trim()); if (q.length >= 3 && /^https?:/.test(q[2])) map[nk(q[0]) + '|' + nk(q[1])] = q[2]; });
     if (!Object.keys(map).length) throw 'الكود مفيهوش لينكات'; return {kind:'FOLDERS', map, out:[], miss:[]}; }
   const all = txt.split(/\r?\n/), starts = all.map((l,i) => /^\s*MATHCAFE-(HW|QUIZ|EXAM)\b/.test(l) ? i : -1).filter(i => i >= 0);
@@ -749,6 +758,9 @@ function parseOne(txt){
 }
 $('#impG').addEventListener('click', () => { $('#gText').value=''; $('#gPrev').textContent=''; $('#gOk').disabled = true; gParsed = null; $('#mG').hidden = false; });
 $('#gText').addEventListener('input', () => { try { gParsed = parseGrades($('#gText').value);
+    if (gParsed.kind === 'STUDENTS') { const nw = gParsed.rows.filter(r => !r.g.students.some(x => nk(x.name) === nk(r.name))).length;
+      $('#gPrev').innerHTML = `<b>👥 طلبة: ${gParsed.rows.length}</b> (جديد ${nw} · تحديث ${gParsed.rows.length - nw})<br>` + gParsed.rows.map(r => `• ${esc(r.g.name)} – ${esc(r.name)} · ولي الأمر ${esc(r.phone || '—')} · الطالب ${esc(r.sphone || '—')}${r.link ? ' · 📚' : ''}`).join('<br>') + (gParsed.miss.length ? `<br><span style="color:var(--bad)">مش موجود: ${esc(gParsed.miss.join('، '))}</span>` : '');
+      $('#gOk').disabled = false; return; }
     if (gParsed.kind === 'FOLDERS') { $('#gPrev').innerHTML = `<b>📂 لينكات فولدرات أولياء الأمور: ${Object.keys(gParsed.map).length} طالب</b>`; $('#gOk').disabled = false; return; }
     if (gParsed.kind === 'FILES') { const sum = arr => { const by = {}; arr.forEach(i => by[i.grade] = (by[i.grade]||0)+1); return Object.entries(by).map(([g,n]) => `${esc(g)} (${n})`).join('، '); };
       $('#gPrev').innerHTML = (gParsed.lib.length ? `<b>📚 واجبات:</b> ${gParsed.lib.length} – ${sum(gParsed.lib)}<br>` : '') + (gParsed.study.length ? `<b>📘 ملفات مذاكرة:</b> ${gParsed.study.length} – ${sum(gParsed.study)}<br>` : '') + ((gParsed.exams||[]).length ? `<b>🧾 امتحانات:</b> ${gParsed.exams.length} – ${sum(gParsed.exams)}` : '');
@@ -759,6 +771,12 @@ $('#gText').addEventListener('input', () => { try { gParsed = parseGrades($('#gT
     $('#gPrev').innerHTML = `<b>${{HW:'📚 واجب',QUIZ:'📝 كويز',EXAM:'🧾 امتحان'}[gParsed.kind]}${gParsed.title ? ': ' + esc(gParsed.title) : ''}</b><br>${dateLabel(gParsed.date)} · ${gParsed.out.length} طالب · المجموعات: <b dir="ltr">${gs.map(esc).join('، ')}</b>` + (gParsed.ans ? '<br>✅ فيه لينك نموذج الإجابة' : '') + (gParsed.out.some(o => o.paper) ? `<br>📝 لينكات الورق المصحح: ${gParsed.out.filter(o => o.paper).length} طالب` : '') + (gParsed.miss.length ? `<br><span style="color:var(--bad)">أسامي مش موجودة في المجموعة: ${gParsed.miss.map(esc).join('، ')}</span>` : '');
     $('#gOk').disabled = !gParsed.out.length; } catch(e){ gParsed = null; $('#gOk').disabled = true; $('#gPrev').innerHTML = `<span style="color:var(--bad)">${esc(e)}</span>`; } });
 $('#gOk').addEventListener('click', () => { if (!gParsed) return;
+  if (gParsed.kind === 'STUDENTS') { let a = 0, u = 0; DB.folders = DB.folders || {};
+    gParsed.rows.forEach(r => { let st = r.g.students.find(x => nk(x.name) === nk(r.name));
+      if (!st) { st = {id:'s' + Date.now() + '_' + a, name:r.name, boy:!!r.boy, phone:'', sphone:''}; r.g.students.push(st); a++; } else u++;
+      if (r.phone) st.phone = r.phone; if (r.sphone) st.sphone = r.sphone; if (r.boy !== null) st.boy = r.boy;
+      if (r.link) DB.folders[nk(r.g.name) + '|' + nk(st.name)] = r.link; });
+    save(); $('#mG').hidden = true; render(); toast(`👥 اتضاف ${a} طالب واتحدث ${u}`); return; }
   if (gParsed.kind === 'FOLDERS') { DB.folders = Object.assign({}, DB.folders, gParsed.map); save(); $('#mG').hidden = true; render(); toast(`اتحفظت لينكات ${Object.keys(gParsed.map).length} طالب`); return; }
   if (gParsed.kind === 'FILES') { [['lib', gParsed.lib], ['study', gParsed.study], ['exams', gParsed.exams || []]].forEach(([key, arr]) => { DB[key] = DB[key] || [];
       arr.forEach(i => { const k = DB[key].findIndex(x => x.grade === i.grade && x.t.toLowerCase() === i.t.toLowerCase()); if (k >= 0) DB[key][k] = i; else DB[key].push(i); }); });
