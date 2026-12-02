@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 2/12</small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 2/12 ب</small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -348,6 +348,8 @@ function dateLabel(iso){ if (!iso) return 'واجب متصحح (من غير تا
 function recOf(g, date){ const k = g.id+'|'+date; if (!DB.records[k]) DB.records[k] = {_max:10}; return DB.records[k]; }
 function entry(r, s){ if (!r[s.id]) r[s.id] = {}; return r[s.id]; }
 const hwKey = t => String(t||'').trim().toLowerCase();
+const nk = t => String(t||'').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00A0]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+const nkPair = k => String(k||'').split('|').map(nk).join('|');
 function hwAssigned(g, before){ const out = [], seen = new Set();
   Object.keys(DB.records).filter(k => k.startsWith(g.id+'|')).map(k => k.slice(g.id.length+1)).filter(d => d < before).sort().forEach(d => { const h = DB.records[g.id+'|'+d]._hw; if (!h) return;
     const its = h.items && h.items.length ? h.items : (h.t || h.l ? [{t: h.t || 'واجب الحصة', l: h.l}] : []);
@@ -715,7 +717,7 @@ function parseLib(lines){
   return items;
 }
 function parseGrades(txt){
-  if (/^\s*MATHCAFE-FOLDERS/.test(txt)) { const map = {}; txt.split(/\r?\n/).slice(1).forEach(l => { const q = l.split('|').map(x => x.trim()); if (q.length >= 3 && /^https?:/.test(q[2])) map[(q[0] + '|' + q[1]).toLowerCase()] = q[2]; });
+  if (/^\s*MATHCAFE-FOLDERS/.test(txt)) { const map = {}; txt.split(/\r?\n/).slice(1).forEach(l => { const q = l.split('|').map(x => x.trim()); if (q.length >= 3 && /^https?:/.test(q[2])) map[nk(q[0]) + '|' + nk(q[1])] = q[2]; });
     if (!Object.keys(map).length) throw 'الكود مفيهوش لينكات'; return {kind:'FOLDERS', map, out:[], miss:[]}; }
   const all = txt.split(/\r?\n/), starts = all.map((l,i) => /^\s*MATHCAFE-(HW|QUIZ|EXAM)\b/.test(l) ? i : -1).filter(i => i >= 0);
   if (starts.length > 1) { const blocks = starts.map((s,j) => parseOne(all.slice(s, starts[j+1]).join('\n')));
@@ -738,8 +740,8 @@ function parseOne(txt){
   lines.slice(h+1).forEach(l => { if (l.startsWith('END')) return; let [n, sc, st, ...nt] = l.split('|').map(s => s.trim());
     let gname = ''; if ((n||'').includes('@')) { [n, gname] = n.split('@').map(s => s.trim()); }
     const hits = [];
-    DB.groups.forEach(g => { if (gname && g.name.toLowerCase() !== gname.toLowerCase()) return;
-      const s = g.students.find(x => x.name.toLowerCase() === (n||'').toLowerCase()); if (s) hits.push({g, s}); });
+    DB.groups.forEach(g => { if (gname && nk(g.name) !== nk(gname)) return;
+      const s = g.students.find(x => nk(x.name) === nk(n)); if (s) hits.push({g, s}); });
     if (hits.length !== 1) { miss.push(n + (hits.length > 1 ? ' (موجود في أكتر من مجموعة)' : '')); return; }
     const paper = nt.find(x => /^https?:\/\//.test(x)) || ''; nt = nt.filter(x => x !== paper);
     out.push({g: hits[0].g, s: hits[0].s, sc, st: ['D','H','N'].includes(st) ? st : '', note: nt.join(' | '), paper}); });
@@ -1037,7 +1039,8 @@ function rep4Text(g, s){ const ds = attDates(g, curDate).slice(-4); const es = d
   if (notes.length) t += `\n💬 ملاحظات: ${notes.join(' · ')}`;
   return t + `\n\nMr. Mahmoud Abolsaad | Math Cafe`; }
 
-function folderOf(g, s){ const k = (g.name + '|' + s.name).toLowerCase(); return (DB.folders && DB.folders[k]) || DEF_FOLDERS[k] || ''; }
+function folderOf(g, s){ const k = nk(g.name) + '|' + nk(s.name), F = DB.folders || {}; if (F[k]) return F[k];
+  for (const x in F) if (nkPair(x) === k) return F[x]; return DEF_FOLDERS[k] || ''; }
 function folderMsg(s, url, g, who){ const f = g && FORMS[g.grade], b = s.boy;
   if (who === 's') return `أهلاً ${s.name} 👋\n\n📚 دي مكتبتك:\n${url}\n\nهتلاقي فيها:\n🎬 فيديوهات المراجعة والحصص — مهم ${b ? 'تتفرج' : 'تتفرجي'} عليها أول بأول\n📝 ورقك المصحح ونموذج الإجابة\n🧪 الامتحانات المصححة\n📊 كشف درجاتك والواجبات المطلوبة منك` + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nالمكتبة ثابتة وبتتحدّث لوحدها — ${b ? 'احتفظ' : 'احتفظي'} باللينك ${b ? 'وافتحه' : 'وافتحيه'} كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`;
   return `السلام عليكم ورحمة الله وبركاته\n${b ? 'الطالب' : 'الطالبة'}: ${s.name}\n\n📚 مكتبة ${b ? 'الطالب' : 'الطالبة'}:\n${url}\n\nهتلاقوا فيها:\n🎬 فيديوهات المراجعة والحصص — مهم ${b ? 'يتفرج' : 'تتفرج'} عليها أول بأول\n📝 الواجبات المصححة ونموذج الإجابة\n🧪 الامتحانات المصححة\n📊 كشف الدرجات والواجبات المطلوبة` + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nالمكتبة ثابتة وبتتحدّث لوحدها — احتفظوا باللينك وافتحوه كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`; }
