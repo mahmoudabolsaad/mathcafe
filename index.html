@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 3/12 ي</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 4/12 أ</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1117,7 +1117,7 @@ function trRender(){ const g = cur; $('#trG').textContent = g.name;
       <div class="navs"><button class="btn" id="r4Prev">→ السابق</button><button class="btn primary" id="r4Next">التالي ←</button></div>
       <button class="btn" id="r4Done" style="width:100%;margin-top:8px">✔ خلصت تقارير الجروب (ابدأ عدّ 4 حصص جديدة)</button>` : ''); }
   if (trTab === 'fold') { const rows = g.students.map(s => ({s, u: folderOf(g, s)}));
-    h = `<p class="hint">مكتبة ثابتة لكل طالب: الواجبات والامتحانات المصححة والفيديوهات وكشف الدرجات. ابعتها مرة واحدة لولي الأمر أو للطالب.</p>` + rows.map(({s, u}) => `<div class="erow" style="grid-template-columns:1fr auto auto auto;padding:6px 0;border-bottom:1px solid var(--line)"><b dir="ltr">${esc(s.name)}</b>` +
+    h = `<p class="hint">مكتبة ثابتة لكل طالب: الواجبات والامتحانات المصححة والفيديوهات وكشف الدرجات. ابعتها مرة واحدة لولي الأمر أو للطالب.</p>` + rows.map(({s, u}) => `<div class="erow" style="grid-template-columns:1fr auto auto auto auto;padding:6px 0;border-bottom:1px solid var(--line)"><b dir="ltr">${esc(s.name)}</b>` + (portalOf(g, s) ? `<a class="btn" target="_blank" href="${esc(portalOf(g, s))}" title="صفحته على الموقع">🌐</a>` : `<span></span>`) +
       (u ? `<a class="btn" target="_blank" href="${esc(u)}">افتح</a><a class="btn wa" target="_blank" href="${esc(waTo(s.phone, folderMsg(s, u, g, 'p')))}">👨‍👩‍👧 ولي الأمر</a><a class="btn wa" target="_blank" href="${esc(waTo(s.sphone, folderMsg(s, u, g, 's')))}">🧑‍🎓 الطالب</a>` : `<span class="hint" style="grid-column:span 3">لسه متعملش مكتبة</span>`) + `</div>`).join(''); }
   $('#trBody').innerHTML = h;
   if (trTab === 'rep4' && $('#r4Text')) { const upd = () => $('#r4Wa').href = waTo(g.students[r4i].phone, $('#r4Text').value); upd(); $('#r4Text').addEventListener('input', upd); }
