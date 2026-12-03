@@ -67,13 +67,13 @@ function render(){
     const exi=(D.exams||[]).filter(e=>new Date().toISOString().slice(0,10)<=e.until&&Date.now()<Date.parse(e.end)).map(e=>{const live=Date.now()>=Date.parse(e.start);return `<div class="item ex"><div class="t">🧾 Exam · ${esc(e.t)}<span class="tag ex">${live?'🔴 شغال دلوقتي':'🆕 امتحان جديد'}</span><small>${live?'آخر ميعاد للرفع الساعة 12 بالليل':'⏰ '+esc(e.when)}</small></div>${live?`<a class="b" target="_blank" href="${esc(e.l||D.folder)}">افتح الامتحان</a>${D.form?`<a class="b p" target="_blank" href="${esc(D.form)}">📤 ارفعه</a>`:''}`:''}</div>`}).join('');
     h+='<h3>⏳ مطلوب منك</h3>'+exi+((D.pend||[]).length?D.pend.map(x=>`<div class="item${x.new?' nw':''}"><div class="t">${esc(x.t)}${x.new?'<span class="tag">🆕 جديد</span>':''}</div>${x.l?`<a class="b" target="_blank" href="${esc(x.l)}">افتح الواجب</a>`:''}${D.form?`<a class="b p" target="_blank" href="${esc(D.form)}">📤 ارفعه</a>`:''}</div>`).join(''):(exi?'':'<div class="empty">مفيش واجبات متأخرة عليك 👏</div>'));
     const hw=g.filter(x=>x.k==='HW');
-    h+='<h3>✅ اتصحح</h3>'+(hw.length?hw.map(row).join(''):'<div class="empty">لسه مفيش واجبات متصححة</div>');
+    h+='<h3>✅ اتصحح</h3>'+(hw.length?hw.map(row).join(''):'<div class="empty">لم يتم حل أي واجب حتى الآن ✍️</div>');
   } else if(tab==='gr'){
     h+=(D.kashf?`<div class="item"><div class="t" style="direction:rtl;text-align:start">📊 كشف الدرجات كامل</div><a class="b p" target="_blank" href="${esc(D.kashf)}">افتح الكشف</a></div>`:'');
     ['EXAM','QUIZ','HW'].forEach(k=>{const r=g.filter(x=>x.k===k);if(r.length)h+=`<h3>${KIND[k]}ات</h3>`+r.map(row).join('')});
     const qz=(D.att||[]).filter(x=>x.q!==''&&x.q!=null);
     if(qz.length)h+='<h3>كويزات الحصة</h3>'+qz.map(x=>{const p=pct({sc:x.q,max:x.qm});return `<div class="item"><div class="t" style="direction:rtl;text-align:start">${fd(x.d)}</div><span class="sc ${cls(p)}">${esc(x.q)}<small style="opacity:.7"> من ${esc(x.qm)}</small></span></div>`}).join('');
-    if(!g.length&&!qz.length)h+='<div class="empty">لسه مفيش درجات</div>';
+    if(!g.length&&!qz.length)h+='<div class="empty">لم يتم حل أي واجب أو امتحان حتى الآن ✍️</div>';
   } else if(tab==='vd'){
     h+=(D.vids||[]).length?D.vids.map(v=>`<div class="item"><div class="t">${esc(v.t)}${v.d?`<small>${fd(v.d)}</small>`:''}</div><a class="b p" target="_blank" href="${esc(v.v)}">▶ اتفرج</a></div>`).join(''):'<div class="empty">لسه مفيش فيديوهات</div>';
   } else {
