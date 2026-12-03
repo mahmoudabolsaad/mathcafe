@@ -81,12 +81,11 @@ function render(){
   } else {
     h+=at.length?'<div class="att">'+at.slice().reverse().map(x=>`<div><span>${fd(x.d)}</span><span class="${esc(x.a)}">${x.a==='P'?'حاضر':x.a==='L'?'متأخر':x.a==='A'?'غائب':'—'}</span></div>`).join('')+'</div>':'<div class="empty">لسه مفيش حضور متسجل</div>';
   }
-  h+=`<div style="text-align:center;margin-top:18px"><a class="b" target="_blank" href="${esc(D.folder)}">📚 افتح مكتبتك على الدرايف</a></div>`;
   $('pane').innerHTML=h;
 }
 function exams(){const now=Date.now(),today=new Date().toISOString().slice(0,10);
   return (D.exams||[]).filter(e=>today<=e.until).map(e=>{const st=Date.parse(e.start),en=Date.parse(e.end);
-    if(now<st)return `<div class="exb"><b>🧾 امتحان أونلاين · <bdi dir="ltr">${esc(e.t)}</bdi> <span class="tag" style="background:#fff;color:#7B2FF7;display:inline-block">🆕 جديد</span></b><span>⏰ ${esc(e.when)}</span><span>الامتحان هينزل في مكتبتك قبل الميعاد بشوية — حل في ورقة وصوّرها وارفعها قبل الساعة 12</span><div class="r"><a target="_blank" href="${esc(D.folder)}">📚 افتح مكتبتك</a></div></div>`;
+    if(now<st)return `<div class="exb"><b>🧾 امتحان أونلاين · <bdi dir="ltr">${esc(e.t)}</bdi> <span class="tag" style="background:#fff;color:#7B2FF7;display:inline-block">🆕 جديد</span></b><span>⏰ ${esc(e.when)}</span><span>الامتحان هيظهر هنا في صفحتك أول ما يبدأ — حل في ورقة وصوّرها وارفعها قبل الساعة 12</span></div>`;
     if(now<en)return `<div class="exb live"><b>🔴 امتحان أونلاين · <bdi dir="ltr">${esc(e.t)}</bdi> — شغال دلوقتي</b><span>آخر ميعاد للرفع الساعة 12 بالليل</span><div class="r"><a target="_blank" href="${esc(e.l||D.folder)}">🧾 افتح الامتحان</a>${D.form?`<a target="_blank" href="${esc(D.form)}">📤 ارفع الإجابة</a>`:''}</div></div>`;
     return `<div class="exb done"><b>✅ امتحان أونلاين · <bdi dir="ltr">${esc(e.t)}</bdi> — خلص</b><span>النتيجة ونموذج الإجابة هينزلوا في صفحتك ومكتبتك</span></div>`}).join('')}
 setInterval(()=>{if(D)$('up').innerHTML=exams()+(D.form?`<a class="upb" target="_blank" href="${esc(D.form)}">📤 ارفع الواجب من هنا</a>`:'')},60000);
