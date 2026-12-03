@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 3/12 ز</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 3/12 ح</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1082,7 +1082,7 @@ function folderMsg(s, url, g, who){ const f0 = g && FORMS[g.grade], b = s.boy, p
   const f = f0; const web = (pu && DB.portalOn) ? `\n\n🌐 ${who === 's' ? 'صفحتك' : 'صفحة ' + (b ? 'الطالب' : 'الطالبة')} على موقع Math Cafe (الدرجات والحضور والواجبات والفيديوهات):\n${pu}` : '';
   if (who === 's' && pu && DB.portalOn) return `السلام عليكم ورحمة الله وبركاته\n${b ? 'الطالب' : 'الطالبة'}: ${s.name}\n\nلو سمحت ${b ? 'تابع' : 'تابعي'} درجاتك وواجباتك من اللينك ده 👇\n🌐 ${pu}` + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nMr. Mahmoud Abolsaad | Math Cafe`;
   if (who === 's') return `أهلاً ${s.name} 👋\n\n📚 دي مكتبتك:\n${url}\n\nهتلاقي فيها:\n🎬 فيديوهات المراجعة والحصص — مهم ${b ? 'تتفرج' : 'تتفرجي'} عليها أول بأول\n📝 ورقك المصحح ونموذج الإجابة\n🧪 الامتحانات المصححة\n📊 كشف درجاتك والواجبات المطلوبة منك` + web + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nالمكتبة ثابتة وبتتحدّث لوحدها — ${b ? 'احتفظ' : 'احتفظي'} باللينك ${b ? 'وافتحه' : 'وافتحيه'} كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`;
-  if (pu && DB.portalOn) return `السلام عليكم ورحمة الله وبركاته\n${b ? 'الطالب' : 'الطالبة'}: ${s.name}\n\nلو سمحت نتابع أولادنا من اللينك ده 👇\n🌐 ${pu}\n\nMr. Mahmoud Abolsaad | Math Cafe`;
+  if (pu && DB.portalOn) return `السلام عليكم ورحمة الله وبركاته\n${b ? 'الطالب' : 'الطالبة'}: ${s.name}\n\nبعيد الرسالة دي لكل أولياء الأمور للأهمية، لأن في ناس ما خدتش بالها من الرسالة اللي فاتت 🙏\n\nلو سمحت نتابع أولادنا من اللينك ده 👇\n🌐 ${pu}\n\nMr. Mahmoud Abolsaad | Math Cafe`;
   return `السلام عليكم ورحمة الله وبركاته\n${b ? 'الطالب' : 'الطالبة'}: ${s.name}\n\n📚 مكتبة ${b ? 'الطالب' : 'الطالبة'}:\n${url}\n\nهتلاقوا فيها:\n🎬 فيديوهات المراجعة والحصص — مهم ${b ? 'يتفرج' : 'تتفرج'} عليها أول بأول\n📝 الواجبات المصححة ونموذج الإجابة\n🧪 الامتحانات المصححة\n📊 كشف الدرجات والواجبات المطلوبة` + web + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nالمكتبة ثابتة وبتتحدّث لوحدها — احتفظوا باللينك وافتحوه كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`; }
 let trTab = 'miss', r4i = 0;
 function trRender(){ const g = cur; $('#trG').textContent = g.name;
