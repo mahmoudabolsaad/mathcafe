@@ -13,7 +13,7 @@ header img{width:76px;height:76px;border-radius:50%;background:#fff;border:3px s
 .honor .h1{font-family:"Aref Ruqaa",Cairo,serif;font-weight:700;font-size:clamp(24px,7.2vw,42px);line-height:1.3;text-shadow:0 2px 0 #fff8}.honor .h2{font-size:14px;font-weight:700;margin-top:4px}
 .hi{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 16px #0e3a6b18;border-inline-start:5px solid #F2B84B}
 .hi1{font-size:19px;font-weight:800;color:var(--navy)}.hi2{font-size:12.5px;color:var(--muted);direction:ltr;text-align:right}
-.mot{margin-top:8px;font-weight:700;font-size:14.5px;color:#7a4b00;background:#FFF6E0;border-radius:10px;padding:8px 12px}
+.mot:empty{display:none}.mot{margin-top:8px;font-weight:700;font-size:14.5px;color:#7a4b00;background:#FFF6E0;border-radius:10px;padding:8px 12px}
 .wrap{max-width:860px;margin:0 auto;padding:16px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .st{background:#fff;border-radius:14px;padding:12px 10px;text-align:center;box-shadow:0 3px 12px #0e3a6b12}.st b{display:block;font-size:24px;color:var(--navy);line-height:1.2}.st span{font-size:12.5px;color:var(--muted)}
@@ -52,7 +52,8 @@ const pct=g=>{const a=num(g.sc),b=num(g.max);return isFinite(a)&&isFinite(b)&&b>
 const cls=p=>p==null?'m':p>=75?'g':p>=50?'m':'l';
 const fd=d=>{if(!d)return'';const x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})};
 let D=null,tab='hw';
-function mot(avg,np){const y=(m,f)=>D.b===false?f:m;
+function mot(avg,np){const y=(m,f)=>D.b===false?f:m;const S1=/senior|^s/i.test(String(D.grade||'')+' '+String(D.g||'').replace(/^.*\b(senior).*$/i,'senior'));
+  if(S1&&np===0)return '';
   if(avg!=null&&avg>=85&&np===0)return '🌟 مستواك ممتاز ومفيش ولا واجب متأخر — '+y('أنت بطل','أنتِ بطلة')+'، كمّل'+y('','ي')+' كده!';
   if(avg!=null&&avg>=85)return '🌟 درجاتك ممتازة ('+avg+'%) — خلّص'+y('','ي')+' الواجبات اللي فاضلة وتبقى في القمة 💪';
   if(np===0)return '👏 مفيش عليك ولا واجب متأخر — برافو عليك'+y('','ي')+'!';
@@ -68,7 +69,7 @@ function render(){
   let h='';
   if(tab==='hw'){
     const exi=(D.exams||[]).filter(e=>new Date().toISOString().slice(0,10)<=e.until&&Date.now()<Date.parse(e.end)).map(e=>{const live=Date.now()>=Date.parse(e.start);return `<div class="item ex"><div class="t">🧾 Exam · ${esc(e.t)}<span class="tag ex">${live?'🔴 شغال دلوقتي':'🆕 امتحان جديد'}</span><small>${live?'آخر ميعاد للرفع الساعة 12 بالليل':'⏰ '+esc(e.when)}</small></div>${live?`<a class="b" target="_blank" href="${esc(e.l||D.folder)}">افتح الامتحان</a>${D.form?`<a class="b p" target="_blank" href="${esc(D.form)}">📤 ارفعه</a>`:''}`:''}</div>`}).join('');
-    h+='<h3>⏳ مطلوب منك</h3>'+exi+((D.pend||[]).length?D.pend.map(x=>`<div class="item${x.new?' nw':''}"><div class="t">${esc(x.t)}${x.new?'<span class="tag">🆕 جديد</span>':''}</div>${x.l?`<a class="b" target="_blank" href="${esc(x.l)}">افتح الواجب</a>`:''}${D.form?`<a class="b p" target="_blank" href="${esc(D.form)}">📤 ارفعه</a>`:''}</div>`).join(''):(exi?'':'<div class="empty">مفيش واجبات متأخرة عليك 👏</div>'));
+    h+='<h3>⏳ مطلوب منك</h3>'+exi+((D.pend||[]).length?D.pend.map(x=>`<div class="item${x.new?' nw':''}"><div class="t">${esc(x.t)}${x.new?'<span class="tag">🆕 جديد</span>':''}</div>${x.l?`<a class="b" target="_blank" href="${esc(x.l)}">افتح الواجب</a>`:''}${D.form?`<a class="b p" target="_blank" href="${esc(D.form)}">📤 ارفعه</a>`:''}</div>`).join(''):(exi||/senior/i.test(String(D.grade||'')+' '+String(D.g||''))?'':'<div class="empty">مفيش واجبات متأخرة عليك 👏</div>'));
     const hw=g.filter(x=>x.k==='HW');
     h+='<h3>✅ اتصحح</h3>'+(hw.length?hw.map(row).join(''):'<div class="empty">لم يتم حل أي واجب حتى الآن ✍️</div>');
   } else if(tab==='gr'){
