@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 4/12 هـ</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 4/12 و</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1075,9 +1075,15 @@ function rep4Text(g, s){ const ds = attDates(g, curDate).slice(-4); const es = d
   if (notes.length) t += `\n💬 ملاحظات: ${notes.join(' · ')}`;
   return t + `\n\nMr. Mahmoud Abolsaad | Math Cafe`; }
 
+// طالب اتنقل من جروب لجروب: لو مفيش لينك تحت الجروب الجديد، بندوّر على نفس الاسم في جروب تاني من نفس السنة مبقاش فيه
+function movedKey(g, s, M){ if (!g || !s || !M) return ''; const n = nk(s.name); if (!n) return '';
+  const hits = Object.keys(M).filter(x => { const [gn, sn] = nkPair(x).split('|'); if (sn !== n || gn === nk(g.name)) return false;
+    const og = (DB.groups || []).find(z => nk(z.name) === gn); return !og || (og.grade === g.grade && !og.students.some(t => nk(t.name) === n)); });
+  return hits.length === 1 ? hits[0] : ''; }
 function folderOf(g, s){ const k = nk(g.name) + '|' + nk(s.name), F = DB.folders || {}; if (F[k]) return F[k];
-  for (const x in F) if (nkPair(x) === k) return F[x]; return DEF_FOLDERS[k] || ''; }
-function portalOf(g, s){ const P = DB.portal || {}; return (g && s && P[nk(g.name) + '|' + nk(s.name)]) || ''; }
+  for (const x in F) if (nkPair(x) === k) return F[x]; const mk = movedKey(g, s, F); return (mk && F[mk]) || DEF_FOLDERS[k] || ''; }
+function portalOf(g, s){ const P = DB.portal || {}; if (!g || !s) return ''; const k = nk(g.name) + '|' + nk(s.name); if (P[k]) return P[k];
+  const mk = movedKey(g, s, P); return (mk && P[mk]) || ''; }
 function folderMsg(s, url, g, who){ const f0 = g && FORMS[g.grade], b = s.boy, pu = portalOf(g, s);
   const f = f0; const web = (pu && DB.portalOn) ? `\n\n🌐 ${who === 's' ? 'صفحتك' : 'صفحة ' + (b ? 'الطالب' : 'الطالبة')} على موقع Math Cafe (الدرجات والحضور والواجبات والفيديوهات):\n${pu}` : '';
   if (who === 's' && pu && DB.portalOn) return ((String(g && g.grade) === '3' || /m3/i.test(g && g.name || '')) && Date.now() < Date.parse('2026-12-04T23:00:00+02:00') ? `🌐 صفحتك اللي هيظهر فيها الامتحان والواجبات وكل ما يخصك:\n${pu}` : `🌐 صفحتك:\n${pu}`);
@@ -1173,6 +1179,8 @@ function moveStudent(s, from, to){ if (!s || !from || !to || from === to) return
     ['_max','_hwG','_quiz','_exam'].forEach(x => { if (r[x] != null && nr[x] == null) nr[x] = r[x]; }); delete r[s.id]; });
   (DB.hwRes || []).forEach(x => { if (x.g === from.id && x.s === s.id) x.g = to.id; });
   (DB.outbox || []).forEach(x => { if (x.g === from.id && x.s === s.id) x.g = to.id; });
+  ['folders','portal'].forEach(m => { const M = DB[m]; if (!M) return; const ok = nk(from.name) + '|' + nk(s.name), nk2 = nk(to.name) + '|' + nk(s.name);
+    const src = Object.keys(M).find(x => nkPair(x) === ok); if (src && !M[nk2]) { M[nk2] = M[src]; delete M[src]; } });
   save(); }
 $('#stuBody').addEventListener('click', ev => { const b = ev.target.closest('#mvGo'); if (!b) return; const to = DB.groups.find(x => x.id === $('#mvTo').value); if (!to) return;
   if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = `متأكد؟ انقل لـ ${to.name}`; return; }
