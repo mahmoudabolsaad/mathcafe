@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 1/12</small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 4/12 ز</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -148,7 +148,7 @@ button{cursor:pointer}
     <button class="btn" id="exBtn">🧾 مكتبة الامتحانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
   </div>
   <div class="stats" id="stats"></div>
-  <div id="vidBar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:12px"><span style="font-weight:700;white-space:nowrap">🎬 فيديو الحصة</span><input id="vidUrl" type="url" dir="ltr" placeholder="https://youtu.be/..." style="flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--line);border-radius:9px"><button id="vidSave" class="btn" style="white-space:nowrap">سجّل للحاضرين</button><span id="vidInfo" style="font-size:12px;color:var(--muted);width:100%"></span></div>
+  <div id="vidBar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:12px"><span style="font-weight:700;white-space:nowrap">🎬 فيديو الحصة</span><input id="vidUrl" type="url" dir="ltr" placeholder="https://youtu.be/..." style="flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--line);border-radius:9px"><button id="vidSave" class="btn" style="white-space:nowrap">سجّل للحاضرين</button><button id="vidPick" class="btn" style="white-space:nowrap;border-color:#2B7BD8;color:#1858A8">🎬 لطلاب معينين</button><span id="vidInfo" style="font-size:12px;color:var(--muted);width:100%"></span></div>
   <div class="list" id="list"></div>
   <div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" id="exp">حفظ نسخة احتياطية</button>
@@ -195,6 +195,17 @@ button{cursor:pointer}
   <label style="display:flex;gap:6px;align-items:center;font-size:14px;margin:6px 0"><input type="checkbox" id="pmHead" checked> ابدأ الرسالة بـ "السلام عليكم" واسم الطالب</label>
   <a class="big" id="pmGo" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">افتح واتساب وابعت</a>
   <p class="hint">الرسالة دي بتتبعت زي ما إنت كاتبها بالظبط – من غير واجب ولا درجات – ومش بتأثر على "لسه متبعتش".</p>
+</div></div>
+<div class="modal" id="mVid" hidden><div class="box">
+  <h3><span>🎬 فيديو لطلاب معينين</span><button class="x" data-close>×</button></h3>
+  <p class="hint">علّم على الطلاب من أي جروب. الفيديو بيتسجل في "🎬 فيديوهات الحصص" في مكتبة كل واحد فيهم بس (بيظهر بالليل)، وبعدها تقدر تبعتلهم رسالة واتساب.</p>
+  <div class="field"><label>اسم الفيديو</label><input type="text" id="vpTitle" placeholder="مثلاً: شرح Lesson 3-3 Dilation"></div>
+  <div class="field"><label>لينك الفيديو</label><input type="url" id="vpUrl" dir="ltr" placeholder="https://youtu.be/..."></div>
+  <div class="field"><label>الصف</label><div id="vpGrades" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <input type="search" id="vpQ" placeholder="🔎 دوّر على اسم طالب" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px">
+  <div id="vpList" style="display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto"></div>
+  <button class="big" id="vpSave" style="margin-top:10px">سجّل في مكتباتهم</button>
+  <div id="vpSend" style="display:flex;flex-direction:column;gap:6px;margin-top:10px"></div>
 </div></div>
 <div class="modal" id="mOb" hidden><div class="box">
   <h3><span>📬 نتايج لسه متبعتتش</span><button class="x" data-close>×</button></h3>
@@ -289,7 +300,8 @@ $('#lg').src = LOGO;
 let storageOK = true;
 try { localStorage.setItem('__t','1'); storageOK = localStorage.getItem('__t') === '1'; localStorage.removeItem('__t'); } catch(e){ storageOK = false; }
 function load(){ try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){ storageOK = false; if (!IN_ART) showWarn(); } cloudPush(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){ storageOK = false; if (!IN_ART) showWarn(); } cloudPush(); if (typeof syMark === 'function' && !syQuiet) syMark(); }
+var syQuiet = false;
 const IN_ART = !!(window.claude && window.claude.use);
 function seed(){
   return { v:1, groups: SEED.map((g,gi)=>({ id:'g'+gi, name:g[0], grade:g[1], day:g[2],
@@ -338,6 +350,8 @@ function dateLabel(iso){ if (!iso) return 'واجب متصحح (من غير تا
 function recOf(g, date){ const k = g.id+'|'+date; if (!DB.records[k]) DB.records[k] = {_max:10}; return DB.records[k]; }
 function entry(r, s){ if (!r[s.id]) r[s.id] = {}; return r[s.id]; }
 const hwKey = t => String(t||'').trim().toLowerCase();
+const nk = t => String(t||'').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00A0]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+const nkPair = k => String(k||'').split('|').map(nk).join('|');
 const HW_FROM = '2026-12-05'; // 9/12: الواجبات القديمة اتلغت — بنعد من أول الأسبوع ده بس
 function hwAssigned(g, before){ const out = [], seen = new Set();
   Object.keys(DB.records).filter(k => k.startsWith(g.id+'|')).map(k => k.slice(g.id.length+1)).filter(d => d < before && d >= HW_FROM).sort().forEach(d => { const h = DB.records[g.id+'|'+d]._hw; if (!h) return;
@@ -640,11 +654,17 @@ function hwLog(groups){ const its = hwItems(); const titles = (its.length > 1 ? 
   groups.forEach(g => titles.forEach(t => { const k = g.id + '|' + t + '|' + curDate; if (!DB.hwLog.some(x => x.k === k)) DB.hwLog.push({k, g: g.name, t, d: curDate, s: 0}); }));
   DB.hwLog = DB.hwLog.filter(x => !x.s).concat(DB.hwLog.filter(x => x.s).slice(-300)); save(); hwFlush(); }
 let hwFlushing = false;
-async function hwFlush(){ if (hwFlushing || !HWLOG.g.startsWith('entry.') || !(DB.hwLog||[]).some(x => !x.s)) return; if (navigator.onLine === false) return; hwFlushing = true;
-  for (const x of DB.hwLog.filter(x => !x.s)) { try { const body = {[HWLOG.g]: x.g, [HWLOG.d]: x.d}; if (x.v) { body[HWLOG.v] = x.v; body[HWLOG.p] = x.p || ''; } else body[HWLOG.t] = x.t; await fetch(HWLOG.url, {method:'POST', mode:'no-cors', body: new URLSearchParams(body)}); x.s = 1; } catch(e){ break; } }
+function attSync(){ if (!DB.records || !DB.groups) return; DB.hwLog = DB.hwLog || []; const lim = new Date(Date.now() - 8*864e5).toISOString().slice(0,10);
+  Object.keys(DB.records).forEach(k => { const i = k.lastIndexOf('|'), gid = k.slice(0, i), d = k.slice(i + 1); if (!(d >= lim)) return;
+    const g = DB.groups.find(x => x.id === gid); if (!g) return; const r = DB.records[k];
+    const names = vidPresent(g, d).map(s => s.name).join(' ; '); if (!names || r._attSent === names) return;
+    const kk = gid + '|ATT|' + d; DB.hwLog = DB.hwLog.filter(x => !(String(x.k).startsWith(kk) && !x.s));
+    DB.hwLog.push({k: kk + '|' + Date.now(), g: g.name, d, v: 'ATT', p: names, t: '✔ حضور', s: 0}); r._attSent = names; }); }
+async function hwFlush(){ try { attSync(); } catch(e){} if (hwFlushing || !HWLOG.g.startsWith('entry.') || !(DB.hwLog||[]).some(x => !x.s)) return; if (navigator.onLine === false) return; hwFlushing = true;
+  for (const x of DB.hwLog.filter(x => !x.s)) { try { const body = {[HWLOG.g]: x.g, [HWLOG.d]: x.d}; if (x.v) { body[HWLOG.v] = x.v; body[HWLOG.p] = x.p || ''; if (x.t) body[HWLOG.t] = x.t; } else body[HWLOG.t] = x.t; await fetch(HWLOG.url, {method:'POST', mode:'no-cors', body: new URLSearchParams(body)}); x.s = 1; } catch(e){ break; } }
   hwFlushing = false; save(); }
 window.addEventListener('online', () => setTimeout(hwFlush, 1500));
-setTimeout(hwFlush, 4000);
+setTimeout(hwFlush, 4000); setInterval(hwFlush, 60000);
 
 /* ---------- Session video → logged with attendees ---------- */
 function vidPresent(g, date){ const r = recOf(g, date); return g.students.filter(s => { const a = (r[s.id]||{}).att; return a === 'P' || a === 'L'; }); }
@@ -657,6 +677,45 @@ $('#vidSave').addEventListener('click', () => { const v = $('#vidUrl').value.tri
   DB.hwLog.push({k: k + '|' + Date.now(), g: cur.name, d: curDate, v, p: pres.map(s => s.name).join(' ; '), s: 0});
   save(); vidRender(); hwFlush(); toast(`🎬 اتسجل الفيديو لـ ${pres.length} طالب حاضر`); });
 
+/* ---------- Video for selected students (any groups) ---------- */
+let vpSel = new Set(), vpGrade = '', vpDone = null;
+function vpKey(g, s){ return g.id + '|' + s.id; }
+function vpDraw(){
+  const grades = [...new Set(DB.groups.map(g => g.grade))];
+  $('#vpGrades').innerHTML = ['', ...grades].map(x => `<button class="chip${x===vpGrade?' on':''}" data-vg="${esc(x)}">${x?esc(x):'الكل'}</button>`).join('');
+  const q = $('#vpQ').value.trim().toLowerCase();
+  const gs = DB.groups.filter(g => (!vpGrade || g.grade === vpGrade) && g.students.length);
+  $('#vpList').innerHTML = gs.map(g => { const st = g.students.filter(s => !q || s.name.toLowerCase().includes(q)); if (!st.length) return '';
+    const all = st.every(s => vpSel.has(vpKey(g, s)));
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:6px 10px"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" data-vga="${g.id}" ${all?'checked':''}> ${esc(g.name)} <small style="color:var(--muted);font-weight:400">${esc(g.grade)}</small></label>
+      <div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px">${st.map(s => `<label style="display:flex;gap:4px;align-items:center;font-size:14px" dir="ltr"><input type="checkbox" data-vs="${vpKey(g, s)}" ${vpSel.has(vpKey(g, s))?'checked':''}> ${esc(s.name)}</label>`).join('')}</div></div>`; }).join('') || '<p class="hint">مفيش طلاب.</p>';
+  $('#vpSave').textContent = vpSel.size ? `سجّل في مكتبات ${vpSel.size} طالب` : 'سجّل في مكتباتهم';
+}
+function vpMsg(s, t, v){ return `السلام عليكم ورحمة الله وبركاته\n${s.boy ? 'الطالب' : 'الطالبة'}: ${s.name}\n\n🎬 ${t || 'فيديو جديد'}\n${v}\n\nالفيديو اتضاف كمان في مكتبة ${s.boy ? 'الطالب' : 'الطالبة'} 📚\nMr. Mahmoud Abolsaad | Math Cafe`; }
+function vpSendDraw(){ if (!vpDone) { $('#vpSend').innerHTML = ''; return; }
+  $('#vpSend').innerHTML = `<p class="hint" style="margin:0">✓ اتسجل. ابعت الرسالة لكل واحد (اللي بعته بيتعلّم عليه):</p>` + vpDone.list.map((x, i) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding:4px 0"><span style="flex:1;min-width:140px" dir="ltr">${esc(x.s.name)} <small style="color:var(--muted)">${esc(x.g.name)}</small></span>
+    ${x.s.phone ? `<a class="btn wa" target="_blank" rel="noopener" data-vpi="${i}p" href="${esc(waTo(x.s.phone, vpMsg(x.s, vpDone.t, vpDone.v)))}">${x.p?'✓ ':''}ولي الأمر</a>` : ''}
+    ${x.s.sphone ? `<a class="btn wa" target="_blank" rel="noopener" data-vpi="${i}s" href="${esc(waTo(x.s.sphone, vpMsg(x.s, vpDone.t, vpDone.v)))}">${x.st?'✓ ':''}الطالب</a>` : ''}
+    ${!x.s.phone && !x.s.sphone ? '<small style="color:var(--muted)">مفيش رقم</small>' : ''}</div>`).join(''); }
+$('#vidPick').addEventListener('click', () => { vpSel = new Set(); vpDone = null; vpGrade = cur.grade || ''; $('#vpQ').value = ''; $('#vpUrl').value = $('#vidUrl').value.trim(); $('#vpTitle').value = ''; $('#mVid').hidden = false; vpDraw(); vpSendDraw(); });
+$('#vpQ').addEventListener('input', vpDraw);
+$('#vpGrades').addEventListener('click', ev => { const b = ev.target.closest('[data-vg]'); if (!b) return; vpGrade = b.dataset.vg; vpDraw(); });
+$('#vpList').addEventListener('change', ev => { const t = ev.target;
+  if (t.dataset.vs) { t.checked ? vpSel.add(t.dataset.vs) : vpSel.delete(t.dataset.vs); }
+  if (t.dataset.vga) { const g = DB.groups.find(x => x.id === t.dataset.vga); const q = $('#vpQ').value.trim().toLowerCase();
+    g.students.filter(s => !q || s.name.toLowerCase().includes(q)).forEach(s => t.checked ? vpSel.add(vpKey(g, s)) : vpSel.delete(vpKey(g, s))); }
+  vpDraw(); });
+$('#vpSave').addEventListener('click', () => { const v = $('#vpUrl').value.trim(), t = $('#vpTitle').value.trim();
+  if (!/^https?:\/\//.test(v)) { toast('حط لينك الفيديو الأول'); return; }
+  if (!vpSel.size) { toast('علّم على طالب واحد على الأقل'); return; }
+  const list = []; DB.groups.forEach(g => g.students.forEach(s => { if (vpSel.has(vpKey(g, s))) list.push({g, s}); }));
+  const d = todayISO(); DB.hwLog = DB.hwLog || [];
+  DB.groups.forEach(g => { const ns = list.filter(x => x.g === g).map(x => x.s.name); if (!ns.length) return;
+    DB.hwLog.push({k: g.id + '|VIDX|' + d + '|' + Date.now(), g: g.name, d, v, p: ns.join(' ; '), t: t ? '🎬 ' + t : '', s: 0}); });
+  save(); hwFlush(); vpDone = {v, t, list}; vpSendDraw(); toast(`🎬 اتسجل الفيديو لـ ${list.length} طالب`); });
+$('#vpSend').addEventListener('click', ev => { const a = ev.target.closest('[data-vpi]'); if (!a || !vpDone) return; const i = parseInt(a.dataset.vpi), w = a.dataset.vpi.slice(-1);
+  const x = vpDone.list[i]; if (w === 'p') x.p = 1; else x.st = 1; setTimeout(vpSendDraw, 300); });
+
 /* ---------- Import homework grades ---------- */
 let gParsed = null;
 function parseLib(lines){
@@ -665,8 +724,22 @@ function parseLib(lines){
     if (grade && title && link) items.push({grade, t:title, l:link, a:ans||''}); }
   return items;
 }
+function parseStudents(txt){ const rows = [], miss = [];
+  for (const l of txt.split(/\r?\n/).slice(1)) { if (/^\s*END/.test(l)) break; if (!l.trim()) continue;
+    const q = l.split('|').map(x => x.trim()); if (q.length < 2 || !q[0] || !q[1]) continue;
+    const g = DB.groups.find(x => nk(x.name) === nk(q[0])); if (!g) { miss.push(q[0] + ' | ' + q[1] + ' (الجروب مش موجود)'); continue; }
+    const ph = t => String(t||'').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9+]/g, '');
+    const sex = q[2] || '', link = q.find(x => /^https?:/.test(x)) || '';
+    rows.push({g, name: q[1].replace(/\s+/g, ' '), boy: /ولد|boy|^m$/i.test(sex) ? true : /بنت|girl|^f$/i.test(sex) ? false : null, phone: ph(q[3]), sphone: ph(q[4]), link}); }
+  if (!rows.length) throw 'الكود مفيهوش طلبة'; return {kind:'STUDENTS', rows, miss, out:[]}; }
 function parseGrades(txt){
-  if (/^\s*MATHCAFE-FOLDERS/.test(txt)) { const map = {}; txt.split(/\r?\n/).slice(1).forEach(l => { const q = l.split('|').map(x => x.trim()); if (q.length >= 3 && /^https?:/.test(q[2])) map[(q[0] + '|' + q[1]).toLowerCase()] = q[2]; });
+  if (/^\s*MATHCAFE-SYNC/.test(txt)) { const q = (txt.split(/\r?\n/)[1] || '').split('|').map(x => x.trim());
+    if (!/^https:\/\/script\.google\.com\//.test(q[0] || '') || !q[1]) throw 'كود المزامنة مش كامل'; return {kind:'SYNC', url:q[0], k:q[1], out:[], miss:[]}; }
+  if (/^\s*MATHCAFE-STUDENTS/.test(txt)) return parseStudents(txt);
+  if (/^\s*MATHCAFE-PORTAL-(SEND|STOP)/.test(txt)) return {kind:'PORTALSW', on: /SEND/.test(txt), out:[], miss:[]};
+  if (/^\s*MATHCAFE-PORTAL/.test(txt)) { const map = {}, fmap = {}; txt.split(/\r?\n/).slice(1).forEach(l => { const q = l.split('|').map(x => x.trim()); if (q.length >= 3 && /^https?:/.test(q[2])) map[nk(q[0]) + '|' + nk(q[1])] = q[2]; if (q.length >= 4 && /^https?:/.test(q[3])) fmap[nk(q[0]) + '|' + nk(q[1])] = q[3]; });
+    if (!Object.keys(map).length) throw 'الكود مفيهوش لينكات'; return {kind:'PORTAL', map, fmap, out:[], miss:[]}; }
+  if (/^\s*MATHCAFE-FOLDERS/.test(txt)) { const map = {}; txt.split(/\r?\n/).slice(1).forEach(l => { const q = l.split('|').map(x => x.trim()); if (q.length >= 3 && /^https?:/.test(q[2])) map[nk(q[0]) + '|' + nk(q[1])] = q[2]; });
     if (!Object.keys(map).length) throw 'الكود مفيهوش لينكات'; return {kind:'FOLDERS', map, out:[], miss:[]}; }
   const all = txt.split(/\r?\n/), starts = all.map((l,i) => /^\s*MATHCAFE-(HW|QUIZ|EXAM)\b/.test(l) ? i : -1).filter(i => i >= 0);
   if (starts.length > 1) { const blocks = starts.map((s,j) => parseOne(all.slice(s, starts[j+1]).join('\n')));
@@ -689,8 +762,8 @@ function parseOne(txt){
   lines.slice(h+1).forEach(l => { if (l.startsWith('END')) return; let [n, sc, st, ...nt] = l.split('|').map(s => s.trim());
     let gname = ''; if ((n||'').includes('@')) { [n, gname] = n.split('@').map(s => s.trim()); }
     const hits = [];
-    DB.groups.forEach(g => { if (gname && g.name.toLowerCase() !== gname.toLowerCase()) return;
-      const s = g.students.find(x => x.name.toLowerCase() === (n||'').toLowerCase()); if (s) hits.push({g, s}); });
+    DB.groups.forEach(g => { if (gname && nk(g.name) !== nk(gname)) return;
+      const s = g.students.find(x => nk(x.name) === nk(n)); if (s) hits.push({g, s}); });
     if (hits.length !== 1) { miss.push(n + (hits.length > 1 ? ' (موجود في أكتر من مجموعة)' : '')); return; }
     const paper = nt.find(x => /^https?:\/\//.test(x)) || ''; nt = nt.filter(x => x !== paper);
     out.push({g: hits[0].g, s: hits[0].s, sc, st: ['D','H','N'].includes(st) ? st : '', note: nt.join(' | '), paper}); });
@@ -698,6 +771,12 @@ function parseOne(txt){
 }
 $('#impG').addEventListener('click', () => { $('#gText').value=''; $('#gPrev').textContent=''; $('#gOk').disabled = true; gParsed = null; $('#mG').hidden = false; });
 $('#gText').addEventListener('input', () => { try { gParsed = parseGrades($('#gText').value);
+    if (gParsed.kind === 'SYNC') { $('#gPrev').innerHTML = '<b>☁️ ربط المزامنة مع جوجل درايف</b><br>بعد الحفظ الجهاز ده هيتزامن تلقائي مع أي جهاز تاني متربط.'; $('#gOk').disabled = false; return; }
+    if (gParsed.kind === 'STUDENTS') { const nw = gParsed.rows.filter(r => !r.g.students.some(x => nk(x.name) === nk(r.name))).length;
+      $('#gPrev').innerHTML = `<b>👥 طلبة: ${gParsed.rows.length}</b> (جديد ${nw} · تحديث ${gParsed.rows.length - nw})<br>` + gParsed.rows.map(r => `• ${esc(r.g.name)} – ${esc(r.name)} · ولي الأمر ${esc(r.phone || '—')} · الطالب ${esc(r.sphone || '—')}${r.link ? ' · 📚' : ''}`).join('<br>') + (gParsed.miss.length ? `<br><span style="color:var(--bad)">مش موجود: ${esc(gParsed.miss.join('، '))}</span>` : '');
+      $('#gOk').disabled = false; return; }
+    if (gParsed.kind === 'PORTALSW') { $('#gPrev').innerHTML = gParsed.on ? '<b>🌐 تشغيل لينك الموقع في رسايل الطلبة وأولياء الأمور</b>' : '<b>🌐 إيقاف لينك الموقع من الرسايل</b>'; $('#gOk').disabled = false; return; }
+    if (gParsed.kind === 'PORTAL') { $('#gPrev').innerHTML = `<b>🌐 لينكات صفحات الطلبة على الموقع: ${Object.keys(gParsed.map).length} طالب</b>`; $('#gOk').disabled = false; return; }
     if (gParsed.kind === 'FOLDERS') { $('#gPrev').innerHTML = `<b>📂 لينكات فولدرات أولياء الأمور: ${Object.keys(gParsed.map).length} طالب</b>`; $('#gOk').disabled = false; return; }
     if (gParsed.kind === 'FILES') { const sum = arr => { const by = {}; arr.forEach(i => by[i.grade] = (by[i.grade]||0)+1); return Object.entries(by).map(([g,n]) => `${esc(g)} (${n})`).join('، '); };
       $('#gPrev').innerHTML = (gParsed.lib.length ? `<b>📚 واجبات:</b> ${gParsed.lib.length} – ${sum(gParsed.lib)}<br>` : '') + (gParsed.study.length ? `<b>📘 ملفات مذاكرة:</b> ${gParsed.study.length} – ${sum(gParsed.study)}<br>` : '') + ((gParsed.exams||[]).length ? `<b>🧾 امتحانات:</b> ${gParsed.exams.length} – ${sum(gParsed.exams)}` : '');
@@ -708,6 +787,15 @@ $('#gText').addEventListener('input', () => { try { gParsed = parseGrades($('#gT
     $('#gPrev').innerHTML = `<b>${{HW:'📚 واجب',QUIZ:'📝 كويز',EXAM:'🧾 امتحان'}[gParsed.kind]}${gParsed.title ? ': ' + esc(gParsed.title) : ''}</b><br>${dateLabel(gParsed.date)} · ${gParsed.out.length} طالب · المجموعات: <b dir="ltr">${gs.map(esc).join('، ')}</b>` + (gParsed.ans ? '<br>✅ فيه لينك نموذج الإجابة' : '') + (gParsed.out.some(o => o.paper) ? `<br>📝 لينكات الورق المصحح: ${gParsed.out.filter(o => o.paper).length} طالب` : '') + (gParsed.miss.length ? `<br><span style="color:var(--bad)">أسامي مش موجودة في المجموعة: ${gParsed.miss.map(esc).join('، ')}</span>` : '');
     $('#gOk').disabled = !gParsed.out.length; } catch(e){ gParsed = null; $('#gOk').disabled = true; $('#gPrev').innerHTML = `<span style="color:var(--bad)">${esc(e)}</span>`; } });
 $('#gOk').addEventListener('click', () => { if (!gParsed) return;
+  if (gParsed.kind === 'SYNC') { SY = {url: gParsed.url, k: gParsed.k, base: 0, dirty: 0}; sySave(); $('#mG').hidden = true; toast('☁️ جاري المزامنة…'); syRun(true); return; }
+  if (gParsed.kind === 'STUDENTS') { let a = 0, u = 0; DB.folders = DB.folders || {};
+    gParsed.rows.forEach(r => { let st = r.g.students.find(x => nk(x.name) === nk(r.name));
+      if (!st) { st = {id:'s' + Date.now() + '_' + a, name:r.name, boy:!!r.boy, phone:'', sphone:''}; r.g.students.push(st); a++; } else u++;
+      if (r.phone) st.phone = r.phone; if (r.sphone) st.sphone = r.sphone; if (r.boy !== null) st.boy = r.boy;
+      if (r.link) DB.folders[nk(r.g.name) + '|' + nk(st.name)] = r.link; });
+    save(); $('#mG').hidden = true; render(); toast(`👥 اتضاف ${a} طالب واتحدث ${u}`); return; }
+  if (gParsed.kind === 'PORTALSW') { DB.portalOn = gParsed.on; save(); $('#mG').hidden = true; render(); toast(gParsed.on ? '🌐 لينك الموقع هيتبعت مع رسايل المكتبة' : '🌐 لينك الموقع اتشال من الرسايل'); return; }
+  if (gParsed.kind === 'PORTAL') { DB.portal = Object.assign({}, DB.portal, gParsed.map); if (gParsed.fmap && Object.keys(gParsed.fmap).length) DB.folders = Object.assign({}, DB.folders, gParsed.fmap); save(); $('#mG').hidden = true; render(); toast(`🌐 اتحفظت لينكات ${Object.keys(gParsed.map).length} طالب` + (DB.portalOn ? '' : ' (مش هتتبعت للطلبة لسه)')); return; }
   if (gParsed.kind === 'FOLDERS') { DB.folders = Object.assign({}, DB.folders, gParsed.map); save(); $('#mG').hidden = true; render(); toast(`اتحفظت لينكات ${Object.keys(gParsed.map).length} طالب`); return; }
   if (gParsed.kind === 'FILES') { [['lib', gParsed.lib], ['study', gParsed.study], ['exams', gParsed.exams || []]].forEach(([key, arr]) => { DB[key] = DB[key] || [];
       arr.forEach(i => { const k = DB[key].findIndex(x => x.grade === i.grade && x.t.toLowerCase() === i.t.toLowerCase()); if (k >= 0) DB[key][k] = i; else DB[key].push(i); }); });
@@ -888,7 +976,7 @@ $('#repCopy').addEventListener('click', () => { const t = $('#repText').value; (
 let exGrade = '', exSel = null;
 function exDraw(){
   const grades = [...new Set(DB.groups.map(g => g.grade))].filter(Boolean); if (!exGrade) exGrade = cur.grade;
-  exToDraw && setTimeout(exToDraw); $('#exGrades').innerHTML = grades.map(gr => `<button class="chip${gr===exGrade?' on':''}" data-eg="${esc(gr)}" style="padding:6px 12px">${esc(GRADE_AR[gr] || gr)}</button>`).join('');
+  setTimeout(exToDraw); $('#exGrades').innerHTML = grades.map(gr => `<button class="chip${gr===exGrade?' on':''}" data-eg="${esc(gr)}" style="padding:6px 12px">${esc(GRADE_AR[gr] || gr)}</button>`).join('');
   const its = (DB.exams || []).map((x,i) => ({...x, i})).filter(x => x.grade === exGrade).sort((a,b) => (b.date||'').localeCompare(a.date||''));
   const gs = DB.groups.filter(g => g.grade === exGrade);
   if (exSel == null || !its.some(x => x.i === exSel)) exSel = its.length ? its[0].i : null;
@@ -1011,10 +1099,21 @@ function rep4Text(g, s){ const ds = attDates(g, curDate).slice(-4); const es = d
   if (notes.length) t += `\n💬 ملاحظات: ${notes.join(' · ')}`;
   return t + `\n\nMr. Mahmoud Abolsaad | Math Cafe`; }
 
-function folderOf(g, s){ const k = (g.name + '|' + s.name).toLowerCase(); return (DB.folders && DB.folders[k]) || DEF_FOLDERS[k] || ''; }
-function folderMsg(s, url, g, who){ const f = g && FORMS[g.grade], b = s.boy;
-  if (who === 's') return `أهلاً ${s.name} 👋\n\n📚 دي مكتبتك:\n${url}\n\nهتلاقي فيها:\n🎬 فيديوهات المراجعة والحصص — مهم ${b ? 'تتفرج' : 'تتفرجي'} عليها أول بأول\n📝 ورقك المصحح ونموذج الإجابة\n🧪 الامتحانات المصححة\n📊 كشف درجاتك والواجبات المطلوبة منك` + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nالمكتبة ثابتة وبتتحدّث لوحدها — ${b ? 'احتفظ' : 'احتفظي'} باللينك ${b ? 'وافتحه' : 'وافتحيه'} كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`;
-  return `السلام عليكم ورحمة الله وبركاته\n${b ? 'الطالب' : 'الطالبة'}: ${s.name}\n\n📚 مكتبة ${b ? 'الطالب' : 'الطالبة'}:\n${url}\n\nهتلاقوا فيها:\n🎬 فيديوهات المراجعة والحصص — مهم ${b ? 'يتفرج' : 'تتفرج'} عليها أول بأول\n📝 الواجبات المصححة ونموذج الإجابة\n🧪 الامتحانات المصححة\n📊 كشف الدرجات والواجبات المطلوبة` + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nالمكتبة ثابتة وبتتحدّث لوحدها — احتفظوا باللينك وافتحوه كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`; }
+// طالب اتنقل من جروب لجروب: لو مفيش لينك تحت الجروب الجديد، بندوّر على نفس الاسم في جروب تاني من نفس السنة مبقاش فيه
+function movedKey(g, s, M){ if (!g || !s || !M) return ''; const n = nk(s.name); if (!n) return '';
+  const hits = Object.keys(M).filter(x => { const [gn, sn] = nkPair(x).split('|'); if (sn !== n || gn === nk(g.name)) return false;
+    const og = (DB.groups || []).find(z => nk(z.name) === gn); return !og || (og.grade === g.grade && !og.students.some(t => nk(t.name) === n)); });
+  return hits.length === 1 ? hits[0] : ''; }
+function folderOf(g, s){ const k = nk(g.name) + '|' + nk(s.name), F = DB.folders || {}; if (F[k]) return F[k];
+  for (const x in F) if (nkPair(x) === k) return F[x]; const mk = movedKey(g, s, F); return (mk && F[mk]) || DEF_FOLDERS[k] || ''; }
+function portalOf(g, s){ const P = DB.portal || {}; if (!g || !s) return ''; const k = nk(g.name) + '|' + nk(s.name); if (P[k]) return P[k];
+  const mk = movedKey(g, s, P); return (mk && P[mk]) || ''; }
+function folderMsg(s, url, g, who){ const f0 = g && FORMS[g.grade], b = s.boy, pu = portalOf(g, s);
+  const f = f0; const web = (pu && DB.portalOn) ? `\n\n🌐 ${who === 's' ? 'صفحتك' : 'صفحة ' + (b ? 'الطالب' : 'الطالبة')} على موقع Math Cafe (الدرجات والحضور والواجبات والفيديوهات):\n${pu}` : '';
+  if (who === 's' && pu && DB.portalOn) return ((String(g && g.grade) === '3' || /m3/i.test(g && g.name || '')) && Date.now() < Date.parse('2026-12-04T23:00:00+02:00') ? `🌐 صفحتك اللي هيظهر فيها الامتحان والواجبات وكل ما يخصك:\n${pu}` : `🌐 صفحتك:\n${pu}`);
+  if (who === 's') return `أهلاً ${s.name} 👋\n\n📚 دي مكتبتك:\n${url}\n\nهتلاقي فيها:\n🎬 فيديوهات المراجعة والحصص — مهم ${b ? 'تتفرج' : 'تتفرجي'} عليها أول بأول\n📝 ورقك المصحح ونموذج الإجابة\n🧪 الامتحانات المصححة\n📊 كشف درجاتك والواجبات المطلوبة منك` + web + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nالمكتبة ثابتة وبتتحدّث لوحدها — ${b ? 'احتفظ' : 'احتفظي'} باللينك ${b ? 'وافتحه' : 'وافتحيه'} كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`;
+  if (pu && DB.portalOn) return `السلام عليكم ورحمة الله وبركاته\n📊 متابعة ${b ? 'الطالب' : 'الطالبة'}: ${s.name}\n🌐 ${pu}`;
+  return `السلام عليكم ورحمة الله وبركاته\n${b ? 'الطالب' : 'الطالبة'}: ${s.name}\n\n📚 مكتبة ${b ? 'الطالب' : 'الطالبة'}:\n${url}\n\nهتلاقوا فيها:\n🎬 فيديوهات المراجعة والحصص — مهم ${b ? 'يتفرج' : 'تتفرج'} عليها أول بأول\n📝 الواجبات المصححة ونموذج الإجابة\n🧪 الامتحانات المصححة\n📊 كشف الدرجات والواجبات المطلوبة` + web + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nالمكتبة ثابتة وبتتحدّث لوحدها — احتفظوا باللينك وافتحوه كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`; }
 let trTab = 'miss', r4i = 0;
 function trRender(){ const g = cur; $('#trG').textContent = g.name;
   document.querySelectorAll('#trTabs [data-tt]').forEach(b => b.classList.toggle('on', b.dataset.tt === trTab));
@@ -1048,7 +1147,7 @@ function trRender(){ const g = cur; $('#trG').textContent = g.name;
       <div class="navs"><button class="btn" id="r4Prev">→ السابق</button><button class="btn primary" id="r4Next">التالي ←</button></div>
       <button class="btn" id="r4Done" style="width:100%;margin-top:8px">✔ خلصت تقارير الجروب (ابدأ عدّ 4 حصص جديدة)</button>` : ''); }
   if (trTab === 'fold') { const rows = g.students.map(s => ({s, u: folderOf(g, s)}));
-    h = `<p class="hint">مكتبة ثابتة لكل طالب: الواجبات والامتحانات المصححة والفيديوهات وكشف الدرجات. ابعتها مرة واحدة لولي الأمر أو للطالب.</p>` + rows.map(({s, u}) => `<div class="erow" style="grid-template-columns:1fr auto auto auto;padding:6px 0;border-bottom:1px solid var(--line)"><b dir="ltr">${esc(s.name)}</b>` +
+    h = `<p class="hint">مكتبة ثابتة لكل طالب: الواجبات والامتحانات المصححة والفيديوهات وكشف الدرجات. ابعتها مرة واحدة لولي الأمر أو للطالب.</p>` + rows.map(({s, u}) => `<div class="erow" style="grid-template-columns:1fr auto auto auto auto;padding:6px 0;border-bottom:1px solid var(--line)"><b dir="ltr">${esc(s.name)}</b>` + (portalOf(g, s) ? `<a class="btn" target="_blank" href="${esc(portalOf(g, s))}" title="صفحته على الموقع">🌐</a>` : `<span></span>`) +
       (u ? `<a class="btn" target="_blank" href="${esc(u)}">افتح</a><a class="btn wa" target="_blank" href="${esc(waTo(s.phone, folderMsg(s, u, g, 'p')))}">👨‍👩‍👧 ولي الأمر</a><a class="btn wa" target="_blank" href="${esc(waTo(s.sphone, folderMsg(s, u, g, 's')))}">🧑‍🎓 الطالب</a>` : `<span class="hint" style="grid-column:span 3">لسه متعملش مكتبة</span>`) + `</div>`).join(''); }
   $('#trBody').innerHTML = h;
   if (trTab === 'rep4' && $('#r4Text')) { const upd = () => $('#r4Wa').href = waTo(g.students[r4i].phone, $('#r4Text').value); upd(); $('#r4Text').addEventListener('input', upd); }
@@ -1091,6 +1190,7 @@ function openStu(s){ if (!s) return; stuS = s; const g = cur; $('#stuT').innerHT
     <h4 style="margin:14px 0 6px">🗂 ورقه المتصحح (${papers.length})</h4>` + (papers.length ? papers.map(x => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px">
       <span><b dir="ltr">${esc(x.t)}</b> <span dir="ltr" style="color:var(--muted)">${esc(x.sc)}</span></span><span style="white-space:nowrap">${x.p ? `<a class="btn" target="_blank" href="${esc(x.p)}">الورقة</a>` : ''}${x.a ? ` <a class="btn" target="_blank" href="${esc(x.a)}">النموذج</a>` : ''}</span></div>`).join('') : '<p class="hint">لسه مفيش ورق متصحح.</p>') +
     (folderOf(g, s) ? `<h4 style="margin:14px 0 6px">📚 مكتبة الطالب</h4><div style="display:flex;gap:8px"><a class="btn" target="_blank" href="${esc(folderOf(g, s))}" style="flex:1;text-align:center">افتح المكتبة</a><a class="btn wa" target="_blank" href="${esc(waTo(s.phone, folderMsg(s, folderOf(g, s), g, 'p')))}" style="flex:1;text-align:center">ابعت لولي الأمر</a><a class="btn wa" target="_blank" href="${esc(waTo(s.sphone, folderMsg(s, folderOf(g, s), g, 's')))}" style="flex:1;text-align:center">ابعت للطالب</a></div>` : '') +
+    (portalOf(g, s) ? `<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><a class="btn" target="_blank" href="${esc(portalOf(g, s))}" style="flex:1;text-align:center">🌐 صفحته على الموقع</a>${DB.portalOn ? '' : '<small style="color:var(--muted);flex:1">لسه مش بتتبعت للطلبة</small>'}</div>` : '') +
     `<h4 style="margin:14px 0 6px">📝 تقرير آخر 4 حصص</h4><textarea id="stuR4" style="width:100%;min-height:180px;font-size:13px">${esc(rep4Text(g, s))}</textarea><a class="btn wa" id="stuR4Wa" target="_blank" style="display:block;text-align:center;margin-top:6px">ابعت لولي الأمر</a>
     <h4 style="margin:14px 0 6px">🔀 نقل لجروب تاني</h4><p class="hint">كل حاجة بتتنقل معاه: الحضور والواجبات والدرجات والورق والأرقام.</p>
     <div style="display:flex;gap:8px"><select id="mvTo" style="flex:1">${others.map(x => `<option value="${x.id}">${esc(x.name)} · ${esc(GRADE_AR[x.grade] || x.grade)}</option>`).join('')}</select><button class="btn primary" id="mvGo">انقل</button></div>`;
@@ -1103,6 +1203,8 @@ function moveStudent(s, from, to){ if (!s || !from || !to || from === to) return
     ['_max','_hwG','_quiz','_exam'].forEach(x => { if (r[x] != null && nr[x] == null) nr[x] = r[x]; }); delete r[s.id]; });
   (DB.hwRes || []).forEach(x => { if (x.g === from.id && x.s === s.id) x.g = to.id; });
   (DB.outbox || []).forEach(x => { if (x.g === from.id && x.s === s.id) x.g = to.id; });
+  ['folders','portal'].forEach(m => { const M = DB[m]; if (!M) return; const ok = nk(from.name) + '|' + nk(s.name), nk2 = nk(to.name) + '|' + nk(s.name);
+    const src = Object.keys(M).find(x => nkPair(x) === ok); if (src && !M[nk2]) { M[nk2] = M[src]; delete M[src]; } });
   save(); }
 $('#stuBody').addEventListener('click', ev => { const b = ev.target.closest('#mvGo'); if (!b) return; const to = DB.groups.find(x => x.id === $('#mvTo').value); if (!to) return;
   if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = `متأكد؟ انقل لـ ${to.name}`; return; }
@@ -1244,6 +1346,36 @@ let tt; function toast(t){ let el = $('.toast'); if (!el){ el = document.createE
   el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(()=> el.hidden = true, 2200); }
 render();
 cloudInit();
+
+/* ---------- Drive sync (Google Apps Script) — linked by pasting a MATHCAFE-SYNC code ---------- */
+var SYK = KEY + '_sync'; var SY = (() => { try { return JSON.parse(localStorage.getItem(SYK)) || {}; } catch(e){ return {}; } })();
+function sySave(){ try { localStorage.setItem(SYK, JSON.stringify(SY)); } catch(e){} }
+var syTimer = null, syBusy = false, syAgain = false;
+function syMark(){ if (!SY || !SY.url) return; SY.dirty = 1; sySave(); clearTimeout(syTimer); syTimer = setTimeout(syRun, 2500); }
+function syBadge(err){ const el = $('#syncBadge'); if (!el) return; if (!SY.url) { el.textContent = ''; return; }
+  el.textContent = err ? '⚠️ المزامنة واقفة' : (SY.dirty ? '☁️ بيترفع…' : '☁️ متزامن ' + (SY.at ? new Date(SY.at).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) : '')); }
+function syLocal(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){} }
+function syRerender(){ const id = cur && cur.id; cur = DB.groups.find(g => g.id === id) || DB.groups[0]; syQuiet = true; try { render(); } finally { syQuiet = false; } }
+async function syRun(first){ if (!SY.url || navigator.onLine === false) return; if (syBusy) { syAgain = true; return; } syBusy = true;
+  try { const o = await (await fetch(SY.url + '?k=' + encodeURIComponent(SY.k) + '&_=' + Date.now())).json(); if (o.err) throw o.err;
+    let remote = null; if (o.j && o.j.length > 2) { try { remote = JSON.parse(o.j); } catch(e){} } if (remote && !remote.groups) remote = null;
+    const rt = o.t || 0;
+    if (!remote) SY.dirty = 1;
+    if (SY.dirty) {
+      if (remote && rt > (SY.base || 0)) { DB = mergeDB(DB, remote); syLocal(); syRerender(); }
+      const p = await (await fetch(SY.url, {method:'POST', body: JSON.stringify({k: SY.k, j: JSON.stringify(DB)})})).json(); if (p.err) throw p.err;
+      SY.base = p.t; SY.dirty = 0;
+    } else if (rt > (SY.base || 0)) {
+      if (!SY.base) { try { localStorage.setItem(KEY + '_pre_sync', JSON.stringify(DB)); } catch(e){} }
+      DB = remote; syLocal(); syRerender(); SY.base = rt; if (first) toast('☁️ اتجابت آخر نسخة من الدرايف');
+    }
+    SY.at = Date.now(); sySave(); syBadge(); if (first && SY.dirty === 0 && !remote) toast('☁️ اترفعت النسخة على الدرايف');
+  } catch(e){ console.warn('sync', e); syBadge(true); }
+  syBusy = false; if (syAgain) { syAgain = false; setTimeout(syRun, 500); } }
+syBadge(); if (SY.url) syRun();
+setInterval(() => { if (document.visibilityState === 'visible') syRun(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syRun(); });
+window.addEventListener('online', () => setTimeout(syRun, 1000));
 (function newCopyBanner(){
   const empty = !Object.keys(DB.records || {}).some(k => Object.keys(DB.records[k]).some(f => !f.startsWith('_'))) && !(DB.hwRes || []).length;
   if (!empty) return;
