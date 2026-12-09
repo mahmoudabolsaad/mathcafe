@@ -1042,7 +1042,7 @@ $('#stBtn').addEventListener('click', () => { stSel = new Set(); stTouched = fal
 $('#stList').addEventListener('change', ev => { const c = ev.target.closest('[data-si]'); if (!c) return; const i = +c.dataset.si; c.checked ? stSel.add(i) : stSel.delete(i); stTouched = false; stRender(); });
 $('#stGroups').addEventListener('click', ev => { const b = ev.target.closest('[data-sg]'); if (!b) return; const id = b.dataset.sg; stG.has(id) ? stG.delete(id) : stG.add(id); stRender(); });
 $('#stText').addEventListener('input', () => { stTouched = true; const txt = encodeURIComponent($('#stText').value); document.querySelectorAll('#stSend a').forEach(a => a.href = 'https://wa.me/?text=' + txt); });
-$('#stSend').addEventListener('click', ev => { const a = ev.target.closest('[data-ss]'); if (!a) return; setTimeout(() => { a.style.background = 'var(--okbg)'; a.style.color = 'var(--ok)'; if (!a.textContent.startsWith('✓')) a.textContent = '✓ اتبعت – ' + a.textContent; }, 300); });
+$('#stSend').addEventListener('click', ev => { const a = ev.target.closest('[data-ss]'); if (!a) return; { const g = DB.groups.find(x => x.id === a.dataset.ss), its = (DB.study || []).filter((x,i) => stSel.has(i)).map(x => ({t: x.t, l: x.l})); if (g && its.length) { const r = recOf(g, curDate), have = new Set((r._study || []).map(x => x.l)); r._study = [...(r._study || []), ...its.filter(x => !have.has(x.l))]; save(); } } setTimeout(() => { a.style.background = 'var(--okbg)'; a.style.color = 'var(--ok)'; if (!a.textContent.startsWith('✓')) a.textContent = '✓ اتبعت – ' + a.textContent; }, 300); });
 
 /* ---------- Edit students ---------- */
 function renderEdit(){

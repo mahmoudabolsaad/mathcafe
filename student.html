@@ -65,7 +65,7 @@ function render(){
   const at=D.att||[],pr=at.filter(x=>x.a==='P'||x.a==='L').length,ab=at.filter(x=>x.a==='A').length;
   $('honor').innerHTML=(D.exams||[]).some(e=>new Date().toISOString().slice(0,10)<=e.until)?'<div class="honor"><div class="h1">🏆 سيتم تكريم الأوائل 🏆</div><div class="h2">في الامتحان — ذاكر'+(D.b===false?'ي':'')+' كويس وورّينا مستواك 💪</div></div>':'';$('mot').textContent=mot(avg,(D.pend||[]).length);$('stats').innerHTML=`<div class="st"><b>${(D.pend||[]).length}</b><span>واجبات مطلوبة</span></div><div class="st"><b>${g.length}</b><span>ورقة متصححة</span></div><div class="st"><b>${avg==null?'—':avg+'%'}</b><span>متوسط الدرجات</span></div><div class="st"><b>${at.length?pr+'/'+(pr+ab):'—'}</b><span>الحضور</span></div>`;
   $('up').innerHTML=exams()+(D.form?`<a class="upb" target="_blank" href="${esc(D.form)}">📤 ارفع الواجب من هنا</a>`:'');
-  const T=[['hw','📝 الواجبات'],['gr','📊 الدرجات'],['vd','🎬 الفيديوهات'],['at','📅 الحضور']];
+  const T=[['hw','📝 الواجبات'],['gr','📊 الدرجات'],['vd','🎬 الفيديوهات']].concat((D.study||[]).length?[['sd','📘 ملفات المذاكرة'+((D.study||[]).some(x=>x.new)?' 🆕':'')]]:[]).concat([['at','📅 الحضور']]);
   $('tabs').innerHTML=T.map(([k,t])=>`<button data-t="${k}" class="${k===tab?'on':''}">${t}</button>`).join('');
   let h='';
   if(tab==='hw'){
@@ -87,6 +87,8 @@ function render(){
     const vv=(D.vids||[]).filter(v=>!(D.ses||[]).some(x=>x.v&&x.v===v.v&&!(v.d&&SS[v.d]))).map(v=>{const x=v.d&&SS[v.d];if(x)used.add(v.d);return `<div class="item"><div class="t">${esc(v.t)}${v.d?`<small>${fd(v.d)}</small>`:''}</div><a class="b p" target="_blank" href="${esc(v.v)}">▶ اتفرج</a>${hwSel(x)}</div>`;});
     const only=(D.ses||[]).filter(x=>!used.has(x.d)).slice().reverse().map(x=>`<div class="item nw"><div class="t">📅 حصة ${esc(fd(x.d))}<span class="tag">🆕 جديد</span>${x.v?'':'<small>فيديو الحصة هينزل هنا قريب</small>'}</div>${x.v?`<a class="b p" target="_blank" href="${esc(x.v)}">▶ اتفرج</a>`:''}${hwSel(x)}</div>`);
     h+=(only.length||vv.length)?only.join('')+vv.join(''):'<div class="empty">لسه مفيش فيديوهات</div>';
+  } else if(tab==='sd'){
+    h+='<h3>📘 ملفات المذاكرة</h3>'+(D.study||[]).map(x=>`<div class="item${x.new?' nw':''}"><div class="t">${esc(x.t)}${x.new?'<span class="tag">🆕 جديد</span>':''}${x.d?`<small>${fd(x.d)}</small>`:''}</div><a class="b p" target="_blank" href="${esc(x.l)}">افتح الملف</a></div>`).join('');
   } else {
     h+=at.length?'<div class="att">'+at.slice().reverse().map(x=>`<div><span>${fd(x.d)}</span><span class="${esc(x.a)}">${x.a==='P'?'حاضر':x.a==='L'?'متأخر':x.a==='A'?'غائب':'—'}</span></div>`).join('')+'</div>':'<div class="empty">لسه مفيش حضور متسجل</div>';
   }
