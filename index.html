@@ -253,6 +253,7 @@ button{cursor:pointer}
   <div class="field"><label>الرسالة</label><textarea id="hwText" style="min-height:150px"></textarea></div>
   <div id="hwSend" style="display:flex;flex-direction:column;gap:8px"></div>
   <button class="btn primary" id="hwSaveOnly" style="width:100%;margin-top:8px">حفظ بس (من غير إرسال للجروبات)</button>
+  <div style="border:2px solid #f0b4b4;background:#fff5f5;border-radius:12px;padding:10px 12px;margin-top:12px"><b>🗑 إلغاء واجب اتبعت <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></b><p class="hint" style="margin:4px 0">دوس على الواجب علشان يتشال من التطبيق ومن صفحات كل طلبة الجروب على طول. ولو عايز تلغيه لطالب واحد بس، دوس ✕ جنب الواجب في صف الطالب.</p><div id="hwCancel" style="display:flex;flex-direction:column;gap:6px"></div></div>
   <p class="hint">كل زرار بيفتح واتساب والرسالة مكتوبة. اختار الجروب من القايمة ودوس إرسال، وبعدين ارجع هنا للجروب اللي بعده.</p>
 </div></div>
 
@@ -389,13 +390,24 @@ function hwGradedTitles(grade, gid){ const m = new Map(), ids = new Set(gid ? [g
 function hwAllFor(g, before){ return hwAssigned(g, before); }
 function hwRequired(g, before){ const ex = new Set((DB.repEx && DB.repEx[g.id]) || []); return hwAllFor(g, before).filter(x => !ex.has(hwKey(x.t))); }
 function hwPartSet(g, s){ const p = new Set(); (DB.hwRes || []).forEach(x => { if (x.g === g.id && x.s === s.id && x.st === 'H') p.add(hwKey(x.t)); }); return p; }
-function hwStatusHTML(g, s){ const all = hwRequired(g, '9999-12-31'); if (!all.length) return '';
+function hwStatusHTML(g, s){ const sk = hwSkipSet(g, s), all = hwRequired(g, '9999-12-31').filter(x => !sk.has(hwKey(x.t))); if (!all.length) return '';
   const done = hwDoneSet(g, s), extra = new Set(); Object.keys(DB.records).filter(k => k.startsWith(g.id+'|')).forEach(k => { const e = DB.records[k][s.id]; (e && e.hwExtra || []).forEach(t => extra.add(hwKey(t))); });
   const d = all.filter(x => done.has(hwKey(x.t))), p = all.filter(x => !done.has(hwKey(x.t)));
   return (d.length ? `<div class="pend donep"><div class="plab">✅ خلّص</div>${d.map(x => { const rs = (DB.hwRes || []).filter(y => y.g === g.id && y.s === s.id && (hwKey(y.t) === hwKey(x.t) || (y.f || []).some(z => hwKey(z) === hwKey(x.t)))).pop(); const lab = esc(x.t) + (rs && rs.sc ? ` <b>(${esc(rs.sc)}${rs.max ? '/' + esc(rs.max) : ''})</b>` : ''); return extra.has(hwKey(x.t)) ? `<button type="button" data-undone="${esc(x.t)}" title="دوس لو اتعلّم غلط">${lab}</button>` : `<span>${lab}</span>`; }).join('')}</div>` : '')
-    + (p.length ? `<div class="pend"><div class="plab">⏳ لسه عليه</div>${p.map(x => `<button type="button" data-pend="${esc(x.t)}" title="دوس لو خلصه">${esc(x.t)} ${x.d ? `<small>(${+x.d.slice(8)}/${+x.d.slice(5,7)})</small>` : ''}</button>`).join('')}</div>` : ''); }
+    + (p.length ? `<div class="pend"><div class="plab">⏳ لسه عليه</div>${p.map(x => `<button type="button" data-pend="${esc(x.t)}" title="دوس لو خلصه">${esc(x.t)} ${x.d ? `<small>(${+x.d.slice(8)}/${+x.d.slice(5,7)})</small>` : ''}</button><button type="button" data-hskip="${esc(x.t)}" title="الغي الواجب ده للطالب ده بس" style="border-color:#f0b4b4;background:#fff5f5;color:#b91c1c;padding:1px 6px">✕</button>`).join('')}</div>` : ''); }
 
-function hwPending(g, s, upto){ const done = hwDoneSet(g, s); return hwAssigned(g, upto).filter(x => !done.has(hwKey(x.t))); }
+function hwSkipSet(g, s){ const k = new Set(); Object.keys(DB.records).filter(x => x.startsWith(g.id+'|')).forEach(x => { const e = DB.records[x][s.id]; (e && e.hwSkip || []).forEach(t => k.add(hwKey(t))); }); return k; }
+function hwPending(g, s, upto){ const done = hwDoneSet(g, s), sk = hwSkipSet(g, s); return hwAssigned(g, upto).filter(x => !done.has(hwKey(x.t)) && !sk.has(hwKey(x.t))); }
+function hwCancelDraw(){ const rows = []; DB.groups.forEach(g => Object.keys(DB.records).filter(k => k.startsWith(g.id+'|')).forEach(k => { const d = k.slice(g.id.length+1), h = DB.records[k]._hw; if (!h || d < HW_FROM) return;
+    const its = h.items && h.items.length ? h.items : (h.t || h.l ? [{t: h.t || 'واجب الحصة', l: h.l}] : []); its.forEach((x, i) => rows.push({g, d, i, t: x.t})); }));
+  rows.sort((a, b) => b.d.localeCompare(a.d));
+  $('#hwCancel').innerHTML = rows.length ? rows.slice(0, 30).map(r => `<button type="button" class="btn" data-hcx="${esc(r.g.id)}|${esc(r.d)}|${r.i}" style="text-align:start;display:flex;justify-content:space-between;gap:8px"><span><b dir="ltr">${esc(r.g.name)}</b> · ${esc(dateLabel(r.d))} · <span dir="ltr">${esc(r.t)}</span></span><span style="color:#b91c1c">🗑 الغيه</span></button>`).join('') : '<p class="hint">مفيش واجبات متبعتة من أول الأسبوع.</p>'; }
+$('#hwCancel').addEventListener('click', ev => { const b = ev.target.closest('[data-hcx]'); if (!b) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.lastElementChild.textContent = '⚠️ دوس تاني للتأكيد'; return; }
+  const [gid, d, i] = b.dataset.hcx.split('|'), r = DB.records[gid+'|'+d]; if (!r || !r._hw) return; const h = r._hw;
+  if (h.items && h.items.length > 1) { h.items.splice(+i, 1); h.t = h.items.map(x => x.t).join(' + '); if (h.items.length === 1) { const x = h.items[0]; r._hw = {t: x.t, l: x.l, a: x.a || '', d: h.d || ''}; } }
+  else delete r._hw;
+  save(); hwCancelDraw(); render(); toast('✓ الواجب اتلغى — اتشال من صفحات الطلبة'); });
 
 const ATT = [['P','حاضر'],['A','غائب'],['L','متأخر']];
 const HW  = [['D','✓ عمله'],['H','½ ناقص'],['N','✗ معملوش']];
@@ -444,6 +456,8 @@ $('#list').addEventListener('click', ev => {
     save(); if (k === 'hw') render(); else renderStats(); return; }
   const ub = ev.target.closest('[data-undone]');
   if (ub) { const k = hwKey(ub.dataset.undone); Object.keys(DB.records).filter(x => x.startsWith(cur.id+'|')).forEach(x => { const en = DB.records[x][s.id]; if (en && en.hwExtra) en.hwExtra = en.hwExtra.filter(t => hwKey(t) !== k); }); save(); render(); toast('رجع لـ "لسه عليه": ' + ub.dataset.undone); return; }
+  const skb = ev.target.closest('[data-hskip]');
+  if (skb) { if (skb.dataset.sure !== '1') { skb.dataset.sure = '1'; skb.textContent = '✕ متأكد؟'; return; } e.hwSkip = [...new Set([...(e.hwSkip||[]), skb.dataset.hskip])]; save(); render(); toast('✓ الواجب اتلغى للطالب ده بس: ' + skb.dataset.hskip); return; }
   const pb = ev.target.closest('[data-pend]');
   if (pb) { e.hwExtra = [...new Set([...(e.hwExtra||[]), pb.dataset.pend])]; save(); render(); toast('اتعلّم إنه خلّص: ' + pb.dataset.pend); return; }
   const pmb = ev.target.closest('[data-pm]'); if (pmb) { openPm(+pmb.dataset.pm); return; }
@@ -608,6 +622,7 @@ function hwSave(){
   save();
 }
 $('#hwBtn').addEventListener('click', () => {
+  setTimeout(hwCancelDraw);
   const r = recOf(cur,curDate), h = r._hw || DB.lastHw || {};
   $('#hwTitle').value = h.t || ''; $('#hwLink').value = h.l || ''; $('#hwDue').value = h.d || ''; $('#hwAns').value = h.a || ''; $('#hwNote').value = '';
   hwSel = new Set(DB.groups.filter(g => g.grade === cur.grade).map(g => g.id)); hwTouched = false;
@@ -1126,7 +1141,7 @@ function scorePts(g, s){ const pts = [];
   return pts.sort((a,b) => a.d.localeCompare(b.d)); }
 const avg = a => a.length ? a.reduce((x,y) => x+y, 0) / a.length : null;
 const pctS = v => v == null ? '—' : Math.round(v) + '%';
-function pendingOf(g, s){ const done = hwDoneSet(g, s); return hwRequired(g, '9999-12-31').filter(x => !done.has(hwKey(x.t))); }
+function pendingOf(g, s){ const done = hwDoneSet(g, s), sk = hwSkipSet(g, s); return hwRequired(g, '9999-12-31').filter(x => !done.has(hwKey(x.t)) && !sk.has(hwKey(x.t))); }
 function remindText(g, s, pend){ return `السلام عليكم ورحمة الله وبركاته\nتنبيه واجب الماث\nالطالب: ${s.name}\nلسه عليه الواجبات دي:\n${pend.map(x => '• ' + x.t).join('\n')}` + (FORMS[g.grade] ? `\nبرجاء رفعها على اللينك:\n${FORMS[g.grade]}` : '') + `\nMr. Mahmoud Abolsaad | Math Cafe`; }
 function rep4Text(g, s){ const ds = attDates(g, curDate).slice(-4); const es = ds.map(d => ({d, r: DB.records[g.id+'|'+d], e: (DB.records[g.id+'|'+d] || {})[s.id] || {}}));
   const pres = es.filter(x => x.e.att === 'P' || x.e.att === 'L').length, abs = es.filter(x => x.e.att === 'A').length;
