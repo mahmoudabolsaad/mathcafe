@@ -30,6 +30,7 @@ a.b{display:inline-block;text-decoration:none;font-size:13px;font-weight:600;bac
 .att{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.att div{background:#fff;border-radius:10px;padding:8px 10px;font-size:13.5px;display:flex;justify-content:space-between;box-shadow:0 2px 6px #0e3a6b0d}
 .P{color:var(--ok);font-weight:700}.L{color:var(--half);font-weight:700}.A{color:var(--bad);font-weight:700}
 .item.nw{border:2px solid #F28C28;background:#FFF8EF}.tag{display:inline-block;background:#F28C28;color:#fff;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 8px;margin-inline-start:6px;direction:rtl;vertical-align:middle}
+.hws{font:inherit;font-size:13px;font-weight:700;border:2px solid #F28C28;background:#FFF8EF;color:#9a5a00;border-radius:8px;padding:5px 8px;max-width:100%}
 .item.ex{border:2px solid #9C27B0;background:#F8EEFC}.tag.ex{background:#9C27B0}
 .exup{display:block;text-align:center;margin-top:12px;background:#fff;color:#C62828;font-weight:800;font-size:17px;border-radius:12px;padding:12px;text-decoration:none;box-shadow:0 3px 10px #0003}.exup.late{color:#455A64;font-size:15px}
 .exb{border-radius:16px;padding:14px 16px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#7B2FF7,#C2185B);box-shadow:0 6px 18px #7b2ff740}.exb.live{background:linear-gradient(135deg,#D32F2F,#F57C00);animation:pl 1.6s ease-in-out infinite}.exb.done{background:linear-gradient(135deg,#455A64,#607D8B);box-shadow:none}
@@ -79,7 +80,11 @@ function render(){
     if(qz.length)h+='<h3>كويزات الحصة</h3>'+qz.map(x=>{const p=pct({sc:x.q,max:x.qm});return `<div class="item"><div class="t" style="direction:rtl;text-align:start">${fd(x.d)}</div><span class="sc ${cls(p)}">${esc(x.q)}<small style="opacity:.7"> من ${esc(x.qm)}</small></span></div>`}).join('');
     if(!g.length&&!qz.length)h+='<div class="empty">لم يتم حل أي واجب أو امتحان حتى الآن ✍️</div>';
   } else if(tab==='vd'){
-    h+=(D.vids||[]).length?D.vids.map(v=>`<div class="item"><div class="t">${esc(v.t)}${v.d?`<small>${fd(v.d)}</small>`:''}</div><a class="b p" target="_blank" href="${esc(v.v)}">▶ اتفرج</a></div>`).join(''):'<div class="empty">لسه مفيش فيديوهات</div>';
+    const SS={};(D.ses||[]).forEach(x=>SS[x.d]=x);const used=new Set();
+    const hwSel=x=>x&&x.hw&&x.hw.length?`<select class="hws" aria-label="واجب الحصة"><option value="">📚 واجب الحصة 🆕 جديد</option>${x.hw.map(w=>`<option value="${esc(w.l||'')}">${esc(w.t||'واجب الحصة')}</option>`).join('')}</select>`:'';
+    const vv=(D.vids||[]).map(v=>{const x=v.d&&SS[v.d];if(x)used.add(v.d);return `<div class="item"><div class="t">${esc(v.t)}${v.d?`<small>${fd(v.d)}</small>`:''}</div><a class="b p" target="_blank" href="${esc(v.v)}">▶ اتفرج</a>${hwSel(x)}</div>`;});
+    const only=(D.ses||[]).filter(x=>!used.has(x.d)).slice().reverse().map(x=>`<div class="item nw"><div class="t">📅 حصة ${esc(fd(x.d))}<span class="tag">🆕 جديد</span><small>فيديو الحصة هينزل هنا قريب</small></div>${hwSel(x)}</div>`);
+    h+=(only.length||vv.length)?only.join('')+vv.join(''):'<div class="empty">لسه مفيش فيديوهات</div>';
   } else {
     h+=at.length?'<div class="att">'+at.slice().reverse().map(x=>`<div><span>${fd(x.d)}</span><span class="${esc(x.a)}">${x.a==='P'?'حاضر':x.a==='L'?'متأخر':x.a==='A'?'غائب':'—'}</span></div>`).join('')+'</div>':'<div class="empty">لسه مفيش حضور متسجل</div>';
   }
@@ -102,5 +107,6 @@ async function load(){
     $('msg').hidden=true;$('app').hidden=false;render();
   }catch(e){$('msg').innerHTML='<p>في مشكلة في النت — جرّب تاني بعد شوية</p>'}
 }
+document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('hws')||!t.value)return;const w=window.open(t.value,'_blank','noopener');if(!w)location.href=t.value;t.selectedIndex=0});
 window.addEventListener('hashchange',load);load();
 </script></body></html>
