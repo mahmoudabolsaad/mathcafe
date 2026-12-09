@@ -145,6 +145,7 @@ button{cursor:pointer}
     <button class="btn wa" id="sendAll">إرسال لأولياء الأمور</button>
     <button class="btn" id="asstBtn">📤 ملف لمساعد الجروب</button>
     <button class="btn" id="repBtn">📊 تقرير الواجبات للأولياء</button>
+    <button class="btn" id="bdBtn" style="border-color:#C9A227;color:#8a6d00">🏆 لوحة الشرف والإعلانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="exBtn">🧾 مكتبة الامتحانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
   </div>
   <div class="stats" id="stats"></div>
@@ -178,6 +179,16 @@ button{cursor:pointer}
    <label><input type="checkbox" id="repToday" style="width:auto"> احسب كمان الواجبات اللي اتبعتت النهارده</label><p class="hint" id="repInfo" style="margin:2px 0 0"></p></div>
   <div class="field"><textarea id="repText" rows="14" dir="auto" style="width:100%;font-size:13.5px"></textarea></div>
   <div class="sfoot" style="display:flex;gap:8px"><button class="btn" id="repCopy" style="flex:1">📋 نسخ</button><a class="btn wa" id="repWa" target="_blank" style="flex:1;text-align:center">ابعت على واتساب</a></div>
+</div></div>
+<div class="modal" id="mBd" hidden><div class="box">
+  <h3><span>🏆 لوحة الشرف والإعلانات</span><button class="x" data-close>×</button></h3>
+  <p class="hint">اللي تكتبه هنا بيظهر على طول في صفحات الطلبة اللي تختارهم على الموقع. لوحة الشرف بتظهر فوق خالص بلون دهبي، والإعلان بيظهر تحت الترحيب. ولو عايز تكتب رسالة لطالب واحد، اختاره هو بس.</p>
+  <div class="chips" id="bdKind" style="margin-bottom:8px"><button class="chip on" data-bk="honor">🏆 لوحة شرف</button><button class="chip" data-bk="ann">📣 إعلان / رسالة</button></div>
+  <textarea id="bdText" rows="4" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit" placeholder="مثال: 🌟 أبطال امتحان الوحدة الأولى: جودي عبد الصالح 19.5 · ريماس إيهاب 19.5"></textarea>
+  <div id="bdTo" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0"></div>
+  <button class="btn primary" id="bdPost" style="width:100%">📌 انشر في صفحاتهم</button>
+  <h4 style="margin:14px 0 6px">المنشور دلوقتي</h4><div id="bdList" style="display:flex;flex-direction:column;gap:6px"></div>
+  <h4 style="margin:14px 0 6px">⏰ مواعيد الحصص (بتظهر للطالب "الحصة الجاية")</h4><div id="bdTimes"></div>
 </div></div>
 <div class="modal" id="mEx" hidden><div class="box">
   <h3><span>🧾 مكتبة الامتحانات</span><button class="x" data-close>×</button></h3>
@@ -990,6 +1001,39 @@ function exDraw(){
         <a class="btn" href="${esc(x.l)}" target="_blank" rel="noopener">📄 الامتحان</a>${x.a ? `<a class="btn" href="${esc(x.a)}" target="_blank" rel="noopener">✅ الإجابة</a>` : ''}</div></div>`; }).join('')
     : '<p class="hint">لسه مفيش امتحانات للصف ده. لما Claude يعملك امتحان هيديك كود "MATHCAFE-EXAMS"، الصقه من زرار 📋 لصق درجات من Claude.</p>';
 }
+
+/* ---------- 9/12: لوحة الشرف والإعلانات وصفحات الطلبة (🆕 جديد) ---------- */
+let bdKind = 'honor', bdSel = null;
+function bdAllIds(){ return DB.groups.flatMap(g => g.students.map(s => g.id + '|' + s.id)); }
+function bdToDraw(){ const on = bdSel, all = bdAllIds(), n = all.filter(i => on.has(i)).length;
+  $('#bdTo').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>👥 يظهر عند مين؟</b><small>${n} من ${all.length}</small></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:800"><input type="checkbox" data-ba ${n === all.length ? 'checked' : ''} style="width:20px;height:20px;flex:none;min-width:0"> الكل (All)</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${[...new Set(DB.groups.map(g => g.grade))].filter(Boolean).map(gr => { const ids = DB.groups.filter(g => g.grade === gr).flatMap(g => g.students.map(s => g.id + '|' + s.id)); const k = ids.filter(i => on.has(i)).length;
+      return `<label class="chip${k === ids.length && k ? ' on' : ''}" style="padding:4px 10px;display:flex;gap:4px;align-items:center"><input type="checkbox" data-bgr="${esc(gr)}" ${k === ids.length && k ? 'checked' : ''} style="width:16px;height:16px;flex:none;min-width:0">${esc(GRADE_AR[gr] || gr)}</label>`; }).join('')}</div>
+    <div style="max-height:38vh;overflow:auto;border-top:1px solid var(--line)">${DB.groups.map(g => { const k = g.students.filter(s => on.has(g.id + '|' + s.id)).length;
+      return `<details${k && k < g.students.length ? ' open' : ''} style="border-bottom:1px solid var(--line);padding:5px 0"><summary style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-bg="${esc(g.id)}" ${k === g.students.length && k ? 'checked' : ''} style="width:18px;height:18px;flex:none;min-width:0"><b dir="ltr">${esc(g.name)}</b><small style="color:var(--muted)">${k}/${g.students.length}</small></summary>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;padding-top:4px">${g.students.map(s => `<label style="display:flex;gap:6px;align-items:center;font-size:13.5px;direction:ltr;justify-content:flex-end"><span>${esc(s.name)}</span><input type="checkbox" data-bs="${esc(g.id + '|' + s.id)}" ${on.has(g.id + '|' + s.id) ? 'checked' : ''} style="width:18px;height:18px;flex:none;min-width:0"></label>`).join('')}</div></details>`; }).join('')}</div>`; }
+function bdWho(x){ if (x.to === 'all') return 'كل الطلبة'; const ids = new Set(x.to || []); const parts = DB.groups.map(g => { const k = g.students.filter(s => ids.has(g.id + '|' + s.id)); return !k.length ? '' : k.length === g.students.length ? g.name + ' (كله)' : k.length <= 3 ? k.map(s => s.name).join('، ') : g.name + ' (' + k.length + ')'; }).filter(Boolean); return parts.join(' · ') || '—'; }
+function bdDraw(){ document.querySelectorAll('#bdKind [data-bk]').forEach(b => b.classList.toggle('on', b.dataset.bk === bdKind)); bdToDraw();
+  const L = (DB.board || []).slice().reverse();
+  $('#bdList').innerHTML = L.length ? L.map(x => `<div style="border:1px solid ${x.kind === 'honor' ? '#C9A227' : 'var(--line)'};background:${x.kind === 'honor' ? '#FFF9E6' : '#fff'};border-radius:10px;padding:8px 10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.kind === 'honor' ? '🏆 لوحة شرف' : '📣 إعلان'}</b><button class="btn" data-bdel="${esc(x.id)}" style="padding:2px 10px">🗑 شيل</button></div><div style="white-space:pre-wrap;margin:4px 0">${esc(x.t)}</div><small style="color:var(--muted)">👥 ${esc(bdWho(x))}</small></div>`).join('') : '<p class="hint">لسه مفيش حاجة منشورة.</p>';
+  DB.gtime = DB.gtime || {};
+  $('#bdTimes').innerHTML = DB.groups.map(g => `<label style="display:flex;gap:8px;align-items:center;margin:3px 0"><b dir="ltr" style="min-width:110px">${esc(g.name)}</b><small style="min-width:70px">${esc(g.day || '')}</small><input data-gt="${esc(g.id)}" value="${esc(DB.gtime[g.id] || '')}" placeholder="مثال: 5:00 م" style="flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label>`).join(''); }
+$('#bdBtn').addEventListener('click', () => { bdSel = new Set(bdAllIds()); $('#bdText').value = ''; $('#mBd').hidden = false; bdDraw(); });
+$('#bdKind').addEventListener('click', ev => { const b = ev.target.closest('[data-bk]'); if (!b) return; bdKind = b.dataset.bk; bdDraw(); });
+$('#bdTo').addEventListener('change', ev => { const t = ev.target;
+  if (t.dataset.ba != null) bdSel = new Set(t.checked ? bdAllIds() : []);
+  else if (t.dataset.bgr) DB.groups.filter(g => g.grade === t.dataset.bgr).forEach(g => g.students.forEach(s => t.checked ? bdSel.add(g.id + '|' + s.id) : bdSel.delete(g.id + '|' + s.id)));
+  else if (t.dataset.bg) { const g = DB.groups.find(x => x.id === t.dataset.bg); g && g.students.forEach(s => t.checked ? bdSel.add(g.id + '|' + s.id) : bdSel.delete(g.id + '|' + s.id)); }
+  else if (t.dataset.bs) t.checked ? bdSel.add(t.dataset.bs) : bdSel.delete(t.dataset.bs); else return;
+  bdToDraw(); });
+$('#bdTo').addEventListener('click', ev => { if (ev.target.closest('summary input')) ev.stopPropagation(); });
+$('#bdPost').addEventListener('click', () => { const t = $('#bdText').value.trim(); if (!t) { toast('اكتب الكلام الأول'); return; } if (!bdSel.size) { toast('اختار طالب واحد على الأقل'); return; }
+  const all = bdAllIds(); DB.board = DB.board || [];
+  DB.board.push({id: 'b' + Date.now().toString(36), kind: bdKind, t, to: all.every(i => bdSel.has(i)) ? 'all' : [...bdSel], at: Date.now()});
+  save(); $('#bdText').value = ''; bdDraw(); toast('✓ اتنشر — هيظهر في صفحاتهم على طول'); });
+$('#bdList').addEventListener('click', ev => { const b = ev.target.closest('[data-bdel]'); if (!b) return; DB.board = (DB.board || []).filter(x => x.id !== b.dataset.bdel); save(); bdDraw(); toast('اتشال من الصفحات'); });
+$('#bdTimes').addEventListener('change', ev => { const i = ev.target.closest('[data-gt]'); if (!i) return; DB.gtime = DB.gtime || {}; DB.gtime[i.dataset.gt] = i.value.trim(); save(); toast('✓ اتحفظ الميعاد'); });
 $('#exBtn').addEventListener('click', () => { exGrade = cur.grade; $('#mEx').hidden = false; exDraw(); });
 /* ---------- 9/12: اختيار الطلبة اللي يوصلهم الامتحان (🆕 جديد) ---------- */
 function exToSet(gr){ DB.examTo = DB.examTo || {}; const all = DB.groups.filter(g => g.grade === gr).flatMap(g => g.students.map(s => s.id));
