@@ -296,7 +296,7 @@ button{cursor:pointer}
 <div class="modal" id="mTr" hidden><div class="box">
   <h3><span>📈 متابعة الجروب <b id="trG" dir="ltr"></b></span><button class="x" data-close>×</button></h3>
   <div class="chips" id="trTabs" style="margin-bottom:10px;flex-wrap:wrap;overflow:visible">
-    <button class="chip on" data-tt="miss">📌 مين ما رفعش</button><button class="chip" data-tt="rank">🏆 الترتيب</button><button class="chip" data-tt="abs">⚠️ الغياب</button><button class="chip" data-tt="pay">💰 مين ما دفعش</button><button class="chip" data-tt="rep4">📝 تقرير 4 حصص</button><button class="chip" data-tt="fold">📚 مكتبة كل طالب</button>
+    <button class="chip" data-tt="exams">🧾 الامتحانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 5px;font-size:10px">🆕 جديد</span></button><button class="chip" data-tt="miss">📌 مين ما رفعش</button><button class="chip" data-tt="rank">🏆 الترتيب</button><button class="chip" data-tt="abs">⚠️ الغياب</button><button class="chip" data-tt="pay">💰 مين ما دفعش</button><button class="chip" data-tt="rep4">📝 تقرير 4 حصص</button><button class="chip" data-tt="fold">📚 مكتبة كل طالب</button>
   </div>
   <div id="trBody"></div>
 </div></div>
@@ -1074,6 +1074,9 @@ $('#heSave').addEventListener('click', () => { const code = $('#heGr').value, t 
   DB.board.push({id: 'he' + code + Date.now().toString(36), kind: 'hbedit', g: code, base: heBase[code], t: '⟦' + heBase[code] + '⟧' + t, to: heGroups(code).flatMap(g => g.students.map(s => g.id + '|' + s.id)), at: Date.now()});
   save(); bdDraw(); $('#heInfo').textContent = '✓ اتحفظ — ظاهر في صفحات الصف دلوقتي'; toast('✓ لوحة الشرف اتعدّلت'); });
 $('#heReset').addEventListener('click', () => { const code = $('#heGr').value; DB.board = (DB.board || []).filter(x => !(x.kind === 'hbedit' && x.g === code)); save(); bdDraw(); $('#heText').value = ''; $('#heInfo').textContent = '↩️ رجع نص Claude'; toast('رجع نص Claude'); });
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-exs]'); if (b) { exScope = b.dataset.exs; trRender(); return; }
+  if (ev.target.id === 'exCopy' && window._exMsg) { navigator.clipboard.writeText(window._exMsg).then(() => toast('اتنسخ – ابعتها على الجروب'), () => prompt('انسخ', window._exMsg)); } });
+document.addEventListener('change', ev => { if (ev.target.id === 'exSel') { exT = ev.target.value; trRender(); } });
 $('#exBtn').addEventListener('click', () => { exGrade = cur.grade; $('#mEx').hidden = false; exDraw(); });
 /* ---------- 9/12: اختيار الطلبة اللي يوصلهم الامتحان (🆕 جديد) ---------- */
 function exToSet(gr){ DB.examTo = DB.examTo || {}; const all = DB.groups.filter(g => g.grade === gr).flatMap(g => g.students.map(s => s.id));
@@ -1198,7 +1201,7 @@ function folderMsg(s, url, g, who){ const f0 = g && FORMS[g.grade], b = s.boy, p
   if (who === 's') return `أهلاً ${s.name} 👋\n\n📚 دي مكتبتك:\n${url}\n\nهتلاقي فيها:\n🎬 فيديوهات المراجعة والحصص — مهم ${b ? 'تتفرج' : 'تتفرجي'} عليها أول بأول\n📝 ورقك المصحح ونموذج الإجابة\n🧪 الامتحانات المصححة\n📊 كشف درجاتك والواجبات المطلوبة منك` + web + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nالمكتبة ثابتة وبتتحدّث لوحدها — ${b ? 'احتفظ' : 'احتفظي'} باللينك ${b ? 'وافتحه' : 'وافتحيه'} كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`;
   if (pu && DB.portalOn) return `السلام عليكم ورحمة الله وبركاته\n📊 متابعة ${b ? 'الطالب' : 'الطالبة'}: ${s.name}\n🌐 ${pu}`;
   return `السلام عليكم ورحمة الله وبركاته\n${b ? 'الطالب' : 'الطالبة'}: ${s.name}\n\n📚 مكتبة ${b ? 'الطالب' : 'الطالبة'}:\n${url}\n\nهتلاقوا فيها:\n🎬 فيديوهات المراجعة والحصص — مهم ${b ? 'يتفرج' : 'تتفرج'} عليها أول بأول\n📝 الواجبات المصححة ونموذج الإجابة\n🧪 الامتحانات المصححة\n📊 كشف الدرجات والواجبات المطلوبة` + web + (f ? `\n\n📤 لينك رفع الواجب:\n${f}` : '') + `\n\nالمكتبة ثابتة وبتتحدّث لوحدها — احتفظوا باللينك وافتحوه كل يوم 🙏\nMr. Mahmoud Abolsaad | Math Cafe`; }
-let trTab = 'miss', r4i = 0;
+let trTab = 'exams', r4i = 0, exScope = 'g', exT = '';
 function trRender(){ const g = cur; $('#trG').textContent = g.name;
   document.querySelectorAll('#trTabs [data-tt]').forEach(b => b.classList.toggle('on', b.dataset.tt === trTab));
   let h = '';
@@ -1208,6 +1211,27 @@ function trRender(){ const g = cur; $('#trG').textContent = g.name;
     h += rows.length ? rows.map(({s, p}) => `<div class="erow" style="grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:6px 0"><div><b dir="ltr">${esc(s.name)}</b><div style="font-size:12px;color:var(--muted)">${p.map(x => esc(x.t)).join(' · ')}</div></div>
       <a class="btn wa" target="_blank" href="${esc(waTo(s.phone, remindText(g, s, p)))}">تنبيه ولي الأمر</a></div>`).join('')
       + `<button class="btn" id="trCopyMiss" style="width:100%;margin-top:8px">📋 نسخ قايمة اللي لسه عليهم (للجروب)</button>` : '<p class="hint">👏 الكل خلّص كل الواجبات.</p>'; }
+  if (trTab === 'exams') { const gs = exScope === 'g' ? [g] : DB.groups.filter(x => x.grade === g.grade);
+    const isEx = t => /^\s*exam/i.test(t || ''), res = (DB.hwRes || []).filter(x => isEx(x.t) && gs.some(y => y.id === x.g));
+    const titles = [...new Map(res.map(x => [hwKey(x.t), x.t])).values()];
+    if (!titles.includes(exT)) exT = titles[titles.length - 1] || '';
+    h = `<div class="chips" style="margin-bottom:8px"><button class="chip${exScope === 'g' ? ' on' : ''}" data-exs="g">👥 الجروب ده</button><button class="chip${exScope === 'gr' ? ' on' : ''}" data-exs="gr">🏫 الصف كله (${esc(GRADE_AR[g.grade] || g.grade)})</button></div>`;
+    if (!titles.length) h += '<p class="hint">لسه مفيش درجات امتحانات متسجلة — بتظهر هنا أول ما تلصق كود الامتحان.</p>';
+    else { h += `<select id="exSel" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);margin-bottom:8px;direction:ltr">${titles.map(t => `<option${t === exT ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+      const k = hwKey(exT), rows = [], out = [];
+      gs.forEach(gg => gg.students.forEach(s => { const r = (DB.hwRes || []).filter(x => x.g === gg.id && x.s === s.id && hwKey(x.t) === k).pop();
+        const v = r && r.sc !== '' && r.sc != null ? num(String(r.sc).split('/')[0]) : null, mx = r ? (num(r.max) || num(String(r.sc).split('/')[1]) || 20) : 20;
+        if (v != null && !isNaN(v)) rows.push({s, gg, v, mx, p: r.paper}); else out.push({s, gg}); }));
+      { const took = new Set(rows.map(x => x.s.name.trim().toLowerCase())); for (let i = out.length - 1; i >= 0; i--) if (took.has(out[i].s.name.trim().toLowerCase())) out.splice(i, 1); }
+      rows.sort((a, b) => b.v / b.mx - a.v / a.mx);
+      const avgP = rows.length ? Math.round(rows.reduce((t, x) => t + x.v / x.mx, 0) / rows.length * 100) : 0;
+      h += `<p class="hint">دخلوا: <b>${rows.length}</b> · ما دخلوش: <b>${out.length}</b> · المتوسط: <b>${avgP}%</b> · 15 فأكتر: <b>${rows.filter(x => x.v / x.mx >= .75).length}</b></p>`;
+      h += `<div style="overflow-x:auto"><table class="pt" style="width:100%;font-size:13px"><thead><tr><th>#</th><th>الطالب</th>${exScope === 'gr' ? '<th>الجروب</th>' : ''}<th>الدرجة</th><th>الورقة</th></tr></thead><tbody>` +
+        rows.map((x, i) => `<tr><td>${i + 1}</td><td dir="ltr" style="text-align:left">${esc(x.s.name)}</td>${exScope === 'gr' ? `<td dir="ltr">${esc(x.gg.name)}</td>` : ''}<td style="white-space:nowrap"><b>${x.v}</b> / ${x.mx}</td><td>${x.p ? `<a href="${esc(x.p)}" target="_blank">📄</a>` : ''}</td></tr>`).join('') + `</tbody></table></div>`;
+      if (out.length) h += `<p style="margin:8px 0 4px"><b>❌ ما دخلوش الامتحان:</b></p><p dir="ltr" style="text-align:left;line-height:1.8">${out.map(x => esc(x.s.name) + (exScope === 'gr' ? ` <small style="color:var(--muted)">(${esc(x.gg.name)})</small>` : '')).join(' · ')}</p>`;
+      h += `<button class="btn" id="exCopy" style="width:100%;margin-top:8px">📋 نسخ رسالة النتيجة للجروب</button>`;
+      window._exMsg = `🧾 امتحان ${exT.replace(/^\s*exam\s*·?\s*/i, '')} – ${exScope === 'g' ? g.name : (GRADE_AR[g.grade] || g.grade)}\n━━━━━━━━━━\n✅ الطلبة اللي دخلوا الامتحان:\n` + rows.map(x => '• ' + x.s.name).join('\n') + (out.length ? `\n━━━━━━━━━━\n❌ الطلبة اللي لم يدخلوا الامتحان:\n` + out.map(x => '• ' + x.s.name).join('\n') : '') + `\n━━━━━━━━━━\n📄 اللي دخل الامتحان: ورقتك المتصححة ودرجتك على صفحتك 👈\nMr. Mahmoud Abolsaad – Math Cafe`; }
+  }
   if (trTab === 'rank') { const rows = g.students.map(s => { const p = scorePts(g, s), hw = avg(p.filter(x => x.k === 'hw').map(x => x.p)), q = avg(p.filter(x => x.k === 'quiz').map(x => x.p)), ex = avg(p.filter(x => x.k === 'exam').map(x => x.p));
       return {s, hw, q, ex, all: avg([hw, q, ex].filter(v => v != null))}; }).sort((a,b) => (b.all ?? -1) - (a.all ?? -1));
     h = `<div style="overflow-x:auto"><table class="pt" style="width:100%;font-size:13px"><thead><tr><th>#</th><th>الطالب</th><th>الواجبات</th><th>الكويزات</th><th>الامتحانات</th><th>المتوسط</th></tr></thead><tbody>` +
