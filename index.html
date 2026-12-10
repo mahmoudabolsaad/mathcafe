@@ -187,6 +187,11 @@ button{cursor:pointer}
   <textarea id="bdText" rows="4" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit" placeholder="مثال: 🌟 أبطال امتحان الوحدة الأولى: جودي عبد الصالح 19.5 · ريماس إيهاب 19.5"></textarea>
   <div id="bdTo" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0"></div>
   <button class="btn primary" id="bdPost" style="width:100%">📌 انشر في صفحاتهم</button>
+  <div style="border:2px solid #C9A227;background:#FFF9E6;border-radius:12px;padding:10px 12px;margin-top:12px"><b>✏️ عدّل لوحة الشرف اللي Claude كاتبها <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></b>
+    <p class="hint" style="margin:4px 0">اختار الصف، دوس "هات النص"، عدّل أي حاجة في أي مكان (زوّد اسم في النص، امسح، غيّر)، وبعدين "احفظ". بيظهر للطلبة على طول.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="heGr" style="padding:8px;border-radius:8px;border:1px solid var(--line)"><option value="1">أولى إعدادي</option><option value="2">تانية إعدادي</option><option value="3">تالتة إعدادي</option><option value="S">أولى ثانوي</option></select><button class="btn" id="heLoad">⬇️ هات النص</button></div>
+    <textarea id="heText" rows="8" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit" placeholder="دوس هات النص الأول"></textarea>
+    <div style="display:flex;gap:6px"><button class="btn primary" id="heSave" style="flex:1">💾 احفظ التعديل</button><button class="btn" id="heReset">↩️ رجّع نص Claude</button></div><p class="hint" id="heInfo" style="margin:4px 0"></p></div>
   <h4 style="margin:14px 0 6px">المنشور دلوقتي</h4><div id="bdList" style="display:flex;flex-direction:column;gap:6px"></div>
   <h4 style="margin:14px 0 6px">⏰ مواعيد الحصص (بتظهر للطالب "الحصة الجاية")</h4><div id="bdTimes"></div>
 </div></div>
@@ -1032,7 +1037,7 @@ function bdWho(x){ if (x.to === 'all') return 'كل الطلبة'; const ids = n
 function bdDraw(){ document.querySelectorAll('#bdKind [data-bk]').forEach(b => b.classList.toggle('on', b.dataset.bk === bdKind)); bdToDraw();
   $('#bdKindHint').textContent = bdKind === 'hbadd' ? 'الكلام ده بيتضاف جوه لوحة شرف الصف اللي Claude بيكتبها بعد كل امتحان (تحت الأسامي)، عند الطلبة اللي تختارهم.' : bdKind === 'honor' ? 'لوحة شرف جديدة لوحدها بلون دهبي فوق صفحة الطالب.' : 'رسالة بتظهر تحت الترحيب.';
   const L = (DB.board || []).slice().reverse();
-  $('#bdList').innerHTML = L.length ? L.map(x => `<div style="border:1px solid ${x.kind !== 'ann' ? '#C9A227' : 'var(--line)'};background:${x.kind !== 'ann' ? '#FFF9E6' : '#fff'};border-radius:10px;padding:8px 10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.kind === 'honor' ? '🏆 لوحة شرف' : x.kind === 'hbadd' ? '➕ زيادة على لوحة الصف' : '📣 إعلان'}</b><button class="btn" data-bdel="${esc(x.id)}" style="padding:2px 10px">🗑 شيل</button></div><div style="white-space:pre-wrap;margin:4px 0">${esc(x.t)}</div><small style="color:var(--muted)">👥 ${esc(bdWho(x))}</small></div>`).join('') : '<p class="hint">لسه مفيش حاجة منشورة.</p>';
+  $('#bdList').innerHTML = L.length ? L.map(x => `<div style="border:1px solid ${x.kind !== 'ann' ? '#C9A227' : 'var(--line)'};background:${x.kind !== 'ann' ? '#FFF9E6' : '#fff'};border-radius:10px;padding:8px 10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.kind === 'honor' ? '🏆 لوحة شرف' : x.kind === 'hbadd' ? '➕ زيادة على لوحة الصف' : x.kind === 'hbedit' ? '✏️ تعديلك على لوحة Claude' : '📣 إعلان'}</b><button class="btn" data-bdel="${esc(x.id)}" style="padding:2px 10px">🗑 شيل</button></div><div style="white-space:pre-wrap;margin:4px 0;max-height:9em;overflow:auto">${esc(String(x.t).replace(/^⟦[^⟧]*⟧/, ''))}</div><small style="color:var(--muted)">👥 ${esc(bdWho(x))}</small></div>`).join('') : '<p class="hint">لسه مفيش حاجة منشورة.</p>';
   DB.gtime = DB.gtime || {};
   $('#bdTimes').innerHTML = DB.groups.map(g => `<label style="display:flex;gap:8px;align-items:center;margin:3px 0"><b dir="ltr" style="min-width:110px">${esc(g.name)}</b><small style="min-width:70px">${esc(g.day || '')}</small><input data-gt="${esc(g.id)}" value="${esc(DB.gtime[g.id] || '')}" placeholder="مثال: 5:00 م" style="flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label>`).join(''); }
 $('#bdBtn').addEventListener('click', () => { bdSel = new Set(bdAllIds()); $('#bdText').value = ''; $('#mBd').hidden = false; bdDraw(); });
@@ -1050,6 +1055,25 @@ $('#bdPost').addEventListener('click', () => { const t = $('#bdText').value.trim
   save(); $('#bdText').value = ''; bdDraw(); toast('✓ اتنشر — هيظهر في صفحاتهم على طول'); });
 $('#bdList').addEventListener('click', ev => { const b = ev.target.closest('[data-bdel]'); if (!b) return; DB.board = (DB.board || []).filter(x => x.id !== b.dataset.bdel); save(); bdDraw(); toast('اتشال من الصفحات'); });
 $('#bdTimes').addEventListener('change', ev => { const i = ev.target.closest('[data-gt]'); if (!i) return; DB.gtime = DB.gtime || {}; DB.gtime[i.dataset.gt] = i.value.trim(); save(); toast('✓ اتحفظ الميعاد'); });
+
+/* ---------- 10/12: تعديل لوحة شرف Claude من التطبيق (🆕 جديد) ---------- */
+const HE_API = 'https://script.google.com/macros/s/AKfycbz0KsGkPt3DQHljbcIBsax1xub_RfA-uuJFtUMAQ6VZinbiN00Vghm9-18a41JYsKJn/exec';
+const HE_GR = {'Middle 1': '1', 'Middle 2': '2', 'Middle 3': '3', 'Senior 1': 'S'};
+let heBase = {};
+function heGroups(code){ return DB.groups.filter(g => HE_GR[g.grade] === code); }
+$('#heLoad').addEventListener('click', async () => { const code = $('#heGr').value; $('#heInfo').textContent = '⏳ بجيب النص...';
+  const mine = (DB.board || []).filter(x => x.kind === 'hbedit' && x.g === code).pop();
+  let tok = ''; heGroups(code).some(g => g.students.some(s => { const u = (DB.portal || {})[g.name.toLowerCase() + '|' + s.name.toLowerCase()]; if (u && u.includes('#')) { tok = u.split('#')[1]; return true; } }));
+  try { const r = await (await fetch(HE_API + '?s=' + encodeURIComponent(tok))).json(); const hb = (r.d && r.d.hb || [])[0];
+    if (!hb) { $('#heInfo').textContent = 'مفيش لوحة شرف من Claude للصف ده لسه.'; return; }
+    heBase[code] = hb.id; $('#heText').value = mine && mine.base === hb.id ? mine.t.replace(/^⟦[^⟧]*⟧/, '') : hb.t;
+    $('#heInfo').textContent = mine && mine.base === hb.id ? '✏️ ده آخر تعديل ليك' : '📄 ده نص Claude'; }
+  catch (e) { $('#heInfo').textContent = '⚠️ النت مش شغال أو مفيش لينك صفحة لطلبة الصف ده — جرب تاني.'; } });
+$('#heSave').addEventListener('click', () => { const code = $('#heGr').value, t = $('#heText').value.trim(); if (!heBase[code]) { toast('دوس "هات النص" الأول'); return; } if (!t) { toast('النص فاضي'); return; }
+  DB.board = (DB.board || []).filter(x => !(x.kind === 'hbedit' && x.g === code));
+  DB.board.push({id: 'he' + code + Date.now().toString(36), kind: 'hbedit', g: code, base: heBase[code], t: '⟦' + heBase[code] + '⟧' + t, to: heGroups(code).flatMap(g => g.students.map(s => g.id + '|' + s.id)), at: Date.now()});
+  save(); bdDraw(); $('#heInfo').textContent = '✓ اتحفظ — ظاهر في صفحات الصف دلوقتي'; toast('✓ لوحة الشرف اتعدّلت'); });
+$('#heReset').addEventListener('click', () => { const code = $('#heGr').value; DB.board = (DB.board || []).filter(x => !(x.kind === 'hbedit' && x.g === code)); save(); bdDraw(); $('#heText').value = ''; $('#heInfo').textContent = '↩️ رجع نص Claude'; toast('رجع نص Claude'); });
 $('#exBtn').addEventListener('click', () => { exGrade = cur.grade; $('#mEx').hidden = false; exDraw(); });
 /* ---------- 9/12: اختيار الطلبة اللي يوصلهم الامتحان (🆕 جديد) ---------- */
 function exToSet(gr){ DB.examTo = DB.examTo || {}; const all = DB.groups.filter(g => g.grade === gr).flatMap(g => g.students.map(s => s.id));
