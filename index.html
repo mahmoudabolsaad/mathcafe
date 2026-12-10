@@ -183,14 +183,14 @@ button{cursor:pointer}
 </div></div>
 <div class="modal" id="mEo" hidden><div class="box">
   <h3><span>🔓 افتح امتحان لطالب</span><button class="x" data-close>×</button></h3>
-  <p class="hint">للي ما لحقش الامتحان: اختار الطالب والميعاد، والامتحان بيظهر على صفحته في الميعاد بالظبط (ورقة امتحانه هو)، وبيقفل لوحده في آخر الوقت. ورقته بتتصحح في تشغيلة الليل.</p>
+  <p class="hint">للي ما لحقش الامتحان: اختار الطالب واليوم وساعة البداية وساعة القفل، والامتحان بيظهر على صفحته في الميعاد بالظبط (ورقة امتحانه هو)، وبيقفل لوحده في آخر الوقت. ورقته بتتصحح في تشغيلة الليل.</p>
   <div style="display:grid;gap:8px">
     <label>الجروب <select id="eoG" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--line)"></select></label>
     <div id="eoS" style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;max-height:240px;overflow:auto"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <label style="flex:1;min-width:130px">اليوم <input type="date" id="eoD" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label>
-      <label style="flex:1;min-width:110px">الساعة <input type="time" id="eoT" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label>
-      <label style="flex:1;min-width:110px">المدة (دقيقة) <input type="number" id="eoM" value="103" min="10" max="300" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label>
+      <label style="flex:1;min-width:110px">يبدأ الساعة <input type="time" id="eoT" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label>
+      <label style="flex:1;min-width:110px">يقفل الساعة <input type="time" id="eoE" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label>
     </div>
     <label>اسم الامتحان (سيبه فاضي = آخر امتحان للطالب) <input id="eoX" placeholder="مثال: Unit One" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label>
     <button class="btn primary" id="eoSave">🔓 افتح الامتحان</button>
@@ -1530,13 +1530,14 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
       return `<div style="display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px"><div style="flex:1"><b dir="ltr">${esc(x.n)}</b> · ${esc(x.gn)}<br><small>${esc(x.when)}${x.t ? ' · ' + esc(x.t) : ''} ${live ? '🔴 شغال دلوقتي' : over ? '✅ خلص' : '⏳ لسه'}</small></div><button class="btn" data-eod="${esc(x.id)}">✕</button></div>`; }).join('') : '<p class="hint">مفيش امتحانات مفتوحة دلوقتي</p>';
     $('#eoList').querySelectorAll('[data-eod]').forEach(b => b.onclick = () => { DB.examOpen = DB.examOpen.filter(x => x.id !== b.dataset.eod); save(); draw(); toast('اتشال'); });
   }
-  $('#eoBtn').addEventListener('click', () => { const d = new Date(Math.ceil((Date.now() + 10 * 6e4) / 3e5) * 3e5); $('#eoD').value = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); $('#eoT').value = p2(d.getHours()) + ':' + p2(d.getMinutes()); $('#mEo').hidden = false; draw(); });
+  $('#eoBtn').addEventListener('click', () => { const d = new Date(Math.ceil((Date.now() + 10 * 6e4) / 3e5) * 3e5); $('#eoD').value = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); $('#eoT').value = p2(d.getHours()) + ':' + p2(d.getMinutes()); const e2 = new Date(d.getTime() + 103 * 6e4); $('#eoE').value = p2(e2.getHours()) + ':' + p2(e2.getMinutes()); $('#mEo').hidden = false; draw(); });
   $('#eoG').addEventListener('change', draw);
   $('#eoSave').addEventListener('click', () => {
     const g = gs().find(x => x.id === $('#eoG').value); const ids = [...$('#eoS').querySelectorAll('input:checked')].map(x => x.value);
     if (!g || !ids.length) return toast('اختار طالب الأول');
     if (!$('#eoD').value || !$('#eoT').value) return toast('اختار اليوم والساعة');
-    const st = new Date($('#eoD').value + 'T' + $('#eoT').value), mins = Math.max(10, +$('#eoM').value || 103), en = new Date(st.getTime() + mins * 6e4);
+    if (!$('#eoE').value) return toast('اختار ساعة القفل');
+    const st = new Date($('#eoD').value + 'T' + $('#eoT').value); let en = new Date($('#eoD').value + 'T' + $('#eoE').value); if (en <= st) en = new Date(en.getTime() + 864e5);
     const today = new Date(); today.setHours(0,0,0,0); const dd = Math.round((new Date(st).setHours(0,0,0,0) - today) / 864e5);
     const when = (dd === 0 ? 'النهارده' : dd === 1 ? 'بكره' : DN[st.getDay()] + ' ' + st.getDate() + '/' + (st.getMonth() + 1)) + ' الساعة ' + fmtT(st) + ' لحد ' + fmtT(en);
     DB.examOpen = DB.examOpen || [];
