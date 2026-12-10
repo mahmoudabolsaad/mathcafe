@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math Cafe · امتحان تفاعلي</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--n:#0E3A6B;--b:#2B7BD8;--bg:#F3F7FC;--card:#fff;--line:#D6E3F3;--ok:#16a34a;--okb:#E8F7EE;--no:#dc2626;--nob:#FDECEC;--mut:#5b6b82}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:#1d2433;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--n);border-bottom:5px solid var(--b);color:#fff;padding:14px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px}
+header img{width:38px;height:38px;border-radius:50%;border:2px solid #fff}header b{font-size:19px}header small{display:block;opacity:.85;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+h2{color:var(--n);font-size:19px;margin:6px 0 4px}.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.tag{background:#FFF1E0;color:#C2410C;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin-inline-start:6px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.sec h3{margin:0 0 8px;font-size:15px;color:var(--n)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#F8FBFF;border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer;color:#1d2433;direction:ltr;font-family:inherit}
+.chip small{color:var(--mut);margin-inline-start:4px}.chip.best{border-color:#9AD9B1}
+.chip.all{background:var(--n);color:#fff;border-color:var(--n);direction:rtl;font-weight:700}
+.bar{display:flex;align-items:center;gap:10px;margin:4px 0 12px}.prog{flex:1;height:8px;background:#DCE8F6;border-radius:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--b);width:0;transition:width .3s}
+.cnt{font-size:13px;color:var(--mut);white-space:nowrap}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;direction:ltr;text-align:left}
+.q .tp{font-size:12px;color:var(--b);font-weight:700;margin-bottom:8px}
+.qt{font-size:17px;line-height:1.8;min-width:0;overflow-x:auto}
+.qf{margin:10px 0;text-align:center}.qf img{max-width:100%;max-height:260px;background:#fff;border-radius:8px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.op{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;font-size:16px;cursor:pointer;font-family:inherit;color:inherit;min-height:48px;line-height:1.6}
+.op .l{flex:none;width:30px;height:30px;border-radius:50%;background:#EEF5FD;color:var(--n);font-weight:800;display:flex;align-items:center;justify-content:center}
+.op:hover:not([disabled]){border-color:var(--b)}
+.op.ok{border-color:var(--ok);background:var(--okb)}.op.ok .l{background:var(--ok);color:#fff}
+.op.no{border-color:var(--no);background:var(--nob)}.op.no .l{background:var(--no);color:#fff}
+.op[disabled]{cursor:default}
+.fb{margin-top:14px;border-radius:12px;padding:12px;direction:rtl;text-align:right}
+.fb.ok{background:var(--okb);color:#14532d}.fb.no{background:var(--nob);color:#7f1d1d}
+.fb b{font-size:16px}
+.sol{margin-top:10px;background:#EEF5FD;border-radius:10px;padding:10px 12px;direction:ltr;text-align:left;color:#1d2433;font-size:15px;line-height:1.7}
+.sol ol{list-style:none;margin:0;padding:0}.sol ol b{color:#1858A8}
+.nav{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--b);color:#fff}
+.btn.g{background:#E5EDF7;color:var(--n)}
+.res{text-align:center}.big{font-size:44px;font-weight:900;color:var(--n);margin:6px 0}.res p{color:var(--mut)}
+.wr{text-align:left;direction:ltr;margin-top:10px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.ov{display:inline-block;border-top:1px solid currentColor;line-height:1.05}.gp{display:inline-block;width:1.5em}
+.mt{border-collapse:collapse;font-size:.92em;margin:6px 0;line-height:1.35}.mt th,.mt td{border:1px solid #A9C8EC;padding:3px 9px;text-align:center;white-space:nowrap}.mt th{background:#EEF5FD;color:#0E3A6B}
+.rad{display:inline-flex;align-items:stretch;vertical-align:-.18em;white-space:nowrap}.rad svg{width:.62em;height:auto;flex:none;overflow:visible;display:block}
+.ri{border-top:1px solid currentColor;padding:.12em .05em 0 .06em;line-height:1.1;margin-top:.05em}.rad.r3{position:relative;padding-left:.28em}.rix{position:absolute;left:.02em;bottom:46%;font-size:.55em;line-height:1}
+.opts.c4,.opts.c2,.opts.c1{display:block}
+.empty{color:var(--mut);text-align:center;padding:30px}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><div><b>Math Cafe</b><small>Mr. Mahmoud Abolsaad · امتحان تفاعلي</small></div></header>
+<main id="app"><div class="empty">جاري التحميل…</div></main>
+<script>
+
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RSVG='<svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 11.5 L2.6 10.4 L5.4 18.6 L9.2 1.1 L10 1.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+const RAD=(n,a)=>'<span class="rad'+(n?' r3':'')+'">'+(n?'<span class="rix">'+n+'</span>':'')+RSVG+'<span class="ri">'+a+'</span></span>';
+function plain(s){return String(s??'').replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g,'$1/$2').replace(/\*/g,'')}
+function fmtLine(s){let h=esc(s);
+ h=h.replace(/((?:[0-9]̅)+)/g,m=>'<span class="ov">'+m.replace(/̅/g,'')+'</span>');
+ h=h.replace(/ {3,}/g,'<span class="gp"></span>');
+ h=h.replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g,(m,a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>');
+ h=h.replace(/sqrt\(([^()]+)\)/g,(m,a)=>RAD('',a));
+ h=h.replace(/∛\(([^()]+)\)/g,(m,a)=>RAD('3',a)).replace(/∛([0-9a-zA-Z.]+)/g,(m,a)=>RAD('3',a));
+ h=h.replace(/([0-9])̄/g,'<span class="ov">$1</span>');
+ h=h.replace(/\^\(([^)]+)\)/g,'<sup>$1</sup>').replace(/\^([0-9a-zA-Z]+)/g,'<sup>$1</sup>');
+ h=h.replace(/\*([^*]+)\*/g,'<i>$1</i>');return h}
+function tableHTML(rows){const head=rows[0].startsWith('|#');
+ return '<table class="mt">'+rows.map((r,i)=>'<tr>'+r.replace(/^\|#?/,'').replace(/\|\s*$/,'').split('|').map((c,j)=>{const th=head?i===0:j===0;return '<'+(th?'th':'td')+'>'+fmtLine(c.trim())+'</'+(th?'th':'td')+'>'}).join('')+'</tr>').join('')+'</table>'}
+function fmt(s){const out=[];let tx=[],tb=[],op=[];
+ const fT=()=>{if(tx.length){out.push(tx.map(fmtLine).join('<br>'));tx=[]}},fB=()=>{if(tb.length){out.push(tableHTML(tb));tb=[]}};
+ const fO=()=>{if(!op.length)return;const items=op.join(' ').split(/\s*(?=\([a-f]\)\s)/).map(x=>x.trim()).filter(Boolean);
+  if(items.length<2){out.push(op.map(fmtLine).join('<br>'));op=[];return}
+  const L=Math.max(...items.map(x=>plain(x).replace(/sqrt|\^|\(|\)/g,'').length));const cls=L<=22?'c4':L<=48?'c2':'c1';
+  out.push('<div class="opts '+cls+'">'+items.map(x=>'<span>'+fmtLine(x)+'</span>').join('')+'</div>');op=[]};
+ String(s??'').split('\n').forEach(l=>{if(l.trim().startsWith('|')){fT();fO();tb.push(l.trim())}else if(/^\s*\([a-f]\)\s/.test(l)){fT();fB();op.push(l.trim())}else{fB();fO();tx.push(l)}});fT();fB();fO();
+ return out.join('')}
+function stepsHTML(st){if(!st||!st.length)return '';const g=[];st.forEach(s=>{const t=String(s).trim().startsWith('|');const last=g[g.length-1];if(t&&last&&last.t)last.v.push(s);else g.push({t,v:[s]})});
+ return '<ol>'+g.map((x,i)=>'<li><b>'+(i+1)+'.</b> '+fmt(x.v.join('\n'))+'</li>').join('')+'</ol>'}
+
+const GN={m1:'أولى إعدادي',m2:'تانية إعدادي',m3:'تالتة إعدادي',s1:'أولى ثانوي'};
+const G=(location.hash.replace('#','')||'m1').replace(/[^a-z0-9]/g,'');
+let QS=[],set=[],i=0,ans=[],title='';
+const $=id=>document.getElementById(id),app=$('app');
+const ls={g(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function figH(q){if(!q.fig)return '';if(/^data:image/.test(q.fig))return '<div class="qf"><img src="'+q.fig+'"></div>';return '<div class="qf"><img src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q.fig)+'"></div>'}
+function home(){
+ const best=ls.g('ix_best_'+G)||{};const groups=[];const m={};
+ QS.forEach(q=>{if(!m[q.u]){m[q.u]=[];groups.push(q.u)}m[q.u].push(q)});
+ const unitOf=u=>{const a=u.match(/Lesson (\d+)-/);if(a)return +a[1];const b=u.match(/Unit (One|Two|Three|Four|Five)/);return b?{One:1,Two:2,Three:3,Four:4,Five:5}[b[1]]:9};
+ const units={};groups.forEach(u=>{const k=unitOf(u);(units[k]=units[k]||[]).push(u)});
+ let h='<h2>🧠 امتحان تفاعلي · '+GN[G]+'<span class="tag">🆕 جديد</span></h2><p class="sub">كل أسئلة الاختيار من متعدد اللي في كتاب المدرسة. اختار الدرس، جاوب، وهتعرف على طول الإجابة صح ولا غلط مع الحل.</p>';
+ h+='<div class="sec"><div class="chips"><button class="chip all" data-u="*">ابدأ كل الأسئلة ('+QS.length+')</button></div></div>';
+ Object.keys(units).sort((a,b)=>a-b).forEach(k=>{h+='<div class="sec"><h3>'+(k==9?'المراجعة النهائية':'الوحدة '+k)+'</h3><div class="chips">'+units[k].map(u=>{const b=best[u];return '<button class="chip'+(b&&b[0]==b[1]?' best':'')+'" data-u="'+esc(u)+'">'+esc(u.replace(/^Lesson /,'').replace(' · ',' · '))+'<small>'+m[u].length+' س'+(b?' · '+b[0]+'/'+b[1]:'')+'</small></button>'}).join('')+'</div></div>'});
+ app.innerHTML=h;
+ app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=b.dataset.u;set=u==='*'?QS.slice():m[u];title=u==='*'?'كل الأسئلة':u;i=0;ans=[];show()});
+}
+function show(){
+ const q=set[i];const a=ans[i];
+ let h='<div class="bar"><button class="chip" id="bk" style="direction:rtl">→ الدروس</button><div class="prog"><i style="width:'+(100*i/set.length)+'%"></i></div><span class="cnt">سؤال '+(i+1)+' من '+set.length+'</span></div>';
+ h+='<div class="q"><div class="tp">'+esc(q.u)+'</div>'+figH(q)+'<div class="qt">'+fmt(q.q)+'</div><div class="opts">';
+ const n=q.o.length||4;
+ for(let k=0;k<n;k++){let c='';if(a!=null){if(k===q.a)c=' ok';else if(k===a)c=' no'}
+  h+='<button class="op'+c+'" data-k="'+k+'"'+(a!=null?' disabled':'')+'><span class="l">'+'abcd'[k]+'</span><span>'+(q.o.length?fmtLine(q.o[k]):'Figure ('+'abcd'[k]+')')+'</span></button>'}
+ h+='</div>';
+ if(a!=null){const ok=a===q.a;h+='<div class="fb '+(ok?'ok':'no')+'"><b>'+(ok?'✅ إجابة صح، برافو!':'❌ إجابة غلط · الصح هو ('+'abcd'[q.a]+')')+'</b>'+(q.s&&q.s.length?'<div class="sol">'+stepsHTML(q.s)+'</div>':'')+'</div>';
+  h+='<div class="nav">'+(i+1<set.length?'<button class="btn" id="nx">السؤال اللي بعده ←</button>':'<button class="btn" id="fin">شوف نتيجتك 🏁</button>')+'</div>'}
+ h+='</div>';app.innerHTML=h;window.scrollTo(0,0);
+ $('bk').onclick=home;
+ app.querySelectorAll('.op:not([disabled])').forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.k;show()});
+ if($('nx'))$('nx').onclick=()=>{i++;show()};if($('fin'))$('fin').onclick=result;
+}
+function result(){
+ const sc=set.reduce((s,q,k)=>s+(ans[k]===q.a?1:0),0);const p=Math.round(100*sc/set.length);
+ if(title!=='كل الأسئلة'&&title.indexOf('الغلط')<0){const best=ls.g('ix_best_'+G)||{};const o=best[title];if(!o||sc>o[0])best[title]=[sc,set.length];ls.s('ix_best_'+G,best)}
+ const wr=set.map((q,k)=>[q,k]).filter(([q,k])=>ans[k]!==q.a);
+ let h='<div class="q res" style="direction:rtl"><div>'+esc(title)+'</div><div class="big" dir="ltr">'+sc+' / '+set.length+'</div><p>'+(p>=90?'🌟 ممتاز جدًا!':p>=75?'👏 شغل حلو، كمّل!':p>=50?'💪 كويس، راجع الأسئلة الغلط':'📚 محتاج تذاكر الدرس ده تاني')+'</p>';
+ h+='<div class="nav"><button class="btn" id="again">جاوب تاني</button>'+(wr.length?'<button class="btn g" id="wrong">حل الغلط بس ('+wr.length+')</button>':'')+'<button class="btn g" id="hm">الدروس</button></div></div>';
+ app.innerHTML=h;window.scrollTo(0,0);
+ $('again').onclick=()=>{i=0;ans=[];show()};$('hm').onclick=home;
+ if($('wrong'))$('wrong').onclick=()=>{set=wr.map(x=>x[0]);title=title+' · الغلط';i=0;ans=[];show()};
+}
+fetch('ix_'+G+'.json?v=1796941022').then(r=>r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
+window.addEventListener('hashchange',()=>location.reload());
+</script></body></html>
