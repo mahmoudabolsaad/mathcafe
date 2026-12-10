@@ -80,6 +80,8 @@ function stepsHTML(st){if(!st||!st.length)return '';const g=[];st.forEach(s=>{co
 
 const GN={m1:'أولى إعدادي',m2:'تانية إعدادي',m3:'تالتة إعدادي',s1:'أولى ثانوي'};
 const G=(location.hash.replace('#','')||'m1').replace(/[^a-z0-9]/g,'');
+const TOK=(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9_-]/g,'');
+const API='https://script.google.com/macros/s/AKfycbz0KsGkPt3DQHljbcIBsax1xub_RfA-uuJFtUMAQ6VZinbiN00Vghm9-18a41JYsKJn/exec';
 let QS=[],set=[],i=0,ans=[],title='';
 const $=id=>document.getElementById(id),app=$('app');
 const ls={g(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -115,12 +117,13 @@ function result(){
  const sc=set.reduce((s,q,k)=>s+(ans[k]&&ans[k].ok&&!ans[k].w.length?1:0),0);const p=Math.round(100*sc/set.length);
  if(title!=='كل الأسئلة'){const best=ls.g('ix_best_'+G)||{};const o=best[title];if(!o||sc>o[0])best[title]=[sc,set.length];ls.s('ix_best_'+G,best)}
  const wr=set.map((q,k)=>[q,k]).filter(([q,k])=>!(ans[k]&&ans[k].ok&&!ans[k].w.length));
- let h='<div class="q res" style="direction:rtl"><div>'+esc(title)+'</div><div class="big">'+sc+' / '+set.length+'</div><p style="margin:0">الدرجة = الأسئلة اللي جاوبتها صح من أول مرة</p><p>'+(p>=90?'🌟 ممتاز جدًا!':p>=75?'👏 شغل حلو، كمّل!':p>=50?'💪 كويس، راجع الأسئلة الغلط':'📚 محتاج تذاكر الدرس ده تاني')+'</p>';
+ let sent='';if(TOK){sent='<p style="color:#16a34a;font-weight:700">📨 نتيجتك اتبعتت للمستر</p>';try{fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify({ix:1,s:TOK,gr:G,t:title,sc:sc,of:set.length,w:wr.map(x=>x[0].id)})}).catch(()=>{})}catch(e){}}
+ let h='<div class="q res" style="direction:rtl"><div>'+esc(title)+'</div><div class="big">'+sc+' / '+set.length+'</div><p style="margin:0">الدرجة = الأسئلة اللي جاوبتها صح من أول مرة</p>'+sent+'<p>'+(p>=90?'🌟 ممتاز جدًا!':p>=75?'👏 شغل حلو، كمّل!':p>=50?'💪 كويس، راجع الأسئلة الغلط':'📚 محتاج تذاكر الدرس ده تاني')+'</p>';
  h+='<div class="nav"><button class="btn" id="again">جاوب تاني</button>'+(wr.length?'<button class="btn g" id="wrong">حل الغلط بس ('+wr.length+')</button>':'')+'<button class="btn g" id="hm">الدروس</button></div></div>';
  app.innerHTML=h;window.scrollTo(0,0);
  $('again').onclick=()=>{i=0;ans=[];show()};$('hm').onclick=home;
  if($('wrong'))$('wrong').onclick=()=>{set=wr.map(x=>x[0]);title=title+' · الغلط';i=0;ans=[];show()};
 }
-fetch('ix_'+G+'.json?v=1796942380').then(r=>r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
+fetch('ix_'+G+'.json?v=1796942963').then(r=>r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
 window.addEventListener('hashchange',()=>location.reload());
 </script></body></html>
