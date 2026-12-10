@@ -1500,28 +1500,32 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
 (function(){
   const TABS = [
     ['ses', '📅 الحصة', ['allP', 'vidBar', 'print1', 'printSheet']],
-    ['hw', '📝 الواجبات', ['hwBtn', 'stBtn', 'repBtn', 'asstBtn']],
+    ['hw', '📝 الواجبات', ['hwBtn', 'stBtn', 'asstBtn']],
     ['ex', '🧾 الامتحانات والدرجات', ['exBtn', 'impG']],
-    ['rep', '📊 التقارير والرسايل', ['sendAll', 'obBtn', 'trBtn']],
+    ['rep', '📊 التقارير والرسايل', ['sendAll', 'trBtn']],
     ['web', '🌐 صفحات الطلبة', ['bdBtn']],
-    ['set', '⚙️ الطلاب', ['edit']]
+    ['set', '⚙️ الطلاب', ['edit', 'oldTools']],
+    ['old', '📦 أدوات قديمة', ['repBtn', 'obBtn']]
   ];
   const ctrl = document.querySelector('.ctrl'); if (!ctrl) return;
   const bar = document.createElement('div'); bar.id = 'mtabs';
   bar.style.cssText = 'display:flex;gap:6px;overflow-x:auto;margin:10px 0 0;padding:4px 2px;-webkit-overflow-scrolling:touch';
-  bar.innerHTML = TABS.map(t => `<button type="button" class="chip" data-mt="${t[0]}" style="white-space:nowrap;flex:none">${t[1]}${t[0] === 'rep' ? ' <span id="mtOb" style="background:#f0c36d;color:#5a3a00;border-radius:8px;padding:0 6px;font-size:11px"></span>' : ''}</button>`).join('');
+  bar.innerHTML = TABS.map(t => `<button type="button" class="chip" data-mt="${t[0]}" style="white-space:nowrap;flex:none">${t[1]}</button>`).join('');
   ctrl.parentNode.insertBefore(bar, ctrl);
   const hint = document.createElement('div'); hint.id = 'mtHint'; hint.style.cssText = 'font-size:12px;color:var(--muted);margin:2px 4px 0';
   ctrl.parentNode.insertBefore(hint, ctrl);
   let cur = 'ses'; try { cur = localStorage.getItem('mc_tab') || 'ses'; } catch(e){}
-  const HINTS = {ses: 'الحضور والكويز وفيديو الحصة وطباعة تقرير اليوم', hw: 'إرسال الواجب وإلغاؤه، ملفات المذاكرة، تقرير الواجبات', ex: 'مكتبة الامتحانات (ومين يوصله الامتحان) ولصق كود الدرجات من Claude', rep: 'إرسال التقارير لأولياء الأمور، اللي لسه متبعتش، متابعة الجروب (الامتحانات، الترتيب، الغياب...)', web: 'لوحة الشرف والإعلانات اللي بتظهر في صفحات الطلبة', set: 'أسامي الطلاب وأرقام أولياء الأمور'};
+  const HINTS = {ses: 'الحضور والكويز وفيديو الحصة وطباعة تقرير اليوم', hw: 'إرسال الواجب وإلغاؤه، ملفات المذاكرة، تقرير الواجبات', ex: 'مكتبة الامتحانات (ومين يوصله الامتحان) ولصق كود الدرجات من Claude', rep: 'إرسال التقارير لأولياء الأمور، متابعة الجروب (الامتحانات، الترتيب، الغياب...)', old: 'أدوات مبقاش ليها لازمة بعد صفحات الطلبة — موجودة هنا لو احتجتها', web: 'لوحة الشرف والإعلانات اللي بتظهر في صفحات الطلبة', set: 'أسامي الطلاب وأرقام أولياء الأمور'};
+  const ob = document.createElement('button'); ob.className = 'btn'; ob.id = 'oldTools'; ob.type = 'button'; ctrl.appendChild(ob);
+  let showOld = false; try { showOld = localStorage.getItem('mc_old') === '1'; } catch(e){}
+  function oldUI(){ ob.textContent = showOld ? '📦 خبّي الأدوات القديمة' : '📦 أظهر الأدوات القديمة'; const c = bar.querySelector('[data-mt=old]'); if (c) c.hidden = !showOld; if (!showOld && cur === 'old') show('set'); }
+  ob.addEventListener('click', () => { showOld = !showOld; try { localStorage.setItem('mc_old', showOld ? '1' : '0'); } catch(e){} oldUI(); });
   function show(t){ cur = t; try { localStorage.setItem('mc_tab', t); } catch(e){}
     bar.querySelectorAll('[data-mt]').forEach(b => b.classList.toggle('on', b.dataset.mt === t));
     TABS.forEach(([k, , ids]) => ids.forEach(id => { const el = document.getElementById(id); if (el) el.hidden = k !== t; }));
     hint.textContent = (Date.now() < 1797465600000 ? '🆕 جديد · ' : '') + (HINTS[t] || ''); }
   bar.addEventListener('click', ev => { const b = ev.target.closest('[data-mt]'); if (b) show(b.dataset.mt); });
-  show(TABS.some(x => x[0] === cur) ? cur : 'ses');
-  setInterval(() => { const n = document.getElementById('obN'), o = document.getElementById('mtOb'); if (n && o) { o.textContent = n.textContent; o.hidden = !(+n.textContent); } }, 1500);
+  show(TABS.some(x => x[0] === cur) ? cur : 'ses'); oldUI();
 })();
 </script>
 </body>
