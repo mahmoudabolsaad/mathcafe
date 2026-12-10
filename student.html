@@ -58,7 +58,7 @@ const pct=g=>{const a=num(g.sc),b=num(g.max);return isFinite(a)&&isFinite(b)&&b>
 const cls=p=>p==null?'m':p>=75?'g':p>=50?'m':'l';
 const fd=d=>{if(!d)return'';const x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})};
 let D=null,tab='hw';
-const IXG={'1':'m1'};
+const IXG={'1':'m1','2':'m2'};
 function mot(avg,np){const y=(m,f)=>D.b===false?f:m;const S1=/senior|^s/i.test(String(D.grade||'')+' '+String(D.g||'').replace(/^.*\b(senior).*$/i,'senior'));
   if(S1&&np===0)return '';
   if(avg!=null&&avg>=85&&np===0)return '🌟 مستواك ممتاز ومفيش ولا واجب متأخر — '+y('أنت بطل','أنتِ بطلة')+'، كمّل'+y('','ي')+' كده!';

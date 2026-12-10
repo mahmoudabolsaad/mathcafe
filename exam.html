@@ -87,39 +87,40 @@ function figH(q){if(!q.fig)return '';if(/^data:image/.test(q.fig))return '<div c
 function home(){
  const best=ls.g('ix_best_'+G)||{};const groups=[];const m={};
  QS.forEach(q=>{if(!m[q.u]){m[q.u]=[];groups.push(q.u)}m[q.u].push(q)});
- const unitOf=u=>{const a=u.match(/Lesson (\d+)-/);if(a)return +a[1];const b=u.match(/Unit (One|Two|Three|Four|Five)/);return b?{One:1,Two:2,Three:3,Four:4,Five:5}[b[1]]:9};
+ const unitOf=u=>{const a=u.match(/Lesson (\d+)-/);if(a)return +a[1];const b=u.match(/Unit (One|Two|Three|Four|Five|\d)/);return b?({One:1,Two:2,Three:3,Four:4,Five:5}[b[1]]||+b[1]):9};
  const units={};groups.forEach(u=>{const k=unitOf(u);(units[k]=units[k]||[]).push(u)});
- let h='<h2>🧠 امتحان تفاعلي · '+GN[G]+'<span class="tag">🆕 جديد</span></h2><p class="sub">كل أسئلة الاختيار من متعدد اللي في كتاب المدرسة. اختار الدرس، جاوب، وهتعرف على طول الإجابة صح ولا غلط مع الحل.</p>';
+ let h='<h2>🧠 امتحان تفاعلي · '+GN[G]+'<span class="tag">🆕 جديد</span></h2><p class="sub">كل أسئلة الاختيار من متعدد اللي في كتاب المدرسة. اختار الدرس وجاوب. لو اخترت غلط هتقدر تختار تاني لحد ما توصل للصح، وبعدها يظهرلك الحل خطوة بخطوة.</p>';
  h+='<div class="sec"><div class="chips"><button class="chip all" data-u="*">ابدأ كل الأسئلة ('+QS.length+')</button></div></div>';
  Object.keys(units).sort((a,b)=>a-b).forEach(k=>{h+='<div class="sec"><h3>'+(k==9?'المراجعة النهائية':'الوحدة '+k)+'</h3><div class="chips">'+units[k].map(u=>{const b=best[u];return '<button class="chip'+(b&&b[0]==b[1]?' best':'')+'" data-u="'+esc(u)+'">'+esc(u.replace(/^Lesson /,'').replace(' · ',' · '))+'<small>'+m[u].length+' س'+(b?' · '+b[0]+'/'+b[1]:'')+'</small></button>'}).join('')+'</div></div>'});
  app.innerHTML=h;
  app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=b.dataset.u;set=u==='*'?QS.slice():m[u];title=u==='*'?'كل الأسئلة':u;i=0;ans=[];show()});
 }
 function show(){
- const q=set[i];const a=ans[i];
+ const q=set[i];const a=ans[i]||(ans[i]={w:[],ok:false});
  let h='<div class="bar"><button class="chip" id="bk" style="direction:rtl">→ الدروس</button><div class="prog"><i style="width:'+(100*i/set.length)+'%"></i></div><span class="cnt">سؤال '+(i+1)+' من '+set.length+'</span></div>';
  h+='<div class="q"><div class="tp">'+esc(q.u)+'</div>'+figH(q)+'<div class="qt">'+fmt(q.q)+'</div><div class="opts">';
  const n=q.o.length||4;
- for(let k=0;k<n;k++){let c='';if(a!=null){if(k===q.a)c=' ok';else if(k===a)c=' no'}
-  h+='<button class="op'+c+'" data-k="'+k+'"'+(a!=null?' disabled':'')+'><span class="l">'+'abcd'[k]+'</span><span>'+(q.o.length?fmtLine(q.o[k]):'Figure ('+'abcd'[k]+')')+'</span></button>'}
+ for(let k=0;k<n;k++){let c='',dis=a.ok;if(a.ok&&k===q.a)c=' ok';else if(a.w.indexOf(k)>=0){c=' no';dis=true}
+  h+='<button class="op'+c+'" data-k="'+k+'"'+(dis?' disabled':'')+'><span class="l">'+'abcd'[k]+'</span><span>'+(q.o.length?fmtLine(q.o[k]):'Figure ('+'abcd'[k]+')')+'</span></button>'}
  h+='</div>';
- if(a!=null){const ok=a===q.a;h+='<div class="fb '+(ok?'ok':'no')+'"><b>'+(ok?'✅ إجابة صح، برافو!':'❌ إجابة غلط · الصح هو ('+'abcd'[q.a]+')')+'</b>'+(q.s&&q.s.length?'<div class="sol">'+stepsHTML(q.s)+'</div>':'')+'</div>';
+ if(a.ok){h+='<div class="fb ok"><b>'+(a.w.length?'✅ صح كده! حاول المرة الجاية تجاوب صح من أول مرة 💪':'✅ إجابة صح من أول مرة، برافو!')+'</b>'+(q.s&&q.s.length?'<div class="sol">'+stepsHTML(q.s)+'</div>':'')+'</div>';
   h+='<div class="nav">'+(i+1<set.length?'<button class="btn" id="nx">السؤال اللي بعده ←</button>':'<button class="btn" id="fin">شوف نتيجتك 🏁</button>')+'</div>'}
- h+='</div>';app.innerHTML=h;window.scrollTo(0,0);
+ else if(a.w.length)h+='<div class="fb no"><b>❌ إجابة غلط · فكّر تاني واختار إجابة تانية</b></div>';
+ h+='</div>';app.innerHTML=h;if(!a.w.length&&!a.ok)window.scrollTo(0,0);
  $('bk').onclick=home;
- app.querySelectorAll('.op:not([disabled])').forEach(b=>b.onclick=()=>{ans[i]=+b.dataset.k;show()});
+ app.querySelectorAll('.op:not([disabled])').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===q.a)a.ok=true;else a.w.push(k);show()});
  if($('nx'))$('nx').onclick=()=>{i++;show()};if($('fin'))$('fin').onclick=result;
 }
 function result(){
- const sc=set.reduce((s,q,k)=>s+(ans[k]===q.a?1:0),0);const p=Math.round(100*sc/set.length);
- if(title!=='كل الأسئلة'&&title.indexOf('الغلط')<0){const best=ls.g('ix_best_'+G)||{};const o=best[title];if(!o||sc>o[0])best[title]=[sc,set.length];ls.s('ix_best_'+G,best)}
- const wr=set.map((q,k)=>[q,k]).filter(([q,k])=>ans[k]!==q.a);
- let h='<div class="q res" style="direction:rtl"><div>'+esc(title)+'</div><div class="big" dir="ltr">'+sc+' / '+set.length+'</div><p>'+(p>=90?'🌟 ممتاز جدًا!':p>=75?'👏 شغل حلو، كمّل!':p>=50?'💪 كويس، راجع الأسئلة الغلط':'📚 محتاج تذاكر الدرس ده تاني')+'</p>';
+ const sc=set.reduce((s,q,k)=>s+(ans[k]&&ans[k].ok&&!ans[k].w.length?1:0),0);const p=Math.round(100*sc/set.length);
+ if(title!=='كل الأسئلة'){const best=ls.g('ix_best_'+G)||{};const o=best[title];if(!o||sc>o[0])best[title]=[sc,set.length];ls.s('ix_best_'+G,best)}
+ const wr=set.map((q,k)=>[q,k]).filter(([q,k])=>!(ans[k]&&ans[k].ok&&!ans[k].w.length));
+ let h='<div class="q res" style="direction:rtl"><div>'+esc(title)+'</div><div class="big">'+sc+' / '+set.length+'</div><p style="margin:0">الدرجة = الأسئلة اللي جاوبتها صح من أول مرة</p><p>'+(p>=90?'🌟 ممتاز جدًا!':p>=75?'👏 شغل حلو، كمّل!':p>=50?'💪 كويس، راجع الأسئلة الغلط':'📚 محتاج تذاكر الدرس ده تاني')+'</p>';
  h+='<div class="nav"><button class="btn" id="again">جاوب تاني</button>'+(wr.length?'<button class="btn g" id="wrong">حل الغلط بس ('+wr.length+')</button>':'')+'<button class="btn g" id="hm">الدروس</button></div></div>';
  app.innerHTML=h;window.scrollTo(0,0);
  $('again').onclick=()=>{i=0;ans=[];show()};$('hm').onclick=home;
  if($('wrong'))$('wrong').onclick=()=>{set=wr.map(x=>x[0]);title=title+' · الغلط';i=0;ans=[];show()};
 }
-fetch('ix_'+G+'.json?v=1796941022').then(r=>r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
+fetch('ix_'+G+'.json?v=1796942380').then(r=>r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
 window.addEventListener('hashchange',()=>location.reload());
 </script></body></html>
