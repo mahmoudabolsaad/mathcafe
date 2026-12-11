@@ -271,7 +271,7 @@ button{cursor:pointer}
 </div></div>
 
 <div class="modal" id="mHw" hidden><div class="box">
-  <h3><span>إرسال الواجب لجروبات الواتساب</span><button class="x" data-close>×</button></h3>
+  <h3><span>إرسال الواجب (صفحات الطلبة / الواتساب)</span><button class="x" data-close>×</button></h3>
   <div class="field"><label>عنوان الواجب</label><select id="hwPickSel" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);font-size:15px;direction:ltr;background:#fff"></select><input type="text" id="hwTitle" autocomplete="off" placeholder="اكتب عنوان الواجب الجديد" style="margin-top:6px"><datalist id="hwLib"></datalist><div id="hwLibInfo" class="hint"></div><div id="hwLibList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;max-height:38vh;overflow:auto;padding:2px"></div></div>
   <div class="field"><label>لينك الـ PDF (من Google Drive مثلاً)</label><input type="url" id="hwLink" dir="ltr" placeholder="https://drive.google.com/..."></div>
   <div class="field"><label>لينك نموذج الإجابة (اختياري – بيتبعت في تقرير كل طالب)</label><input type="url" id="hwAns" dir="ltr" placeholder="https://drive.google.com/..."></div>
@@ -640,7 +640,9 @@ function hwRender(){
   if (!hwTouched) $('#hwText').value = hwMsg();
   const txt = encodeURIComponent($('#hwText').value);
   const selG = DB.groups.filter(g => hwSel.has(g.id)), allDone = selG.length && selG.every(g => recOf(g,curDate)._hwSent);
-  $('#hwSend').innerHTML = (selG.length > 1 ? `<button type="button" class="big" id="hwAll" style="margin:0;border:0;cursor:pointer;background:${allDone?'var(--okbg)':'#0E3A6B'};color:${allDone?'var(--ok)':'#fff'}">${allDone?'✓ اتبعت للكل – ':''}📤 ابعت لكل الجروبات (${selG.length}) مرة واحدة</button>
+  const pgDone = selG.length && selG.every(g => recOf(g,curDate)._hwPage);
+  $('#hwSend').innerHTML = (selG.length ? `<button type="button" class="big" id="hwPage" style="margin:0;border:0;cursor:pointer;background:${pgDone?'var(--okbg)':'#6D28D9'};color:${pgDone?'var(--ok)':'#fff'}">${pgDone?'✓ اتبعت على الصفحات – ':''}📲 ابعت على صفحات الطلبة (${selG.map(g=>esc(g.name)).join(' · ')}) <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
+    <p class="hint" style="margin:0">الواجب هيظهر على طول على صفحة كل طالب في الجروبات المختارة (حتى الغايبين) من غير واتساب. تقدر كمان تبعته على الواتساب من الزراير اللي تحت.</p>` : '') + (selG.length > 1 ? `<button type="button" class="big" id="hwAll" style="margin:0;border:0;cursor:pointer;background:${allDone?'var(--okbg)':'#0E3A6B'};color:${allDone?'var(--ok)':'#fff'}">${allDone?'✓ اتبعت للكل – ':''}📤 ابعت لكل الجروبات (${selG.length}) مرة واحدة</button>
     <p class="hint" style="margin:0">هيفتح واتساب، علّم على الجروبات كلها مرة واحدة ودوس إرسال. التطبيق هيعتبرها اتبعتت للكل.</p>` : '') + selG.map(g => {
     const done = (recOf(g,curDate)._hwSent);
     return `<a class="big" style="margin:0;${done?'background:var(--okbg);color:var(--ok)':''}" target="_blank" rel="noopener" data-hs="${g.id}" href="https://wa.me/?text=${txt}">${done?'✓ اتبعت – ':''}ابعت لجروب ${esc(g.name)}</a>`; }).join('');
@@ -693,7 +695,12 @@ $('#hwPickSel').addEventListener('change', () => { const v = $('#hwPickSel').val
 $('#hwGroups').addEventListener('click', ev => { const b = ev.target.closest('[data-hg]'); if (!b) return; const id = b.dataset.hg; hwSel.has(id) ? hwSel.delete(id) : hwSel.add(id); hwRender(); });
 $('#hwSaveOnly').addEventListener('click', () => { const was = $('#hwInRep').checked; $('#hwInRep').checked = true; hwSave(); $('#hwInRep').checked = was;
   DB.lastHw = hwObj(); save(); $('#mHw').hidden = true; render(); toast('اتحفظ الواجب ونموذج الإجابة'); });
-$('#hwSend').addEventListener('click', async ev => { if (ev.target.closest('#hwAll')) { const text = $('#hwText').value, selG = DB.groups.filter(g => hwSel.has(g.id));
+$('#hwSend').addEventListener('click', async ev => { if (ev.target.closest('#hwPage')) { const selG = DB.groups.filter(g => hwSel.has(g.id)); if (!selG.length) return;
+    if (!hwItems().length && !$('#hwTitle').value.trim() && !$('#hwLink').value.trim()) { toast('اختار الواجب الأول'); return; }
+    const was = $('#hwInRep').checked; $('#hwInRep').checked = true; hwSave(); $('#hwInRep').checked = was; DB.lastHw = hwObj();
+    selG.forEach(g => { const r = recOf(g,curDate); r._hwPage = true; r._hwAll = true; }); hwLog(selG); save(); render(); setTimeout(hwRender, 300);
+    toast('✓ الواجب نزل على صفحات طلبة ' + selG.map(g => g.name).join(' · ')); return; }
+  if (ev.target.closest('#hwAll')) { const text = $('#hwText').value, selG = DB.groups.filter(g => hwSel.has(g.id));
     hwSave(); DB.lastHw = hwObj(); let ok = false;
     try { if (navigator.share) { await navigator.share({text}); ok = true; } } catch(e){ if (e && e.name === 'AbortError') return; }
     if (!ok) { const a = document.createElement('a'); a.href = 'https://wa.me/?text=' + encodeURIComponent(text); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
