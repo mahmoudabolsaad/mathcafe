@@ -146,6 +146,7 @@ button{cursor:pointer}
     <button class="btn" id="asstBtn">📤 ملف لمساعد الجروب</button>
     <button class="btn" id="repBtn">📊 تقرير الواجبات للأولياء</button>
     <button class="btn" id="bdBtn" style="border-color:#C9A227;color:#8a6d00">🏆 لوحة الشرف والإعلانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
+    <button class="btn" id="wkBtn" style="border-color:#7C3AED;color:#4C1D95">📊 نتايج الامتحانات الأسبوعية <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="ixBtn" style="border-color:#16a34a;color:#14532d">🧠 نتايج الامتحان التفاعلي <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="eoBtn" style="border-color:#2B7BD8;color:#0E3A6B">🔓 افتح امتحان لطالب <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="exBtn">🧾 مكتبة الامتحانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
@@ -181,6 +182,13 @@ button{cursor:pointer}
    <label><input type="checkbox" id="repToday" style="width:auto"> احسب كمان الواجبات اللي اتبعتت النهارده</label><p class="hint" id="repInfo" style="margin:2px 0 0"></p></div>
   <div class="field"><textarea id="repText" rows="14" dir="auto" style="width:100%;font-size:13.5px"></textarea></div>
   <div class="sfoot" style="display:flex;gap:8px"><button class="btn" id="repCopy" style="flex:1">📋 نسخ</button><a class="btn wa" id="repWa" target="_blank" style="flex:1;text-align:center">ابعت على واتساب</a></div>
+</div></div>
+<div class="modal" id="mWk" hidden><div class="box">
+  <h3><span>📊 نتايج الامتحانات الأسبوعية</span><button class="x" data-close>×</button></h3>
+  <p class="hint">اختار الصف والامتحان، وهتلاقي كل الطلبة مترتبين من أعلى درجة لأقل درجة، وفي الآخر اللي ما دخلوش.</p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><select id="wkGr" style="padding:8px;border-radius:8px;border:1px solid var(--line)"></select><select id="wkT" style="flex:1;min-width:200px;padding:8px;border-radius:8px;border:1px solid var(--line);direction:ltr"></select></div>
+  <div id="wkSum" class="hint" style="margin-top:8px"></div>
+  <div id="wkList" style="margin-top:6px;display:flex;flex-direction:column;gap:6px"></div>
 </div></div>
 <div class="modal" id="mIx" hidden><div class="box">
   <h3><span>🧠 نتايج الامتحان التفاعلي</span><button class="x" data-close>×</button></h3>
@@ -1527,6 +1535,36 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
 
 </script>
 <script>
+/* ---------- 12/12: 📊 نتايج الامتحانات الأسبوعية (من الدرجات اللي اتلصقت من Claude) ---------- */
+(function(){
+  const isEx = t => /^\s*exam/i.test(String(t || ''));
+  const grades = () => [...new Set(DB.groups.map(g => g.grade))];
+  function titles(gr){ const ids = new Set(DB.groups.filter(g => g.grade === gr).map(g => g.id)), m = {};
+    (DB.hwRes || []).forEach(x => { if (ids.has(x.g) && isEx(x.t)) m[x.t] = Math.max(m[x.t] || 0, x.at || 0); });
+    return Object.keys(m).sort((a, b) => m[b] - m[a]); }
+  function draw(){
+    const gr = $('#wkGr').value, ts = titles(gr), keep = $('#wkT').value;
+    $('#wkT').innerHTML = ts.length ? ts.map(t => `<option${t === keep ? ' selected' : ''}>${esc(t)}</option>`).join('') : '<option value="">لسه مفيش امتحانات متصححة للصف ده</option>';
+    const t = $('#wkT').value, gs = DB.groups.filter(g => g.grade === gr), rows = [], miss = [];
+    if (!t) { $('#wkList').innerHTML = ''; $('#wkSum').textContent = ''; return; }
+    gs.forEach(g => g.students.forEach(st => {
+      const r = (DB.hwRes || []).filter(x => x.g === g.id && x.s === st.id && x.t === t).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+      if (r && r.sc !== '' && r.sc != null) rows.push({g, st, sc: parseFloat(r.sc), raw: r.sc, max: r.max, paper: r.paper});
+      else if (r) rows.push({g, st, sc: -1, raw: '', note: r.note || 'مستني', paper: ''});
+      else miss.push({g, st}); }));
+    rows.sort((a, b) => b.sc - a.sc);
+    const sc = rows.filter(x => x.sc >= 0), avg = sc.length ? (sc.reduce((a, x) => a + x.sc, 0) / sc.length).toFixed(1) : '—';
+    $('#wkSum').innerHTML = `✅ اتصحح: <b>${sc.length}</b> · ⏳ مستني: <b>${rows.length - sc.length}</b> · ❌ ما دخلوش: <b>${miss.length}</b> · المتوسط: <b>${avg}</b>`;
+    const line = (x, i) => { const p = x.max ? 100 * x.sc / parseFloat(x.max) : 0, c = x.sc < 0 ? '#6b7280' : p >= 75 ? '#16a34a' : p >= 50 ? '#ca8a04' : '#dc2626';
+      return `<div style="display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px"><b style="width:22px;color:var(--muted)">${x.sc >= 0 ? i + 1 : ''}</b><div style="flex:1;min-width:0"><b dir="ltr">${esc(x.st.name)}</b> <small>· ${esc(x.g.name)}</small>${x.sc < 0 ? `<br><small style="color:#92400e">${esc(x.note)}</small>` : ''}</div>${x.paper ? `<a class="btn" target="_blank" href="${esc(x.paper)}" style="padding:4px 10px">📄 الورقة</a>` : ''}<b dir="ltr" style="color:${c};font-size:17px;min-width:70px;text-align:center">${x.sc >= 0 ? esc(x.raw) + ' / ' + esc(x.max) : '⏳'}</b></div>`; };
+    $('#wkList').innerHTML = rows.map(line).join('') + (miss.length ? `<h4 style="margin:12px 0 4px">❌ ما دخلوش (${miss.length})</h4>` + miss.map(x => `<div style="display:flex;gap:10px;border:1px dashed var(--line);border-radius:10px;padding:6px 10px;color:var(--muted)"><span dir="ltr" style="flex:1">${esc(x.st.name)}</span><small>${esc(x.g.name)}</small></div>`).join('') : '');
+  }
+  $('#wkBtn').addEventListener('click', () => { const gr = (cur && cur.grade) || grades()[0];
+    $('#wkGr').innerHTML = grades().map(g => `<option${g === gr ? ' selected' : ''}>${esc(g)}</option>`).join(''); $('#wkT').innerHTML = ''; draw(); $('#mWk').hidden = false; });
+  $('#wkGr').addEventListener('change', () => { $('#wkT').innerHTML = ''; draw(); }); $('#wkT').addEventListener('change', draw);
+})();
+</script>
+<script>
 /* ---------- 11/12: 🧠 نتايج الامتحان التفاعلي (من السكريبت ?ix=1) ---------- */
 (function(){
   let IX = [];
@@ -1590,7 +1628,7 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
   const TABS = [
     ['ses', '📅 الحصة', ['allP', 'vidBar', 'print1', 'printSheet']],
     ['hw', '📝 الواجبات', ['hwBtn', 'stBtn', 'asstBtn']],
-    ['ex', '🧾 الامتحانات والدرجات', ['ixBtn', 'eoBtn', 'exBtn', 'impG']],
+    ['ex', '🧾 الامتحانات والدرجات', ['wkBtn', 'ixBtn', 'eoBtn', 'exBtn', 'impG']],
     ['rep', '📊 التقارير والرسايل', ['sendAll', 'trBtn']],
     ['web', '🌐 صفحات الطلبة', ['bdBtn']],
     ['set', '⚙️ الطلاب', ['edit', 'oldTools']],
