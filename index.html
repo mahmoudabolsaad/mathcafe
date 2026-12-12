@@ -365,7 +365,7 @@ const DEF_FOLDERS = {};
   arr.forEach(i => { if (!DB[key].some(x => x.grade === i.grade && String(x.t).toLowerCase() === i.t.toLowerCase())) DB[key].push(i); }); }); })();
 (function mergeSeedPhones(){
   let n = 0;
-  const REMOVED = [['Sun m1','Rwan Alaa'],['Sun m1','Fahd Eslam'],['Sun m1','Ziad Yasser'],['Thur m2','Moshira Rehan'],['Wed m3 (2)','Rodaina Ahmed Ramadan'],['Wed m3 (1)','Yosif Eid'],['Wed m3 (2)','Haneen Sabry'],['Sun m3','Seif El-Eslam Mohamed']];
+  const REMOVED = [['Sun m1','Rwan Alaa'],['Sun m1','Fahd Eslam'],['Sun m1','Ziad Yasser'],['Thur m2','Moshira Rehan'],['Wed m3 (2)','Rodaina Ahmed Ramadan'],['Wed m3 (1)','Yosif Eid'],['Wed m3 (2)','Haneen Sabry'],['Sun m3','Seif El-Eslam Mohamed'],['Sun m1','Rovan Mohamed']];
   REMOVED.forEach(([gn, sn]) => { const g = DB.groups.find(x => x.name === gn); if (!g) return;
     const st = g.students.find(x => x.name === sn); if (!st) return;
     g.students = g.students.filter(x => x !== st);
