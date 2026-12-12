@@ -1336,13 +1336,40 @@ function openStu(s){ if (!s) return; stuS = s; const g = cur; $('#stuT').innerHT
     `<h4 style="margin:6px 0">📈 مستواه</h4>${chartSVG(scorePts(g, s))}
     <h4 style="margin:14px 0 6px">🗂 ورقه المتصحح (${papers.length})</h4>` + (papers.length ? papers.map(x => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px">
       <span><b dir="ltr">${esc(x.t)}</b> <span dir="ltr" style="color:var(--muted)">${esc(x.sc)}</span></span><span style="white-space:nowrap">${x.p ? `<a class="btn" target="_blank" href="${esc(x.p)}">الورقة</a>` : ''}${x.a ? ` <a class="btn" target="_blank" href="${esc(x.a)}">النموذج</a>` : ''}</span></div>`).join('') : '<p class="hint">لسه مفيش ورق متصحح.</p>') +
+    (portalOf(g, s) ? `<h4 style="margin:14px 0 6px">🛠 الدرجات والواجبات اللي على صفحته <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></h4><p class="hint" style="margin:0 0 6px">تقدر تعدّل أي درجة أو تمسح امتحان/واجب من صفحته — التعديل بيظهر على صفحته بعد المزامنة.</p><div id="pgEd"><button class="btn" id="pgLoad" style="width:100%">📥 اعرض اللي على صفحته</button></div>` : '') +
     (portalOf(g, s) ? `<h4 style="margin:14px 0 6px">🌐 صفحة ${s.boy ? 'الطالب' : 'الطالبة'} على الموقع</h4><div style="display:flex;gap:8px;align-items:center"><a class="btn" target="_blank" href="${esc(portalOf(g, s))}" style="flex:1;text-align:center">افتح الصفحة</a><a class="btn wa" target="_blank" href="${esc(waTo(s.phone, folderMsg(s, folderOf(g, s), g, 'p')))}" style="flex:1;text-align:center">ابعت لولي الأمر</a><a class="btn wa" target="_blank" href="${esc(waTo(s.sphone, folderMsg(s, folderOf(g, s), g, 's')))}" style="flex:1;text-align:center">ابعت للطالب</a></div>${DB.portalOn ? '' : '<small style="color:var(--muted)">لسه مش بتتبعت للطلبة</small>'}`
      : folderOf(g, s) ? `<h4 style="margin:14px 0 6px">📚 مكتبة الطالب</h4><div style="display:flex;gap:8px"><a class="btn" target="_blank" href="${esc(folderOf(g, s))}" style="flex:1;text-align:center">افتح المكتبة</a><a class="btn wa" target="_blank" href="${esc(waTo(s.phone, folderMsg(s, folderOf(g, s), g, 'p')))}" style="flex:1;text-align:center">ابعت لولي الأمر</a><a class="btn wa" target="_blank" href="${esc(waTo(s.sphone, folderMsg(s, folderOf(g, s), g, 's')))}" style="flex:1;text-align:center">ابعت للطالب</a></div>` : '') +
     `<h4 style="margin:14px 0 6px">📝 تقرير آخر 4 حصص</h4><textarea id="stuR4" style="width:100%;min-height:180px;font-size:13px">${esc(rep4Text(g, s))}</textarea><a class="btn wa" id="stuR4Wa" target="_blank" style="display:block;text-align:center;margin-top:6px">ابعت لولي الأمر</a>
     <h4 style="margin:14px 0 6px">🔀 نقل لجروب تاني</h4><p class="hint">كل حاجة بتتنقل معاه: الحضور والواجبات والدرجات والورق والأرقام.</p>
     <div style="display:flex;gap:8px"><select id="mvTo" style="flex:1">${others.map(x => `<option value="${x.id}">${esc(x.name)} · ${esc(GRADE_AR[x.grade] || x.grade)}</option>`).join('')}</select><button class="btn primary" id="mvGo">انقل</button></div>`;
   const upd = () => $('#stuR4Wa').href = waTo(s.phone, $('#stuR4').value); upd(); $('#stuR4').addEventListener('input', upd);
+  const pe = $('#pgLoad'); if (pe) pe.onclick = () => pgEdit(g, s);
   $('#mStu').hidden = false; }
+/* ---------- 12/12: 🛠 تعديل/مسح امتحانات وواجبات من صفحة الطالب (DB.hide + DB.hwRes) ---------- */
+function pgKey(t){ const m = String(t || '').match(/Lesson\s*(\d+\s*-\s*\d+)/i); return m ? 'L' + m[1].replace(/\s/g, '') : String(t || '').replace(/^🧾\s*/, '').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00A0]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); }
+async function pgEdit(g, s){
+  const box = $('#pgEd'), url = portalOf(g, s), tok = (url.split('#')[1] || '').trim();
+  if (typeof SY === 'undefined' || !SY.url || !tok) { box.innerHTML = '<p class="hint">المزامنة مع جوجل درايف مش متوصلة على الجهاز ده</p>'; return; }
+  box.innerHTML = '<p class="hint">جاري التحميل…</p>';
+  let d; try { const o = await (await fetch(SY.url + '?s=' + encodeURIComponent(tok) + '&_=' + Date.now())).json(); d = o.d; if (!d) throw 0; } catch(e){ box.innerHTML = '<p class="hint">مش قادر أفتح صفحته دلوقتي — جرّب تاني</p>'; return; }
+  DB.hide = DB.hide || [];
+  const hid = DB.hide.filter(x => x.g === g.id && x.s === s.id), isHid = t => hid.some(x => pgKey(x.t) === pgKey(t));
+  const G = (d.grades || []).filter(x => !isHid(x.t)), P = (d.pend || []).filter(x => !isHid(x.t));
+  const row = (inner) => `<div style="display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap">${inner}</div>`;
+  box.innerHTML = `<b style="font-size:13px">📊 الدرجات (${G.length})</b>` + (G.length ? G.map((x, i) => row(`<span style="flex:1;min-width:160px" dir="ltr">${esc(x.t)}</span>
+      <input data-sc="${i}" value="${esc(x.sc)}" style="width:62px;text-align:center" dir="ltr"> / <input data-mx="${i}" value="${esc(x.max)}" style="width:52px;text-align:center" dir="ltr">
+      <button class="btn" data-sv="${i}" style="padding:4px 10px">💾 حفظ</button><button class="btn" data-dg="${i}" style="padding:4px 10px;color:var(--bad)">🗑 امسح</button>`)).join('') : '<p class="hint">مفيش درجات</p>') +
+    `<b style="font-size:13px;display:block;margin-top:10px">📝 الواجبات/الامتحانات المطلوبة (${P.length})</b>` + (P.length ? P.map((x, i) => row(`<span style="flex:1;min-width:160px" dir="ltr">${esc(x.t)}</span><button class="btn" data-dp="${i}" style="padding:4px 10px;color:var(--bad)">🗑 شيلها من صفحته</button>`)).join('') : '<p class="hint">مفيش واجبات مطلوبة</p>') +
+    (hid.length ? `<b style="font-size:13px;display:block;margin-top:10px">↩️ اللي اتمسح (${hid.length})</b>` + hid.map((x, i) => row(`<span style="flex:1;color:var(--muted)" dir="ltr">${esc(x.t)}</span><button class="btn" data-un="${i}" style="padding:4px 10px">↩️ رجّعها</button>`)).join('') : '');
+  const hide = t => { DB.hide.push({g: g.id, s: s.id, t, at: Date.now()}); DB.hwRes = (DB.hwRes || []).filter(x => !(x.g === g.id && x.s === s.id && pgKey(x.t) === pgKey(t))); save(); };
+  box.querySelectorAll('[data-sv]').forEach(b => b.onclick = () => { const x = G[b.dataset.sv], sc = box.querySelector(`[data-sc="${b.dataset.sv}"]`).value.trim(), mx = box.querySelector(`[data-mx="${b.dataset.sv}"]`).value.trim();
+    DB.hwRes = DB.hwRes || []; let r = DB.hwRes.find(y => y.g === g.id && y.s === s.id && pgKey(y.t) === pgKey(x.t));
+    if (!r) { r = {g: g.id, s: s.id, t: x.t, st: 'D', paper: x.paper || '', a: x.ans || ''}; DB.hwRes.push(r); }
+    r.sc = sc; r.max = mx; r.at = Date.now(); save(); toast('✓ الدرجة اتعدلت على صفحته'); pgEdit(g, s); });
+  box.querySelectorAll('[data-dg]').forEach(b => b.onclick = () => { const x = G[b.dataset.dg]; if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '⚠️ متأكد؟ دوس تاني'; return; } hide(x.t); toast('✓ اتمسحت من صفحته'); pgEdit(g, s); });
+  box.querySelectorAll('[data-dp]').forEach(b => b.onclick = () => { const x = P[b.dataset.dp]; if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '⚠️ متأكد؟ دوس تاني'; return; } hide(String(x.t).replace(/^🧾\s*/, '')); toast('✓ اتشالت من صفحته'); pgEdit(g, s); });
+  box.querySelectorAll('[data-un]').forEach(b => b.onclick = () => { const x = hid[b.dataset.un]; DB.hide = DB.hide.filter(y => y !== x); save(); toast('✓ رجعت على صفحته'); pgEdit(g, s); });
+}
 function moveStudent(s, from, to){ if (!s || !from || !to || from === to) return;
   from.students = from.students.filter(x => x !== s); to.students.push(s);
   Object.keys(DB.records).filter(k => k.startsWith(from.id+'|')).forEach(k => { const r = DB.records[k]; if (!r[s.id]) return;
