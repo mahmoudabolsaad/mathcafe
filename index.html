@@ -365,7 +365,7 @@ const DEF_FOLDERS = {};
   arr.forEach(i => { if (!DB[key].some(x => x.grade === i.grade && String(x.t).toLowerCase() === i.t.toLowerCase())) DB[key].push(i); }); }); })();
 (function mergeSeedPhones(){
   let n = 0;
-  const REMOVED = [['Sun m1','Rwan Alaa'],['Sun m1','Fahd Eslam'],['Sun m1','Ziad Yasser'],['Thur m2','Moshira Rehan'],['Wed m3 (2)','Rodaina Ahmed Ramadan'],['Wed m3 (2)','Haneen Sabry'],['Sun m3','Seif El-Eslam Mohamed'],['Sun m1','Rovan Mohamed']];
+  const REMOVED = window.REMOVED_ST = [['Sun m1','Rwan Alaa'],['Sun m1','Fahd Eslam'],['Sun m1','Ziad Yasser'],['Thur m2','Moshira Rehan'],['Wed m3 (2)','Rodaina Ahmed Ramadan'],['Wed m3 (2)','Haneen Sabry'],['Sun m3','Seif El-Eslam Mohamed'],['Sun m1','Rovan Mohamed']];
   (function(){ const g = DB.groups.find(x => x.name === 'Wed m3 (1)'); if (!g || DB._restYosif) return;
     if (!g.students.some(x => String(x.name||'').trim().toLowerCase() === 'yosif eid')) { g.students.push({"id": "s9_14", "name": "Yosif Eid", "boy": true, "phone": "01094437007", "sphone": "01080779175"}); n++; }
     const R = {"g9|2026-12-02": {"att": "P"}, "g9|2026-12-10": {"att": "P"}};
@@ -1465,8 +1465,8 @@ $('#impf').addEventListener('change', ev => { const f = ev.target.files[0]; if (
 function mergeDB(a, b){
   const sentMerge = (x, y) => { if (y.sent) { x.sent = true; x.sentTo = Object.assign({}, x.sentTo || {}, y.sentTo || {}); x.sentAt = Math.max(x.sentAt || 0, y.sentAt || 0) || undefined; } };
   (b.groups || []).forEach(gb => { let ga = a.groups.find(g => g.id === gb.id) || a.groups.find(g => g.name === gb.name);
-    if (!ga) { a.groups.push(gb); return; }
-    gb.students.forEach(sb => { const sa = ga.students.find(s => s.id === sb.id) || ga.students.find(s => s.name === sb.name);
+    if (!ga) { gb.students = (gb.students || []).filter(sb => !(window.REMOVED_ST || []).some(([gn, sn]) => gn === gb.name && sn === sb.name)); a.groups.push(gb); return; }
+    gb.students.forEach(sb => { if ((window.REMOVED_ST || []).some(([gn, sn]) => gn === ga.name && sn === sb.name)) return; const sa = ga.students.find(s => s.id === sb.id) || ga.students.find(s => s.name === sb.name);
       if (!sa) ga.students.push(sb); else { if (!sa.phone && sb.phone) sa.phone = sb.phone; if (!sa.sphone && sb.sphone) sa.sphone = sb.sphone; } });
     if (!ga.time && gb.time) ga.time = gb.time; });
   a.records = a.records || {};
