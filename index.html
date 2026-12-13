@@ -148,6 +148,7 @@ button{cursor:pointer}
     <button class="btn" id="bdBtn" style="border-color:#C9A227;color:#8a6d00">🏆 لوحة الشرف والإعلانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="wkBtn" style="border-color:#7C3AED;color:#4C1D95">📊 نتايج الامتحانات الأسبوعية <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="ixBtn" style="border-color:#16a34a;color:#14532d">🧠 نتايج الامتحان التفاعلي <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
+    <button class="btn" id="pkBtn" style="border-color:#F28C28;color:#7a3e00">🗓 مواعيد الامتحان (الطالب يختار) <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="eoBtn" style="border-color:#2B7BD8;color:#0E3A6B">🔓 افتح امتحان لطالب <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="exBtn">🧾 مكتبة الامتحانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
   </div>
@@ -195,6 +196,20 @@ button{cursor:pointer}
   <p class="hint">كل مرة طالب يخلّص درس (أو كل الأسئلة) في الامتحان التفاعلي من صفحته، نتيجته بتوصل هنا. الدرجة = الأسئلة اللي جاوبها صح من أول مرة.</p>
   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="ixG" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--line)"></select><button class="btn" id="ixR">🔄 تحديث</button></div>
   <div id="ixList" style="margin-top:10px;display:flex;flex-direction:column;gap:6px"></div>
+</div></div>
+<div class="modal" id="mPk" hidden><div class="box">
+  <h3><span>🗓 مواعيد الامتحان — الطالب يختار من صفحته</span><button class="x" data-close>×</button></h3>
+  <p class="hint">حط 3 مواعيد لكل صف وآخر ميعاد للاختيار. كل طالب هيلاقي في صفحته الـ 3 مواعيد ويختار واحد بس ومش هيقدر يغيره، والامتحان هيظهرله في ميعاده هو بس. اللي ما يختارش يتحط على الميعاد C. انت بس اللي تقدر تغيّر ميعاد طالب من تحت.</p>
+  <div style="display:grid;gap:8px">
+    <label>الصف <select id="pkG" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></select></label>
+    <label>اسم الامتحان <input id="pkX" placeholder="مثال: Units 1 and 2" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><b style="width:28px">A</b><label style="flex:1;min-width:130px">اليوم <input type="date" id="pkDA" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label><label style="flex:1;min-width:110px">يبدأ الساعة <input type="time" id="pkTA" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label><label style="flex:1;min-width:110px">يقفل الساعة <input type="time" id="pkEA" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><b style="width:28px">B</b><label style="flex:1;min-width:130px">اليوم <input type="date" id="pkDB" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label><label style="flex:1;min-width:110px">يبدأ الساعة <input type="time" id="pkTB" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label><label style="flex:1;min-width:110px">يقفل الساعة <input type="time" id="pkEB" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><b style="width:28px">C</b><label style="flex:1;min-width:130px">اليوم <input type="date" id="pkDC" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label><label style="flex:1;min-width:110px">يبدأ الساعة <input type="time" id="pkTC" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label><label style="flex:1;min-width:110px">يقفل الساعة <input type="time" id="pkEC" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><label style="flex:1;min-width:130px">آخر يوم للاختيار <input type="date" id="pkLD" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label><label style="flex:1;min-width:110px">الساعة <input type="time" id="pkLT" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line)"></label></div>
+    <div style="display:flex;gap:8px"><button class="btn primary" id="pkSave" style="flex:1">💾 احفظ وابعت للطلبة</button><button class="btn" id="pkDel">🗑 شيل المواعيد</button></div>
+  </div>
+  <h4 style="margin:14px 0 6px">اختيارات الطلبة <button class="btn" id="pkLoad" style="padding:4px 10px">🔄 حدّث</button></h4><div id="pkList" style="display:flex;flex-direction:column;gap:4px"></div>
 </div></div>
 <div class="modal" id="mEo" hidden><div class="box">
   <h3><span>🔓 افتح امتحان لطالب</span><button class="x" data-close>×</button></h3>
@@ -1481,6 +1496,7 @@ function mergeDB(a, b){
   a.outbox = [...(a.outbox || [])]; (b.outbox || []).forEach(o => { if (!a.outbox.some(x => x.g === o.g && x.s === o.s && x.d === o.d && x.k === o.k)) a.outbox.push(o); });
   ['lib', 'study'].forEach(key => { a[key] = a[key] || []; (b[key] || []).forEach(i => { if (!a[key].some(x => x.grade === i.grade && x.t === i.t)) a[key].push(i); }); });
   if (!a.lastHw && b.lastHw) a.lastHw = b.lastHw;
+  if (!a.pick && b.pick) a.pick = b.pick;
   return a; }
 $('#impMerge').addEventListener('click', () => { if (!pending) return; DB = mergeDB(DB, pending); pending = null; save(); $('#mImp').hidden = true; render(); obCount(); toast('✓ اتدمجت البيانات'); });
 $('#syncOut').addEventListener('click', () => saveFile('math-cafe-backup-' + todayISO() + '.json', new Blob([JSON.stringify(DB)], {type: 'application/json'})).then(ok => ok && toast('اتحفظ الملف – ابعته للجهاز التاني')));
@@ -1655,12 +1671,60 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
 })();
 </script>
 <script>
+/* ---------- 14/12: 🗓 الطالب بيختار ميعاد امتحانه (DB.pick[grade] + ملف الاختيارات في السكريبت) ---------- */
+(function(){
+  const p2 = n => String(n).padStart(2, '0'), K = ['A','B','C'];
+  const DN = ['الحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+  const fT = d => { let h = d.getHours(), m = d.getMinutes(); const ap = h < 5 ? 'بالليل' : h < 12 ? 'الصبح' : h < 17 ? 'العصر' : 'بالليل'; h = h % 12 || 12; return h + (m ? ':' + p2(m) : '') + ' ' + ap; };
+  const ymd = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()), hm = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
+  const grades = () => [...new Set((DB.groups || []).map(g => g.grade).filter(Boolean))].filter(x => /Middle|Senior/.test(x)).sort();
+  let PK = {};
+  function fill(){
+    DB.pick = DB.pick || {}; const gr = $('#pkG').value, P = DB.pick[gr];
+    $('#pkX').value = P ? P.t || '' : '';
+    K.forEach(k => { const o = P && P.o[k]; if (o) { const a = new Date(o.start), b = new Date(o.end); $('#pkD' + k).value = ymd(a); $('#pkT' + k).value = hm(a); $('#pkE' + k).value = hm(b); } else { $('#pkD' + k).value = ''; $('#pkT' + k).value = '22:00'; $('#pkE' + k).value = '23:43'; } });
+    let dl = P ? new Date(P.dl) : null; if (!dl) { dl = new Date(); dl.setDate(dl.getDate() + ((5 - dl.getDay() + 7) % 7 || 7)); dl.setHours(18, 0, 0, 0); }
+    $('#pkLD').value = ymd(dl); $('#pkLT').value = hm(dl); list();
+  }
+  function list(){
+    const gr = $('#pkG').value, P = (DB.pick || {})[gr], box = $('#pkList');
+    if (!P) { box.innerHTML = '<p class="hint">لسه مفيش مواعيد للصف ده</p>'; return; }
+    const W = PK[P.id] || {}, nk = t => String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); let html = '', cnt = {A:0,B:0,C:0,'':0};
+    (DB.groups || []).filter(g => g.grade === gr).forEach(g => { html += `<div style="font-weight:800;margin-top:6px">${esc(g.name)}</div>`;
+      g.students.filter(x => x.name).forEach(s => { const c = (W[nk(g.name) + '|' + nk(s.name)] || {}).k || ''; cnt[c] = (cnt[c] || 0) + 1;
+        html += `<div style="display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0"><span dir="ltr" style="flex:1">${esc(s.name)}</span><select data-pg="${esc(g.name)}" data-pn="${esc(s.name)}" style="padding:4px;border-radius:6px">${['', ...K].map(k => `<option value="${k}" ${k === c ? 'selected' : ''}>${k ? k + ' · ' + esc(P.o[k] ? P.o[k].when : '') : '— لسه ما اختارش'}</option>`).join('')}</select></div>`; }); });
+    box.innerHTML = `<div class="hint">A: ${cnt.A} · B: ${cnt.B} · C: ${cnt.C} · لسه ما اختاروش: ${cnt['']}</div>` + html;
+    box.querySelectorAll('select[data-pg]').forEach(sel => sel.onchange = async () => {
+      if (!SY || !SY.url) return toast('المزامنة مش متوصلة');
+      try { const o = await (await fetch(SY.url, {method: 'POST', body: JSON.stringify({k: SY.k, pickSet: {id: P.id, g: sel.dataset.pg, n: sel.dataset.pn, k: sel.value}})})).json(); if (o.p) PK = o.p; toast('✓ اتغير ميعاد ' + sel.dataset.pn); list(); } catch(e){ toast('ما اتحفظش — جرّب تاني'); } });
+  }
+  async function load(){
+    if (typeof SY === 'undefined' || !SY.url) { $('#pkList').innerHTML = '<p class="hint">المزامنة مش متوصلة على الجهاز ده</p>'; return; }
+    try { const o = await (await fetch(SY.url + '?k=' + encodeURIComponent(SY.k) + '&picks=1&_=' + Date.now())).json(); PK = o.p || {}; } catch(e){ toast('مش قادر أجيب الاختيارات دلوقتي'); }
+    list();
+  }
+  $('#pkBtn').addEventListener('click', () => { const G = $('#pkG'); G.innerHTML = grades().map(g => `<option>${esc(g)}</option>`).join(''); $('#mPk').hidden = false; fill(); load(); });
+  $('#pkG').addEventListener('change', fill);
+  $('#pkLoad').addEventListener('click', load);
+  $('#pkDel').addEventListener('click', () => { const gr = $('#pkG').value; if (!DB.pick || !DB.pick[gr]) return; if (!confirm('أشيل مواعيد ' + gr + '؟')) return; delete DB.pick[gr]; save(); fill(); toast('اتشالت'); });
+  $('#pkSave').addEventListener('click', () => {
+    const gr = $('#pkG').value, o = {};
+    for (const k of K) { const d = $('#pkD' + k).value, t = $('#pkT' + k).value, e = $('#pkE' + k).value; if (!d || !t || !e) return toast('كمّل يوم وساعة الميعاد ' + k);
+      const a = new Date(d + 'T' + t); let b = new Date(d + 'T' + e); if (b <= a) b = new Date(b.getTime() + 864e5);
+      o[k] = {start: a.toISOString(), end: b.toISOString(), when: DN[a.getDay()] + ' ' + a.getDate() + '/' + (a.getMonth() + 1) + ' الساعة ' + fT(a) + ' لحد ' + fT(b)}; }
+    const dl = new Date($('#pkLD').value + 'T' + $('#pkLT').value); if (isNaN(dl)) return toast('حط آخر ميعاد للاختيار');
+    const old = (DB.pick || {})[gr], same = old && K.every(k => old.o[k] && old.o[k].start === o[k].start);
+    DB.pick = DB.pick || {};
+    DB.pick[gr] = {id: same ? old.id : gr + '|' + o.A.start.slice(0, 10), t: $('#pkX').value.trim(), dl: dl.toISOString(), dlw: DN[dl.getDay()] + ' ' + dl.getDate() + '/' + (dl.getMonth() + 1) + ' الساعة ' + fT(dl), def: 'C', o};
+    save(); list(); toast('✓ اتحفظ — هيظهر للطلبة في صفحاتهم');
+  });
+})();
 /* ---------- 10/12: تنظيم الشاشة الرئيسية في أقسام (🆕 جديد) — بيرتّب الزراير الموجودة بس، ما بيشيلش أي ميزة ---------- */
 (function(){
   const TABS = [
     ['ses', '📅 الحصة', ['allP', 'vidBar', 'print1', 'printSheet']],
     ['hw', '📝 الواجبات', ['hwBtn', 'stBtn', 'asstBtn']],
-    ['ex', '🧾 الامتحانات والدرجات', ['wkBtn', 'ixBtn', 'eoBtn', 'exBtn', 'impG']],
+    ['ex', '🧾 الامتحانات والدرجات', ['pkBtn', 'wkBtn', 'ixBtn', 'eoBtn', 'exBtn', 'impG']],
     ['rep', '📊 التقارير والرسايل', ['sendAll', 'trBtn']],
     ['web', '🌐 صفحات الطلبة', ['bdBtn']],
     ['set', '⚙️ الطلاب', ['edit', 'oldTools']],
