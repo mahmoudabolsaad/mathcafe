@@ -377,7 +377,7 @@ const DEF_FOLDERS = {};
     Object.keys(DB.records).filter(k => k.startsWith(g.id+'|')).forEach(k => { delete DB.records[k][st.id]; }); n++; });
   SEED.forEach(sg => { let g = DB.groups.find(x => x.name === sg[0]);
     if (!g) { g = {id: 'g_' + sg[0].replace(/\W+/g, '_') + '_' + Date.now().toString(36), name: sg[0], grade: sg[1], day: sg[2], students: []}; DB.groups.push(g); n++; }
-    sg[3].forEach((ss,i) => { let st = g.students.find(x => x.name === ss[0]);
+    sg[3].forEach((ss,i) => { if (REMOVED.some(([gn, sn]) => gn === sg[0] && sn === ss[0])) return; let st = g.students.find(x => x.name === ss[0]);
       if (!st){ st = {id:'s'+g.id+'_n'+i+'_'+Date.now(), name:ss[0], boy:!!ss[1], phone:'', sphone:''}; g.students.push(st); n++; }
       if (ss[2] && !st.phone){ st.phone = ss[2]; n++; }
       if (ss[3] && !st.sphone){ st.sphone = ss[3]; n++; } }); });
