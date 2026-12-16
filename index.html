@@ -364,7 +364,7 @@ $('#lg').src = LOGO;
 let storageOK = true;
 try { localStorage.setItem('__t','1'); storageOK = localStorage.getItem('__t') === '1'; localStorage.removeItem('__t'); } catch(e){ storageOK = false; }
 function load(){ try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){ storageOK = false; if (!IN_ART) showWarn(); } cloudPush(); if (typeof syMark === 'function' && !syQuiet) syMark(); }
+function save(){ try { exToFix(); } catch(e){} try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){ storageOK = false; if (!IN_ART) showWarn(); } cloudPush(); if (typeof syMark === 'function' && !syQuiet) syMark(); }
 var syQuiet = false;
 const IN_ART = !!(window.claude && window.claude.use);
 function seed(){
@@ -1138,8 +1138,17 @@ document.addEventListener('click', ev => { const b = ev.target.closest('[data-ex
 document.addEventListener('change', ev => { if (ev.target.id === 'exSel') { exT = ev.target.value; trRender(); } });
 $('#exBtn').addEventListener('click', () => { exGrade = cur.grade; $('#mEx').hidden = false; exDraw(); });
 /* ---------- 9/12: اختيار الطلبة اللي يوصلهم الامتحان (🆕 جديد) ---------- */
+/* 16/12: رسالة الغياب تظهر بس للطالب اللي المستر شال علامته بإيده (ex). أي طالب جديد بيتضاف للي يوصلهم الامتحان لوحده (🆕 جديد) */
+function exToFix(){ if (!DB || !DB.examTo || !DB.groups) return false; let ch = false;
+  Object.keys(DB.examTo).forEach(gr => { const st = DB.examTo[gr]; if (!st) return; const all = DB.groups.filter(g => g.grade === gr).flatMap(g => g.students.map(s => s.id));
+    const ids = new Set(st.ids || []);
+    if (!Array.isArray(st.ex)) { st.ex = all.filter(id => !ids.has(id) && id !== 's9_14'); ch = true; }
+    const ex = new Set(st.ex), want = [...new Set(all.filter(id => !ex.has(id)))];
+    if (want.length !== ids.size || want.some(id => !ids.has(id))) { st.ids = want; ch = true; } });
+  return ch; }
+setTimeout(() => { try { if (exToFix()) save(); } catch(e){} }, 4000);
 function exToSet(gr){ DB.examTo = DB.examTo || {}; const all = DB.groups.filter(g => g.grade === gr).flatMap(g => g.students.map(s => s.id));
-  if (!DB.examTo[gr]) DB.examTo[gr] = {ids: all.slice(), t: Date.now()}; return DB.examTo[gr]; }
+  if (!DB.examTo[gr]) DB.examTo[gr] = {ids: all.slice(), ex: [], t: Date.now()}; return DB.examTo[gr]; }
 function exToDraw(){ const gr = exGrade, gs = DB.groups.filter(g => g.grade === gr); if (!gs.length) { $('#exTo').innerHTML = ''; return; }
   const st = exToSet(gr), on = new Set(st.ids), all = gs.flatMap(g => g.students), n = all.filter(s => on.has(s.id)).length;
   $('#exTo').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>👥 مين يوصله الامتحان الجاي – ${esc(GRADE_AR[gr]||gr)} <span style="background:#F28C28;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px">🆕 جديد</span></b><small>${n} من ${all.length}</small></div>
@@ -1147,13 +1156,13 @@ function exToDraw(){ const gr = exGrade, gs = DB.groups.filter(g => g.grade === 
     <div style="max-height:46vh;overflow:auto;border-top:1px solid var(--line)">${gs.map(g => { const k = g.students.filter(s => on.has(s.id)).length;
       return `<details${k && k < g.students.length ? ' open' : ''} style="border-bottom:1px solid var(--line);padding:6px 0"><summary style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-xg="${esc(g.id)}" ${k === g.students.length ? 'checked' : ''} style="flex:none;min-width:0;width:18px;height:18px"><b dir="ltr">${esc(g.name)}</b><small style="color:var(--muted)">${k}/${g.students.length}</small></summary>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;padding:4px 0 0 0">${g.students.map(s => `<label style="display:flex;gap:6px;align-items:center;font-size:13.5px;direction:ltr;justify-content:flex-end"><span>${esc(s.name)}</span><input type="checkbox" data-xs="${esc(s.id)}" ${on.has(s.id) ? 'checked' : ''} style="flex:none;min-width:0;width:18px;height:18px"></label>`).join('')}</div></details>`; }).join('')}</div>
-    <p class="hint" style="margin:6px 0">شيل العلامة من أي طالب مش عايزه ياخد الامتحان. الاختيار بيتحفظ ويوصل لـ Claude لوحده، وكمان تقدر تبعته بالكود.</p>
+    <p class="hint" style="margin:6px 0">شيل العلامة من أي طالب مش عايزه ياخد الامتحان (الغايب) — هو بس اللي هتظهرله رسالة الغياب في صفحته، والطالب الجديد بيتضاف لوحده 🆕 جديد. الاختيار بيتحفظ ويوصل لـ Claude لوحده، وكمان تقدر تبعته بالكود.</p>
     <button class="btn" data-xc style="width:100%">📋 نسخ الكود لـ Claude</button>`; }
 $('#exTo').addEventListener('change', ev => { const t = ev.target; const st = exToSet(exGrade); const gs = DB.groups.filter(g => g.grade === exGrade); let on = new Set(st.ids);
   if (t.dataset.xa != null) on = new Set(t.checked ? gs.flatMap(g => g.students.map(s => s.id)) : []);
   else if (t.dataset.xg) { const g = gs.find(x => x.id === t.dataset.xg); g && g.students.forEach(s => t.checked ? on.add(s.id) : on.delete(s.id)); }
   else if (t.dataset.xs) { t.checked ? on.add(t.dataset.xs) : on.delete(t.dataset.xs); } else return;
-  st.ids = [...on]; st.t = Date.now(); save(); exToDraw(); });
+  st.ids = [...on]; st.ex = gs.flatMap(g => g.students.map(s => s.id)).filter(id => !on.has(id)); st.t = Date.now(); save(); exToDraw(); });
 $('#exTo').addEventListener('click', async ev => { if (ev.target.closest('[data-xg]')) { ev.stopPropagation(); return; } if (!ev.target.closest('[data-xc]')) return;
   const gs = DB.groups.filter(g => g.grade === exGrade), on = new Set(exToSet(exGrade).ids), all = gs.flatMap(g => g.students.map(s => ({g, s})));
   const out = all.filter(x => !on.has(x.s.id)), inn = all.filter(x => on.has(x.s.id));
