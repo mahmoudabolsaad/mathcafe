@@ -1178,6 +1178,26 @@ $('#exList').addEventListener('click', async ev => { const b = ev.target.closest
   if (!ok) { const a = document.createElement('a'); a.href = 'https://wa.me/?text=' + encodeURIComponent(dlText(text)); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
   gs.forEach(g => { recOf(g, curDate)._exam = {t: x.t, a: x.a}; }); save(); exDraw(); toast('✓ اتسجّل الامتحان لـ ' + gs.length + ' جروب'); });
 
+/* ---------- 17/12: التحكم في صفحة الطالب (🆕 جديد) ---------- */
+let _pc = null;
+function pcItems(k){ const me = _pc.g.id + '|' + _pc.s.id; return (DB.board || []).filter(x => x.kind === k && Array.isArray(x.to) && x.to.length === 1 && x.to[0] === me); }
+function pcAdd(kind, t){ const me = _pc.g.id + '|' + _pc.s.id; DB.board = DB.board || []; DB.board.push({id: 'b' + Date.now() + Math.random().toString(36).slice(2,5), kind, t, to: [me], at: Date.now()}); }
+function pcDel(f){ DB.board = (DB.board || []).filter(x => !f(x)); }
+function pcDraw(){ const box = $('#pcBox'); if (!box || !_pc) return; const cl = pcItems('pclose')[0], st = cl ? cl.t : 'open';
+  const b = (v, t) => `<button class="btn${st === v ? ' primary' : ''}" data-pcs="${v}" style="flex:1">${t}</button>`;
+  box.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:8px">${b('open','🔓 مفتوحة')}${b('tmp','⏸ قفل مؤقت')}${b('perm','🔒 قفل نهائي')}</div>
+  <b style="font-size:13px">🔗 روابط على صفحته</b>${pcItems('plink').map(x => { const p = String(x.t).split('⟦⟧'); return `<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${esc(p[0])}</span><button class="btn" data-pcx="${esc(x.id)}">🗑</button></div>`; }).join('') || '<p class="hint" style="margin:4px 0">مفيش روابط.</p>'}
+  <div style="display:flex;gap:6px;margin:6px 0"><input id="pcT" placeholder="الاسم (أي مسمى)" style="flex:1"><input id="pcL" placeholder="https://..." dir="ltr" style="flex:1.4"><button class="btn primary" data-pcl>➕</button></div>
+  <b style="font-size:13px">📣 رسايل ليه لوحده</b>${pcItems('ann').map(x => `<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${esc(x.t)}</span><button class="btn" data-pcx="${esc(x.id)}">🗑</button></div>`).join('') || '<p class="hint" style="margin:4px 0">مفيش رسايل.</p>'}
+  <div style="display:flex;gap:6px;margin:6px 0"><input id="pcA" placeholder="اكتب رسالة تظهر في صفحته" style="flex:1"><button class="btn primary" data-pca>➕</button></div>
+  <p class="hint" style="margin:0">أي تغيير بيظهر على صفحته بعد المزامنة (دقيقة تقريبًا). الدرجات والواجبات تتعدّل من القسم اللي فوق.</p>`; }
+document.addEventListener('click', ev => { const t = ev.target.closest('[data-pcs],[data-pcx],[data-pcl],[data-pca]'); if (!t || !_pc || !$('#pcBox') || !$('#pcBox').contains(t)) return;
+  const me = _pc.g.id + '|' + _pc.s.id;
+  if (t.dataset.pcs) { pcDel(x => x.kind === 'pclose' && Array.isArray(x.to) && x.to[0] === me && x.to.length === 1); if (t.dataset.pcs !== 'open') pcAdd('pclose', t.dataset.pcs); toast(t.dataset.pcs === 'open' ? '🔓 الصفحة اتفتحت' : '🔒 الصفحة اتقفلت'); }
+  else if (t.dataset.pcx) { pcDel(x => x.id === t.dataset.pcx); toast('اتمسح'); }
+  else if (t.dataset.pcl != null) { const tt = $('#pcT').value.trim(), l = $('#pcL').value.trim(); if (!tt || !/^https?:\/\//.test(l)) { toast('اكتب الاسم ولينك يبدأ بـ https://'); return; } pcAdd('plink', tt + '⟦⟧' + l); toast('✓ الرابط اتضاف'); }
+  else if (t.dataset.pca != null) { const tt = $('#pcA').value.trim(); if (!tt) return; pcAdd('ann', tt); toast('✓ الرسالة اتضافت'); }
+  save(); pcDraw(); });
 /* ---------- Study materials ---------- */
 let stSel = new Set(), stG = new Set(), stTouched = false;
 function stItems(){ return (DB.study || []).map((x,i) => ({...x, i})).filter(x => x.grade === cur.grade).sort((a,b) => a.t.localeCompare(b.t, undefined, {numeric:true})); }
@@ -1367,11 +1387,13 @@ function openStu(s){ if (!s) return; stuS = s; const g = cur; $('#stuT').innerHT
     <h4 style="margin:14px 0 6px">🗂 ورقه المتصحح (${papers.length})</h4>` + (papers.length ? papers.map(x => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px">
       <span><b dir="ltr">${esc(x.t)}</b> <span dir="ltr" style="color:var(--muted)">${esc(x.sc)}</span></span><span style="white-space:nowrap">${x.p ? `<a class="btn" target="_blank" href="${esc(x.p)}">الورقة</a>` : ''}${x.a ? ` <a class="btn" target="_blank" href="${esc(x.a)}">النموذج</a>` : ''}</span></div>`).join('') : '<p class="hint">لسه مفيش ورق متصحح.</p>') +
     (portalOf(g, s) ? `<h4 style="margin:14px 0 6px">🛠 الدرجات والواجبات اللي على صفحته <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></h4><p class="hint" style="margin:0 0 6px">تقدر تعدّل أي درجة أو تمسح امتحان/واجب من صفحته — التعديل بيظهر على صفحته بعد المزامنة.</p><div id="pgEd"><button class="btn" id="pgLoad" style="width:100%">📥 اعرض اللي على صفحته</button></div>` : '') +
+    (portalOf(g, s) ? `<h4 style="margin:14px 0 6px">🎛 التحكم في صفحته <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></h4><div id="pcBox"></div>` : '') +
     (portalOf(g, s) ? `<h4 style="margin:14px 0 6px">🌐 صفحة ${s.boy ? 'الطالب' : 'الطالبة'} على الموقع</h4><div style="display:flex;gap:8px;align-items:center"><a class="btn" target="_blank" href="${esc(portalOf(g, s))}" style="flex:1;text-align:center">افتح الصفحة</a><a class="btn wa" target="_blank" href="${esc(waTo(s.phone, folderMsg(s, folderOf(g, s), g, 'p')))}" style="flex:1;text-align:center">ابعت لولي الأمر</a><a class="btn wa" target="_blank" href="${esc(waTo(s.sphone, folderMsg(s, folderOf(g, s), g, 's')))}" style="flex:1;text-align:center">ابعت للطالب</a></div>${DB.portalOn ? '' : '<small style="color:var(--muted)">لسه مش بتتبعت للطلبة</small>'}`
      : folderOf(g, s) ? `<h4 style="margin:14px 0 6px">📚 مكتبة الطالب</h4><div style="display:flex;gap:8px"><a class="btn" target="_blank" href="${esc(folderOf(g, s))}" style="flex:1;text-align:center">افتح المكتبة</a><a class="btn wa" target="_blank" href="${esc(waTo(s.phone, folderMsg(s, folderOf(g, s), g, 'p')))}" style="flex:1;text-align:center">ابعت لولي الأمر</a><a class="btn wa" target="_blank" href="${esc(waTo(s.sphone, folderMsg(s, folderOf(g, s), g, 's')))}" style="flex:1;text-align:center">ابعت للطالب</a></div>` : '') +
     `<h4 style="margin:14px 0 6px">📝 تقرير آخر 4 حصص</h4><textarea id="stuR4" style="width:100%;min-height:180px;font-size:13px">${esc(rep4Text(g, s))}</textarea><a class="btn wa" id="stuR4Wa" target="_blank" style="display:block;text-align:center;margin-top:6px">ابعت لولي الأمر</a>
     <h4 style="margin:14px 0 6px">🔀 نقل لجروب تاني</h4><p class="hint">كل حاجة بتتنقل معاه: الحضور والواجبات والدرجات والورق والأرقام.</p>
     <div style="display:flex;gap:8px"><select id="mvTo" style="flex:1">${others.map(x => `<option value="${x.id}">${esc(x.name)} · ${esc(GRADE_AR[x.grade] || x.grade)}</option>`).join('')}</select><button class="btn primary" id="mvGo">انقل</button></div>`;
+  _pc = {g, s}; try { pcDraw(); } catch(e){}
   const upd = () => $('#stuR4Wa').href = waTo(s.phone, $('#stuR4').value); upd(); $('#stuR4').addEventListener('input', upd);
   const pe = $('#pgLoad'); if (pe) pe.onclick = () => pgEdit(g, s);
   $('#mStu').hidden = false; }
