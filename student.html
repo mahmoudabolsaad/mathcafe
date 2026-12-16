@@ -50,6 +50,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 <div id="honor"></div><div class="hi"><div class="hi1">أهلاً يا <b id="hn"></b> 👋</div><div class="hi2" id="hs"></div><div class="mot" id="mot"></div></div><div id="ann"></div><div class="stats" id="stats"></div><div id="up"></div><div class="tabs" id="tabs"></div><div id="pane"></div></div></div>
 <footer>Mr. Mahmoud Abolsaad | Math Cafe — اللينك ده خاص بيك، متشاركوش مع حد 🙏</footer>
 <script>
+/* صفحات مقفولة مؤقتًا بطلب المستر — شيل التوكن من القايمة عشان تتفتح تاني */
+(function(){var CLOSED=['EY_wARptM6BK','c68BfciABym2'];var h=(location.hash||'').slice(1).trim(),q=new URLSearchParams(location.search).get('s')||'';
+if(CLOSED.indexOf(h)>-1||CLOSED.indexOf(q)>-1){document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math Cafe</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f6fb;font-family:system-ui,Tahoma,sans-serif;direction:rtl"><div style="background:#fff;border-radius:18px;padding:34px 26px;max-width:340px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.08)"><div style="font-size:44px">🔒</div><div style="font-size:22px;font-weight:800;color:#1f3b73;margin-top:8px">الصفحة مغلقة حاليًا</div><div style="color:#667;margin-top:10px;font-size:15px">Math Cafe · Mr. Mahmoud Abolsaad</div></div></body>';window.stop&&window.stop();throw new Error('closed');}})();
+</script>
+<script>
 const API='https://script.google.com/macros/s/AKfycbz0KsGkPt3DQHljbcIBsax1xub_RfA-uuJFtUMAQ6VZinbiN00Vghm9-18a41JYsKJn/exec';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
