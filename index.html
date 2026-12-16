@@ -145,6 +145,7 @@ button{cursor:pointer}
     <button class="btn wa" id="sendAll">إرسال لأولياء الأمور</button>
     <button class="btn" id="asstBtn">📤 ملف لمساعد الجروب</button>
     <button class="btn" id="repBtn">📊 تقرير الواجبات للأولياء</button>
+    <button class="btn" id="lkBtn" style="border-color:#1858A8;color:#1858A8">🔗 لينكات صفحات الطلبة <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="bdBtn" style="border-color:#C9A227;color:#8a6d00">🏆 لوحة الشرف والإعلانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="wkBtn" style="border-color:#7C3AED;color:#4C1D95">📊 نتايج الامتحانات الأسبوعية <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
     <button class="btn" id="ixBtn" style="border-color:#16a34a;color:#14532d">🧠 نتايج الامتحان التفاعلي <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
@@ -1100,7 +1101,8 @@ function bdDraw(){ document.querySelectorAll('#bdKind [data-bk]').forEach(b => b
   $('#bdList').innerHTML = L.length ? L.map(x => `<div style="border:1px solid ${x.kind !== 'ann' ? '#C9A227' : 'var(--line)'};background:${x.kind !== 'ann' ? '#FFF9E6' : '#fff'};border-radius:10px;padding:8px 10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x.kind === 'honor' ? '🏆 لوحة شرف' : x.kind === 'hbadd' ? '➕ زيادة على لوحة الصف' : x.kind === 'hbedit' ? '✏️ تعديلك على لوحة Claude' : x.kind === 'plink' ? '🔗 لينك' : x.kind === 'pclose' ? '🔒 قفل صفحة' : '📣 إعلان'}</b><button class="btn" data-bdel="${esc(x.id)}" style="padding:2px 10px">🗑 شيل</button></div><div style="white-space:pre-wrap;margin:4px 0;max-height:9em;overflow:auto">${esc(String(x.t).replace(/^⟦[^⟧]*⟧/, ''))}</div><small style="color:var(--muted)">👥 ${esc(bdWho(x))}</small></div>`).join('') : '<p class="hint">لسه مفيش حاجة منشورة.</p>';
   DB.gtime = DB.gtime || {};
   $('#bdTimes').innerHTML = DB.groups.map(g => `<label style="display:flex;gap:8px;align-items:center;margin:3px 0"><b dir="ltr" style="min-width:110px">${esc(g.name)}</b><small style="min-width:70px">${esc(g.day || '')}</small><input data-gt="${esc(g.id)}" value="${esc(DB.gtime[g.id] || '')}" placeholder="مثال: 5:00 م" style="flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:8px"></label>`).join(''); }
-$('#bdBtn').addEventListener('click', () => { bdSel = new Set(bdAllIds()); $('#bdText').value = ''; $('#mBd').hidden = false; bdDraw(); });
+$('#bdBtn').addEventListener('click', () => { if (bdKind === 'plink') bdKind = 'honor'; bdSel = new Set(bdAllIds()); $('#bdText').value = ''; $('#mBd').hidden = false; bdDraw(); });
+$('#lkBtn').addEventListener('click', () => { bdKind = 'plink'; bdSel = new Set(bdAllIds()); $('#bdText').value = ''; $('#mBd').hidden = false; bdDraw(); });
 $('#bdKind').addEventListener('click', ev => { const b = ev.target.closest('[data-bk]'); if (!b) return; bdKind = b.dataset.bk; bdDraw(); });
 $('#bdTo').addEventListener('change', ev => { const t = ev.target;
   if (t.dataset.ba != null) bdSel = new Set(t.checked ? bdAllIds() : []);
@@ -1760,7 +1762,7 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
     ['hw', '📝 الواجبات', ['hwBtn', 'stBtn', 'asstBtn']],
     ['ex', '🧾 الامتحانات والدرجات', ['pkBtn', 'wkBtn', 'ixBtn', 'eoBtn', 'exBtn', 'impG']],
     ['rep', '📊 التقارير والرسايل', ['sendAll', 'trBtn']],
-    ['web', '🌐 صفحات الطلبة', ['bdBtn']],
+    ['web', '🌐 صفحات الطلبة', ['lkBtn', 'bdBtn']],
     ['set', '⚙️ الطلاب', ['edit', 'oldTools']],
     ['old', '📦 أدوات قديمة', ['repBtn', 'obBtn']]
   ];
