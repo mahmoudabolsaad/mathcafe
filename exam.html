@@ -53,7 +53,7 @@ h2{color:var(--n);font-size:19px;margin:6px 0 4px}.sub{color:var(--mut);font-siz
 <script>
 /* صفحات مقفولة مؤقتًا بطلب المستر — شيل التوكن من القايمة عشان تتفتح تاني */
 (function(){var CLOSED=['EY_wARptM6BK','c68BfciABym2'];var h=(location.hash||'').slice(1).trim(),q=new URLSearchParams(location.search).get('s')||'';
-if(CLOSED.indexOf(h)>-1||CLOSED.indexOf(q)>-1){document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math Cafe</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f6fb;font-family:system-ui,Tahoma,sans-serif;direction:rtl"><div style="background:#fff;border-radius:18px;padding:34px 26px;max-width:340px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.08)"><div style="font-size:44px">🔒</div><div style="font-size:22px;font-weight:800;color:#1f3b73;margin-top:8px">الصفحة مغلقة حاليًا</div><div style="color:#667;margin-top:10px;font-size:15px">Math Cafe · Mr. Mahmoud Abolsaad</div></div></body>';window.stop&&window.stop();throw new Error('closed');}})();
+if(CLOSED.indexOf(h)>-1||CLOSED.indexOf(q)>-1){location.replace('closed.html');throw new Error('closed');}})();
 </script>
 <script>
 
