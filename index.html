@@ -1141,14 +1141,15 @@ $('#exBtn').addEventListener('click', () => { exGrade = cur.grade; $('#mEx').hid
 /* 16/12: رسالة الغياب تظهر بس للطالب اللي المستر شال علامته بإيده (ex). أي طالب جديد بيتضاف للي يوصلهم الامتحان لوحده (🆕 جديد) */
 function exToFix(){ if (!DB || !DB.examTo || !DB.groups) return false; let ch = false;
   Object.keys(DB.examTo).forEach(gr => { const st = DB.examTo[gr]; if (!st) return; const all = DB.groups.filter(g => g.grade === gr).flatMap(g => g.students.map(s => s.id));
-    const ids = new Set(st.ids || []);
-    if (!Array.isArray(st.ex)) { st.ex = all.filter(id => !ids.has(id) && id !== 's9_14'); ch = true; }
+    if (!all.length) return; const ids = new Set(st.ids || []);
+    if (st.exV !== 2) { const M = {"Middle 3": ["s11_1", "s11_11", "s11_17", "s11_18", "s11_3", "s11_4", "s4_3"], "Middle 1": [], "Middle 2": ["s12_3", "s12_7", "s7_11"], "Senior 1": ["s6_0", "s6_1", "s6_11", "s6_12", "s6_3", "s6_8"]}; st.ex = (M[gr] || []).slice(); st.exV = 2; ch = true; }
+    if (!Array.isArray(st.ex)) { st.ex = []; ch = true; }
     const ex = new Set(st.ex), want = [...new Set(all.filter(id => !ex.has(id)))];
     if (want.length !== ids.size || want.some(id => !ids.has(id))) { st.ids = want; ch = true; } });
   return ch; }
 setTimeout(() => { try { if (exToFix()) save(); } catch(e){} }, 4000);
 function exToSet(gr){ DB.examTo = DB.examTo || {}; const all = DB.groups.filter(g => g.grade === gr).flatMap(g => g.students.map(s => s.id));
-  if (!DB.examTo[gr]) DB.examTo[gr] = {ids: all.slice(), ex: [], t: Date.now()}; return DB.examTo[gr]; }
+  if (!DB.examTo[gr]) DB.examTo[gr] = {ids: all.slice(), ex: [], exV: 2, t: Date.now()}; return DB.examTo[gr]; }
 function exToDraw(){ const gr = exGrade, gs = DB.groups.filter(g => g.grade === gr); if (!gs.length) { $('#exTo').innerHTML = ''; return; }
   const st = exToSet(gr), on = new Set(st.ids), all = gs.flatMap(g => g.students), n = all.filter(s => on.has(s.id)).length;
   $('#exTo').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>👥 مين يوصله الامتحان الجاي – ${esc(GRADE_AR[gr]||gr)} <span style="background:#F28C28;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px">🆕 جديد</span></b><small>${n} من ${all.length}</small></div>
