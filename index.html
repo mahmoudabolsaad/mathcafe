@@ -1189,7 +1189,7 @@ function pcAdd(kind, t){ const me = _pc.g.id + '|' + _pc.s.id; DB.board = DB.boa
 function pcDel(f){ DB.board = (DB.board || []).filter(x => !f(x)); }
 function pcDraw(){ const box = $('#pcBox'); if (!box || !_pc) return; const cl = pcItems('pclose')[0], st = cl ? cl.t : 'open';
   const b = (v, t) => `<button class="btn${st === v ? ' primary' : ''}" data-pcs="${v}" style="flex:1">${t}</button>`;
-  box.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:8px">${b('open','🔓 مفتوحة')}${b('tmp','⏸ قفل مؤقت')}${b('perm','🔒 قفل نهائي')}</div>
+  box.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:8px">${b('open','🔓 مفتوحة')}${b('tmp','⏸ قفل مؤقت (اللينكات بس)')}${b('perm','🔒 قفل نهائي')}</div>
   <b style="font-size:13px">🔗 روابط على صفحته</b>${pcItems('plink').map(x => { const p = String(x.t).split('⟦⟧'); return `<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${esc(p[0])}</span><button class="btn" data-pcx="${esc(x.id)}">🗑</button></div>`; }).join('') || '<p class="hint" style="margin:4px 0">مفيش روابط.</p>'}
   <div style="display:flex;gap:6px;margin:6px 0"><input id="pcT" placeholder="الاسم (أي مسمى)" style="flex:1"><input id="pcL" placeholder="https://..." dir="ltr" style="flex:1.4"><button class="btn primary" data-pcl>➕</button></div>
   <b style="font-size:13px">📣 رسايل ليه لوحده</b>${pcItems('ann').map(x => `<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${esc(x.t)}</span><button class="btn" data-pcx="${esc(x.id)}">🗑</button></div>`).join('') || '<p class="hint" style="margin:4px 0">مفيش رسايل.</p>'}

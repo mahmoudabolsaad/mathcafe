@@ -69,7 +69,7 @@ const pct=g=>{const a=num(g.sc),b=num(g.max);return isFinite(a)&&isFinite(b)&&b>
 const cls=p=>p==null?'m':p>=75?'g':p>=50?'m':'l';
 const fd=d=>{if(!d)return'';const x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})};
 let D=null,tab='hw';
-const IXG={'1':'m1','2':'m2','3':'m3'};
+const IXG={'1':'m1','2':'m2','3':'m3','S':'s1'};
 const BKG={'1':'m1','2':'m2','3':'m3','S':'s1'}; /* 17/12 بنك الأسئلة بالإجابات (🆕 جديد) — زوّد الصف لما بنكه يتعمل */
 const bkBtn=()=>BKG[String(D.grade)]?`<a class="upb ixb" target="_blank" href="bank.html#${BKG[String(D.grade)]}" style="background:linear-gradient(135deg,#0F766E,#14B8A6)">📚 بنك الأسئلة بالإجابات · ذاكر منه حتى من غير نت <span class="tag">🆕 جديد</span></a>`:'';
 function mot(avg,np){const y=(m,f)=>D.b===false?f:m;const S1=/senior|^s/i.test(String(D.grade||'')+' '+String(D.g||'').replace(/^.*\b(senior).*$/i,'senior'));
@@ -82,7 +82,11 @@ function mot(avg,np){const y=(m,f)=>D.b===false?f:m;const S1=/senior|^s/i.test(S
 function render(){
   /* 17/12: المستر بيقفل/يفتح الصفحة من التطبيق (🆕 جديد) */
   const _pc=(D.board||[]).find(x=>x.k==='pclose');
-  if(_pc){document.body.innerHTML=`<div style="max-width:520px;margin:18vh auto;padding:28px;border-radius:18px;background:#fff;box-shadow:0 8px 30px #0001;text-align:center;font-family:inherit"><div style="font-size:48px">🔒</div><h2 style="margin:10px 0">${_pc.t==='perm'?'الصفحة مغلقة':'الصفحة مغلقة حاليًا'}</h2><p style="color:#555">تواصل مع المستر</p><small>Mr. Mahmoud Abolsaad – Math Cafe</small></div>`;return;}
+  window._lock=!!(_pc&&_pc.t!=='perm');
+  if(window._lock){if(!document.getElementById('lockBan')){const b=document.createElement('div');b.id='lockBan';b.style.cssText='background:#FDECEC;border:1px solid #F5B5B5;color:#7f1d1d;border-radius:14px;padding:12px 14px;margin:10px auto;max-width:760px;font-weight:800;text-align:center';b.textContent='⛔ اللينكات مش هتفتح بسبب الغياب المتكرر، تواصل مع المستر';document.body.insertBefore(b,document.body.firstChild.nextSibling)}
+   if(!window._lockH){window._lockH=1;document.addEventListener('click',e=>{if(window._lock&&e.target.closest('a')){e.preventDefault();e.stopPropagation();alert('⛔ اللينكات مش هتفتح بسبب الغياب المتكرر، تواصل مع المستر')}},true)}}
+  else{const b=document.getElementById('lockBan');if(b)b.remove()}
+  if(_pc&&_pc.t==='perm'){document.body.innerHTML=`<div style="max-width:520px;margin:18vh auto;padding:28px;border-radius:18px;background:#fff;box-shadow:0 8px 30px #0001;text-align:center;font-family:inherit"><div style="font-size:48px">🔒</div><h2 style="margin:10px 0">${_pc.t==='perm'?'الصفحة مغلقة':'الصفحة مغلقة حاليًا'}</h2><p style="color:#555">تواصل مع المستر</p><small>Mr. Mahmoud Abolsaad – Math Cafe</small></div>`;return;}
   const g=D.grades||[],ps=g.map(pct).filter(x=>x!=null),avg=ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null;
   const at=D.att||[],pr=at.filter(x=>x.a==='P'||x.a==='L').length,ab=at.filter(x=>x.a==='A').length;
   $('honor').innerHTML=(D.exams||[]).some(e=>new Date().toISOString().slice(0,10)<=e.until)?'<div class="honor"><div class="h1">🏆 سيتم تكريم الأوائل 🏆</div><div class="h2">في الامتحان — ذاكر'+(D.b===false?'ي':'')+' كويس وورّينا مستواك 💪</div></div>':'';const HA=(D.board||[]).filter(x=>x.k==='hbadd');const HE=(D.board||[]).filter(x=>x.k==='hbedit');const HB=(D.hb||[]).map(x=>{const e=HE.filter(y=>String(y.t).indexOf('⟦'+x.id+'⟧')===0).pop();return e?Object.assign({},x,{t:String(e.t).slice(x.id.length+2),new:x.new||e.new}):x}).map((x,i)=>i===0&&HA.length?Object.assign({},x,{t:x.t+'\n\n'+HA.map(a=>a.t).join('\n\n'),new:x.new||HA.some(a=>a.new)}):x);if(!HB.length&&HA.length)HB.push({t:HA.map(a=>a.t).join('\n\n'),new:HA.some(a=>a.new)});$('honor').innerHTML=HB.concat((D.board||[]).filter(x=>x.k==='honor')).map(x=>`<div class="hb"><div class="hb1">🏆 لوحة الشرف${x.new?'<span class="tag">🆕 جديد</span>':''}</div><div class="hb2">${esc(x.t)}</div></div>`).join('')+$('honor').innerHTML;

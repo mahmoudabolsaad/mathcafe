@@ -46,6 +46,7 @@ h2{color:var(--n);font-size:19px;margin:6px 0 4px}.sub{color:var(--mut);font-siz
 .rad{display:inline-flex;align-items:stretch;vertical-align:-.18em;white-space:nowrap}.rad svg{width:.62em;height:auto;flex:none;overflow:visible;display:block}
 .ri{border-top:1px solid currentColor;padding:.12em .05em 0 .06em;line-height:1.1;margin-top:.05em}.rad.r3{position:relative;padding-left:.28em}.rix{position:absolute;left:.02em;bottom:46%;font-size:.55em;line-height:1}
 .opts.c4,.opts.c2,.opts.c1{display:block}
+.qt .opts,.fb .opts{display:flex!important;flex-wrap:wrap;gap:6px 28px;margin-top:8px}
 .empty{color:var(--mut);text-align:center;padding:30px}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>Math Cafe</b><small>Mr. Mahmoud Abolsaad · امتحان تفاعلي</small></div></header>
@@ -96,16 +97,18 @@ function home(){
  QS.forEach(q=>{if(!m[q.u]){m[q.u]=[];groups.push(q.u)}m[q.u].push(q)});
  const unitOf=u=>{const a=u.match(/Lesson (\d+)-/);if(a)return +a[1];const b=u.match(/Unit (One|Two|Three|Four|Five|\d)/);return b?({One:1,Two:2,Three:3,Four:4,Five:5}[b[1]]||+b[1]):9};
  const units={};groups.forEach(u=>{const k=unitOf(u);(units[k]=units[k]||[]).push(u)});
- let h='<h2>🧠 امتحان تفاعلي · '+GN[G]+'<span class="tag">🆕 جديد</span></h2><p class="sub">كل أسئلة الاختيار من متعدد اللي في كتاب المدرسة. اختار الدرس وجاوب. لو اخترت غلط هتقدر تختار تاني لحد ما توصل للصح، وبعدها يظهرلك الحل خطوة بخطوة.</p>';
+ let h='<h2>🧠 امتحان تفاعلي · '+GN[G]+'<span class="tag">🆕 جديد</span></h2><p class="sub">'+(G==='s1'?'حل السؤال في ورقة، وبعدين اعرض الحل وقول بصراحة حليته صح ولا لأ. الحل بيظهر خطوة بخطوة.':'أسئلة الاختيار من متعدد من كتاب المدرسة والتقييمات والنماذج الاسترشادية. اختار الدرس وجاوب. لو اخترت غلط هتقدر تختار تاني لحد ما توصل للصح، وبعدها يظهرلك الحل خطوة بخطوة.')+' <span class="tag">🆕 جديد</span></p>';
  h+='<div class="sec"><div class="chips"><button class="chip all" data-u="*">ابدأ كل الأسئلة ('+QS.length+')</button></div></div>';
- Object.keys(units).sort((a,b)=>a-b).forEach(k=>{h+='<div class="sec"><h3>'+(k==9?'المراجعة النهائية':'الوحدة '+k)+'</h3><div class="chips">'+units[k].map(u=>{const b=best[u];return '<button class="chip'+(b&&b[0]==b[1]?' best':'')+'" data-u="'+esc(u)+'">'+esc(u.replace(/^Lesson /,'').replace(' · ',' · '))+'<small>'+m[u].length+' س'+(b?' · '+b[0]+'/'+b[1]:'')+'</small></button>'}).join('')+'</div></div>'});
+ Object.keys(units).sort((a,b)=>a-b).forEach(k=>{h+='<div class="sec"><h3>'+(k==9?(G==='s1'?'الموضوعات':'المراجعة النهائية'):'الوحدة '+k)+'</h3><div class="chips">'+units[k].map(u=>{const b=best[u];return '<button class="chip'+(b&&b[0]==b[1]?' best':'')+'" data-u="'+esc(u)+'">'+esc(u.replace(/^Lesson /,'').replace(' · ',' · '))+'<small>'+m[u].length+' س'+(b?' · '+b[0]+'/'+b[1]:'')+'</small></button>'}).join('')+'</div></div>'});
  app.innerHTML=h;
  app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=b.dataset.u;set=u==='*'?QS.slice():m[u];title=u==='*'?'كل الأسئلة':u;i=0;ans=[];show()});
 }
 function show(){
  const q=set[i];const a=ans[i]||(ans[i]={w:[],ok:false});
  let h='<div class="bar"><button class="chip" id="bk" style="direction:rtl">→ الدروس</button><div class="prog"><i style="width:'+(100*i/set.length)+'%"></i></div><span class="cnt">سؤال '+(i+1)+' من '+set.length+'</span></div>';
- h+='<div class="q"><div class="tp">'+esc(q.u)+'</div>'+figH(q)+'<div class="qt">'+fmt(q.q)+'</div><div class="opts">';
+ h+='<div class="q"><div class="tp">'+esc(q.u)+(q.src?' · <span style="color:#C2410C">'+esc(q.src)+'</span>':'')+'</div>'+figH(q)+'<div class="qt">'+fmt(q.q)+'</div><div class="opts">';
+ if(q.a==null&&!(q.o||[]).length){h+='</div>';if(!a.shown&&!a.ok)h+='<div class="nav"><button class="btn" id="shw">✅ حليته في الورقة — اعرض الحل</button></div>';else{h+='<div class="fb ok" style="background:#EEF5FD;color:#0E3A6B"><b>الإجابة: </b><span dir="ltr">'+fmt(q.ans||'')+'</span>'+(q.s&&q.s.length?'<div class="sol">'+stepsHTML(q.s)+'</div>':'')+'</div>';if(!a.ok)h+='<div class="nav"><button class="btn" id="sOk" style="background:#16a34a">✅ حليته صح</button><button class="btn" id="sNo" style="background:#dc2626">❌ غلطت</button></div>';else h+='<div class="nav">'+(i+1<set.length?'<button class="btn" id="nx">السؤال اللي بعده ←</button>':'<button class="btn" id="fin">شوف نتيجتك 🏁</button>')+'</div>'}
+  h+='</div>';app.innerHTML=h;window.scrollTo(0,0);$('bk').onclick=home;if($('shw'))$('shw').onclick=()=>{a.shown=1;show()};if($('sOk'))$('sOk').onclick=()=>{a.ok=true;show()};if($('sNo'))$('sNo').onclick=()=>{a.ok=true;a.w=[0];show()};if($('nx'))$('nx').onclick=()=>{i++;show()};if($('fin'))$('fin').onclick=result;return}
  const n=q.o.length||4;
  for(let k=0;k<n;k++){let c='',dis=a.ok;if(a.ok&&k===q.a)c=' ok';else if(a.w.indexOf(k)>=0){c=' no';dis=true}
   h+='<button class="op'+c+'" data-k="'+k+'"'+(dis?' disabled':'')+'><span class="l">'+'abcd'[k]+'</span><span>'+(q.o.length?fmtLine(q.o[k]):'Figure ('+'abcd'[k]+')')+'</span></button>'}
