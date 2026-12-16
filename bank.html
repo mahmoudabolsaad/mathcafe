@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math Cafe · بنك الأسئلة</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--n:#0E3A6B;--b:#2B7BD8;--bg:#F3F7FC;--card:#fff;--line:#D6E3F3;--ok:#16a34a;--okb:#E8F7EE;--no:#dc2626;--nob:#FDECEC;--mut:#5b6b82}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:#1d2433;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--n);border-bottom:5px solid var(--b);color:#fff;padding:14px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px}
+header img{width:38px;height:38px;border-radius:50%;border:2px solid #fff}header b{font-size:19px}header small{display:block;opacity:.85;font-size:12px}
+main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+h2{color:var(--n);font-size:19px;margin:6px 0 4px}.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.tag{background:#FFF1E0;color:#C2410C;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin-inline-start:6px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.sec h3{margin:0 0 8px;font-size:15px;color:var(--n)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#F8FBFF;border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer;color:#1d2433;direction:ltr;font-family:inherit}
+.chip small{color:var(--mut);margin-inline-start:4px}.chip.best{border-color:#9AD9B1}
+.chip.all{background:var(--n);color:#fff;border-color:var(--n);direction:rtl;font-weight:700}
+.bar{display:flex;align-items:center;gap:10px;margin:4px 0 12px}.prog{flex:1;height:8px;background:#DCE8F6;border-radius:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--b);width:0;transition:width .3s}
+.cnt{font-size:13px;color:var(--mut);white-space:nowrap}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;direction:ltr;text-align:left}
+.q .tp{font-size:12px;color:var(--b);font-weight:700;margin-bottom:8px}
+.qt{font-size:17px;line-height:1.8;min-width:0;overflow-x:auto}
+.qf{margin:10px 0;text-align:center}.qf img{max-width:100%;max-height:260px;background:#fff;border-radius:8px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.op{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;font-size:16px;cursor:pointer;font-family:inherit;color:inherit;min-height:48px;line-height:1.6}
+.op .l{flex:none;width:30px;height:30px;border-radius:50%;background:#EEF5FD;color:var(--n);font-weight:800;display:flex;align-items:center;justify-content:center}
+.op:hover:not([disabled]){border-color:var(--b)}
+.op.ok{border-color:var(--ok);background:var(--okb)}.op.ok .l{background:var(--ok);color:#fff}
+.op.no{border-color:var(--no);background:var(--nob)}.op.no .l{background:var(--no);color:#fff}
+.op[disabled]{cursor:default}
+.fb{margin-top:14px;border-radius:12px;padding:12px;direction:rtl;text-align:right}
+.fb.ok{background:var(--okb);color:#14532d}.fb.no{background:var(--nob);color:#7f1d1d}
+.fb b{font-size:16px}
+.sol{margin-top:10px;background:#EEF5FD;border-radius:10px;padding:10px 12px;direction:ltr;text-align:left;color:#1d2433;font-size:15px;line-height:1.7}
+.sol ol{list-style:none;margin:0;padding:0}.sol ol b{color:#1858A8}
+.nav{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--b);color:#fff}
+.btn.g{background:#E5EDF7;color:var(--n)}
+.res{text-align:center}.big{font-size:44px;font-weight:900;color:var(--n);margin:6px 0}.res p{color:var(--mut)}
+.wr{text-align:left;direction:ltr;margin-top:10px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.ov{display:inline-block;border-top:1px solid currentColor;line-height:1.05}.gp{display:inline-block;width:1.5em}
+.mt{border-collapse:collapse;font-size:.92em;margin:6px 0;line-height:1.35}.mt th,.mt td{border:1px solid #A9C8EC;padding:3px 9px;text-align:center;white-space:nowrap}.mt th{background:#EEF5FD;color:#0E3A6B}
+.rad{display:inline-flex;align-items:stretch;vertical-align:-.18em;white-space:nowrap}.rad svg{width:.62em;height:auto;flex:none;overflow:visible;display:block}
+.ri{border-top:1px solid currentColor;padding:.12em .05em 0 .06em;line-height:1.1;margin-top:.05em}.rad.r3{position:relative;padding-left:.28em}.rix{position:absolute;left:.02em;bottom:46%;font-size:.55em;line-height:1}
+.opts.c4,.opts.c2,.opts.c1{display:block}
+.empty{color:var(--mut);text-align:center;padding:30px}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;direction:ltr;font-weight:700;color:var(--n)}
+.lesson small{color:var(--mut);font-weight:400}
+.qq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;direction:ltr;text-align:left}
+.qq .src{font-size:11.5px;color:#C2410C;background:#FFF1E0;border-radius:8px;padding:1px 8px;display:inline-block;margin-bottom:6px;direction:rtl}
+.shw{margin-top:10px;border:0;background:#EEF5FD;color:var(--n);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+.ans{margin-top:8px;background:var(--okb);border-radius:10px;padding:10px 12px;line-height:1.7}
+.ans b{color:#14532d}
+.top{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.top input{flex:1;min-width:160px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.qq .opts{display:flex!important;flex-wrap:wrap;gap:6px 28px;margin-top:8px}.qq .opts.c1{flex-direction:column}
+.off{font-size:12.5px;color:var(--mut);text-align:center;margin:4px 0 12px}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><div><b>Math Cafe</b><small>Mr. Mahmoud Abolsaad · 📚 بنك الأسئلة بالإجابات</small></div></header>
+<main id="app"><div class="empty">جاري التحميل…</div></main>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RSVG='<svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 11.5 L2.6 10.4 L5.4 18.6 L9.2 1.1 L10 1.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+const RAD=(n,a)=>'<span class="rad'+(n?' r3':'')+'">'+(n?'<span class="rix">'+n+'</span>':'')+RSVG+'<span class="ri">'+a+'</span></span>';
+function plain(s){return String(s??'').replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g,'$1/$2').replace(/\*/g,'')}
+function fmtLine(s){let h=esc(s);
+ h=h.replace(/((?:[0-9]̅)+)/g,m=>'<span class="ov">'+m.replace(/̅/g,'')+'</span>');
+ h=h.replace(/ {3,}/g,'<span class="gp"></span>');
+ h=h.replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g,(m,a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>');
+ h=h.replace(/sqrt\(([^()]+)\)/g,(m,a)=>RAD('',a));
+ h=h.replace(/∛\(([^()]+)\)/g,(m,a)=>RAD('3',a)).replace(/∛([0-9a-zA-Z.]+)/g,(m,a)=>RAD('3',a));
+ h=h.replace(/([0-9])̄/g,'<span class="ov">$1</span>');
+ h=h.replace(/\^\(([^)]+)\)/g,'<sup>$1</sup>').replace(/\^([0-9a-zA-Z]+)/g,'<sup>$1</sup>');
+ h=h.replace(/\*([^*]+)\*/g,'<i>$1</i>');return h}
+function tableHTML(rows){const head=rows[0].startsWith('|#');
+ return '<table class="mt">'+rows.map((r,i)=>'<tr>'+r.replace(/^\|#?/,'').replace(/\|\s*$/,'').split('|').map((c,j)=>{const th=head?i===0:j===0;return '<'+(th?'th':'td')+'>'+fmtLine(c.trim())+'</'+(th?'th':'td')+'>'}).join('')+'</tr>').join('')+'</table>'}
+function fmt(s){const out=[];let tx=[],tb=[],op=[];
+ const fT=()=>{if(tx.length){out.push(tx.map(fmtLine).join('<br>'));tx=[]}},fB=()=>{if(tb.length){out.push(tableHTML(tb));tb=[]}};
+ const fO=()=>{if(!op.length)return;const items=op.join(' ').split(/\s*(?=\([a-f]\)\s)/).map(x=>x.trim()).filter(Boolean);
+  if(items.length<2){out.push(op.map(fmtLine).join('<br>'));op=[];return}
+  const L=Math.max(...items.map(x=>plain(x).replace(/sqrt|\^|\(|\)/g,'').length));const cls=L<=22?'c4':L<=48?'c2':'c1';
+  out.push('<div class="opts '+cls+'">'+items.map(x=>'<span>'+fmtLine(x)+'</span>').join('')+'</div>');op=[]};
+ String(s??'').split('\n').forEach(l=>{if(l.trim().startsWith('|')){fT();fO();tb.push(l.trim())}else if(/^\s*\([a-f]\)\s/.test(l)){fT();fB();op.push(l.trim())}else{fB();fO();tx.push(l)}});fT();fB();fO();
+ return out.join('')}
+function stepsHTML(st){if(!st||!st.length)return '';const g=[];st.forEach(s=>{const t=String(s).trim().startsWith('|');const last=g[g.length-1];if(t&&last&&last.t)last.v.push(s);else g.push({t,v:[s]})});
+ return '<ol>'+g.map((x,i)=>'<li><b>'+(i+1)+'.</b> '+fmt(x.v.join('\n'))+'</li>').join('')+'</ol>'}
+
+function figH(q){if(!q.fig)return '';if(/^data:image/.test(q.fig))return '<div class="qf"><img src="'+q.fig+'"></div>';return '<div class="qf"><img src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q.fig)+'"></div>'}
+const BG=(location.hash||'#m1').slice(1).split('?')[0]||'m1';
+const GN={m1:'أولى إعدادي',m2:'تانية إعدادي',m3:'تالتة إعدادي',s1:'أولى ثانوي'};
+let B=[],U=[],cur=null,qs='',src='';
+const $a=document.getElementById('app');
+function lessons(){$a.innerHTML=`<h2>📚 بنك أسئلة ${GN[BG]||''} <span class="tag">🆕 جديد</span></h2><p class="sub">اختار الدرس — كل سؤال تحته زرار يظهر الإجابة والحل. ذاكر وحاول تحل الأول قبل ما تشوف الإجابة 💪</p>
+<p class="off">📶 بعد أول فتح، البنك بيشتغل من غير إنترنت</p>
+<div class="top"><input id="sr" placeholder="🔍 دوّر على سؤال (كلمة أو رقم)"></div>`+U.map((u,i)=>`<div class="lesson" data-u="${i}"><span>${esc(u)}</span><small>${B.filter(x=>x.u===u).length} سؤال</small></div>`).join('');
+ document.getElementById('sr').addEventListener('keydown',e=>{if(e.key==='Enter'){qs=e.target.value.trim().toLowerCase();if(qs){cur=null;list()}}});}
+function card(x,n){return `<div class="qq"><span class="src">${esc(x.src)}</span><div class="qt">${fmt(x.q)}</div>${figH({fig:x.f})}<button class="shw" data-n="${n}">✅ اعرض الإجابة</button><div class="ans" id="a${n}" hidden><b>Answer:</b> ${fmt(x.a)}${x.s&&x.s.length?'<div class="sol">'+stepsHTML(x.s)+'</div>':''}</div></div>`}
+function list(){const L=cur!=null?B.filter(x=>x.u===U[cur]):B.filter(x=>(x.q+' '+x.a+' '+x.u).toLowerCase().includes(qs));
+ const S=[...new Set(L.map(x=>x.src))];const F=src?L.filter(x=>x.src===src):L;
+ $a.innerHTML=`<div class="nav" style="margin:0 0 10px"><button class="btn g" id="bk">→ رجوع للدروس</button></div><h2 dir="ltr" style="text-align:left">${esc(cur!=null?U[cur]:'🔍 '+qs)}</h2>
+ <div class="chips" style="margin:8px 0 12px"><button class="chip${src?'':' all'}" data-s="">الكل (${L.length})</button>${S.map(s=>`<button class="chip${src===s?' all':''}" data-s="${esc(s)}" style="direction:rtl">${esc(s)} (${L.filter(x=>x.src===s).length})</button>`).join('')}</div>`+(F.map(card).join('')||'<div class="empty">مفيش أسئلة</div>');
+ scrollTo(0,0);}
+$a.addEventListener('click',e=>{const t=e.target.closest('[data-u],[data-n],[data-s],#bk');if(!t)return;
+ if(t.id==='bk'){cur=null;qs='';src='';lessons();scrollTo(0,0);return}
+ if(t.dataset.u!=null){cur=+t.dataset.u;src='';list();return}
+ if(t.dataset.s!=null){src=t.dataset.s;list();return}
+ if(t.dataset.n!=null){const a=document.getElementById('a'+t.dataset.n);a.hidden=!a.hidden;t.textContent=a.hidden?'✅ اعرض الإجابة':'🙈 اخفي الإجابة'}});
+fetch('bank_'+BG+'.json').then(r=>r.json()).then(d=>{B=d;U=[...new Set(B.map(x=>x.u))];lessons()}).catch(()=>$a.innerHTML='<div class="empty">البنك مش متاح دلوقتي — افتحه مرة وإنت متصل بالإنترنت</div>');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
