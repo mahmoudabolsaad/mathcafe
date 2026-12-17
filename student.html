@@ -89,6 +89,10 @@ function render(){
   else{const b=document.getElementById('lockBan');if(b)b.remove()}
   if(_pc&&_pc.t==='perm'){document.body.innerHTML=`<div style="max-width:520px;margin:18vh auto;padding:28px;border-radius:18px;background:#fff;box-shadow:0 8px 30px #0001;text-align:center;font-family:inherit"><div style="font-size:48px">🔒</div><h2 style="margin:10px 0">${_pc.t==='perm'?'الصفحة مغلقة':'الصفحة مغلقة حاليًا'}</h2><p style="color:#555">تواصل مع المستر</p><small>Mr. Mahmoud Abolsaad – Math Cafe</small></div>`;return;}
   /* 17/12: المستر بيخفي أي جزء من الصفحة من التطبيق (🆕 جديد) */
+  /* 17/12: المستر بيشيل فيديو معين من صفحة الطالب (🆕 جديد) */
+  {const VH=(D.board||[]).filter(x=>x.k==='vhide').map(x=>String(x.t).trim().toLowerCase()).filter(Boolean);
+   if(VH.length){const m=(t,v)=>VH.some(h=>(v&&String(v).toLowerCase()===h)||(t&&String(t).toLowerCase().includes(h))||(v&&h.length>8&&String(v).toLowerCase().includes(h)));
+    D.vids=(D.vids||[]).filter(v=>!m(v.t,v.v));D.ses=(D.ses||[]).filter(x=>!(x.v&&m('',x.v)));}}
   window.HID=new Set((D.board||[]).filter(x=>x.k==='phide').flatMap(x=>String(x.t).split(',').map(y=>y.trim())));
   setTimeout(()=>{const sh=(el,on)=>{if(el)el.style.display=on?'':'none'};sh(document.querySelector('.hi'),!HID.has('welcome'));sh($('stats'),!HID.has('stats'));sh($('honor'),!HID.has('honor'));
    [...$('ann').children].forEach(el=>{const t=el.textContent||'';if(t.includes('الحصة الجاية'))sh(el,!HID.has('next'));else if(t.includes('روابط من المستر'))sh(el,!HID.has('links'));else if(/أبطال/.test(t))sh(el,!HID.has('honor'));else sh(el,!HID.has('ann'))});},0);
