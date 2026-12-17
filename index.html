@@ -1187,13 +1187,21 @@ $('#exList').addEventListener('click', async ev => { const b = ev.target.closest
   gs.forEach(g => { recOf(g, curDate)._exam = {t: x.t, a: x.a}; }); save(); exDraw(); toast('✓ اتسجّل الامتحان لـ ' + gs.length + ' جروب'); });
 
 /* ---------- 17/12: التحكم في صفحة الطالب (🆕 جديد) ---------- */
+async function devLoad(force){ if (typeof SY === 'undefined' || !SY.url) return; if (window._DEV && !force && Date.now() - (window._DEVt || 0) < 60000) return;
+  try { const o = await (await fetch(SY.url + '?k=' + encodeURIComponent(SY.k) + '&dev=1&_=' + Date.now())).json(); if (o.dev) { window._DEV = o.dev; window._DEVt = Date.now(); pcDraw(); } } catch(e){} }
 let _pc = null;
 function pcItems(k){ const me = _pc.g.id + '|' + _pc.s.id; return (DB.board || []).filter(x => x.kind === k && Array.isArray(x.to) && x.to.length === 1 && x.to[0] === me); }
 function pcAdd(kind, t){ const me = _pc.g.id + '|' + _pc.s.id; DB.board = DB.board || []; DB.board.push({id: 'b' + Date.now() + Math.random().toString(36).slice(2,5), kind, t, to: [me], at: Date.now()}); }
 function pcDel(f){ DB.board = (DB.board || []).filter(x => !f(x)); }
 function pcDraw(){ const box = $('#pcBox'); if (!box || !_pc) return; const cl = pcItems('pclose')[0], st = cl ? cl.t : 'open';
   const b = (v, t) => `<button class="btn${st === v ? ' primary' : ''}" data-pcs="${v}" style="flex:1">${t}</button>`;
-  box.innerHTML = `<div style="display:flex;gap:6px;margin-bottom:8px">${b('open','🔓 مفتوحة')}${b('tmp','⏸ قفل مؤقت (اللينكات بس)')}${b('perm','🔒 قفل نهائي')}</div>
+  const tok = (portalOf(_pc.g, _pc.s).split('#')[1] || '').trim(), DC = ((DB.devCtl || {})[tok]) || {}, R = (window._DEV || {})[tok] || {d: [], tr: []};
+  const reset = (DC.r || 0) > (R.r || 0), nD = reset ? 0 : (R.d || []).length, mx = DC.m === 1 ? 1 : 2, TR = reset ? [] : (R.tr || []);
+  const devH = tok ? `<div style="background:#F4F8FD;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px">
+    <b>📱 الأجهزة: ${window._DEV ? nD + ' من ' + mx : '…'}</b> ${reset ? '<span style="color:#15803d">(اتمسحت — أول ' + (mx === 1 ? 'جهاز' : 'جهازين') + ' يفتحوا هيتسجلوا)</span>' : ''}
+    ${TR.length ? `<div style="color:#b91c1c;margin-top:4px">⚠️ محاولات من جهاز تالت: ${TR.slice(-3).reverse().map(x => new Date(x.at).toLocaleString('ar-EG', {day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit'})).join(' · ')}</div>` : ''}
+    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn" data-dvr>🔓 امسح الأجهزة</button><button class="btn${mx === 1 ? ' primary' : ''}" data-dvm>${mx === 1 ? '✓ جهاز واحد بس' : 'خليها جهاز واحد بس'}</button><button class="btn" data-dvl>🔄 حدّث</button></div></div>` : '';
+  box.innerHTML = devH + `<div style="display:flex;gap:6px;margin-bottom:8px">${b('open','🔓 مفتوحة')}${b('tmp','⏸ قفل مؤقت (اللينكات بس)')}${b('perm','🔒 قفل نهائي')}</div>
   <b style="font-size:13px">🧩 الأجزاء اللي بتظهر في صفحته <span style="font-weight:400;color:var(--mut)">(شيل العلامة = يختفي)</span></b>${psecBox('pcPs', new Set(pcItems('phide').flatMap(x => String(x.t).split(','))))}
   <b style="font-size:13px">🔗 روابط على صفحته</b>${pcItems('plink').map(x => { const p = String(x.t).split('⟦⟧'); return `<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${esc(p[0])}</span><button class="btn" data-pcx="${esc(x.id)}">🗑</button></div>`; }).join('') || '<p class="hint" style="margin:4px 0">مفيش روابط.</p>'}
   <div style="display:flex;gap:6px;margin:6px 0"><input id="pcT" placeholder="الاسم (أي مسمى)" style="flex:1"><input id="pcL" placeholder="https://..." dir="ltr" style="flex:1.4"><button class="btn primary" data-pcl>➕</button></div>
@@ -1205,12 +1213,16 @@ function pcDraw(){ const box = $('#pcBox'); if (!box || !_pc) return; const cl =
 document.addEventListener('change', ev => { const t = ev.target.closest('#pcPs [data-ps]'); if (!t || !_pc) return; const me = _pc.g.id + '|' + _pc.s.id;
   const hid = [...document.querySelectorAll('#pcPs [data-ps]')].filter(x => !x.checked).map(x => x.dataset.ps);
   pcDel(x => x.kind === 'phide' && Array.isArray(x.to) && x.to.length === 1 && x.to[0] === me); if (hid.length) pcAdd('phide', hid.join(',')); save(); toast(t.checked ? '✓ هيظهر في صفحته' : '✓ هيختفي من صفحته'); });
-document.addEventListener('click', ev => { const t = ev.target.closest('[data-pcs],[data-pcx],[data-pcl],[data-pca],[data-pce],[data-pcv]'); if (!t || !_pc || !$('#pcBox') || !$('#pcBox').contains(t)) return;
+document.addEventListener('click', ev => { const t = ev.target.closest('[data-pcs],[data-pcx],[data-pcl],[data-pca],[data-pce],[data-pcv],[data-dvr],[data-dvm],[data-dvl]'); if (!t || !_pc || !$('#pcBox') || !$('#pcBox').contains(t)) return;
   const me = _pc.g.id + '|' + _pc.s.id;
   if (t.dataset.pcs) { pcDel(x => x.kind === 'pclose' && Array.isArray(x.to) && x.to[0] === me && x.to.length === 1); if (t.dataset.pcs !== 'open') pcAdd('pclose', t.dataset.pcs); toast(t.dataset.pcs === 'open' ? '🔓 الصفحة اتفتحت' : '🔒 الصفحة اتقفلت'); }
   else if (t.dataset.pcx) { pcDel(x => x.id === t.dataset.pcx); toast('اتمسح'); }
   else if (t.dataset.pce) { const it = (DB.board || []).find(x => x.id === t.dataset.pce); if (!it) return; const nv = prompt('عدّل الرسالة:', it.t); if (nv == null || !nv.trim()) return; it.t = nv.trim(); it.at = Date.now(); toast('✓ الرسالة اتعدلت'); }
   else if (t.dataset.pcl != null) { const tt = $('#pcT').value.trim(), l = $('#pcL').value.trim(); if (!tt || !/^https?:\/\//.test(l)) { toast('اكتب الاسم ولينك يبدأ بـ https://'); return; } pcAdd('plink', tt + '⟦⟧' + l); toast('✓ الرابط اتضاف'); }
+  else if (t.dataset.dvl != null) { devLoad(true); return; }
+  else if (t.dataset.dvr != null || t.dataset.dvm != null) { const tok = (portalOf(_pc.g, _pc.s).split('#')[1] || '').trim(); if (!tok) return; DB.devCtl = DB.devCtl || {}; const c = DB.devCtl[tok] = DB.devCtl[tok] || {};
+    if (t.dataset.dvr != null) { if (!t.dataset.ok) { t.dataset.ok = 1; t.textContent = '⚠️ متأكد؟ دوس تاني'; return; } c.r = Date.now(); toast('🔓 الأجهزة اتمسحت — أول جهاز يفتح هيتسجل'); }
+    else { c.m = c.m === 1 ? 2 : 1; c.r = Date.now(); toast(c.m === 1 ? '📱 جهاز واحد بس — افتحها من موبايله' : '📱 جهازين (الطالب + ولي الأمر)'); } }
   else if (t.dataset.pcv != null) { const v = $('#pcV').value.trim(); if (v.length < 3) { toast('اكتب اسم الفيديو أو لينكه'); return; } pcAdd('vhide', v); toast('✓ الفيديو هيتشال من صفحته'); }
   else if (t.dataset.pca != null) { const tt = $('#pcA').value.trim(); if (!tt) return; pcAdd('ann', tt); toast('✓ الرسالة اتضافت'); }
   save(); pcDraw(); });
@@ -1409,7 +1421,7 @@ function openStu(s){ if (!s) return; stuS = s; const g = cur; $('#stuT').innerHT
     `<h4 style="margin:14px 0 6px">📝 تقرير آخر 4 حصص</h4><textarea id="stuR4" style="width:100%;min-height:180px;font-size:13px">${esc(rep4Text(g, s))}</textarea><a class="btn wa" id="stuR4Wa" target="_blank" style="display:block;text-align:center;margin-top:6px">ابعت لولي الأمر</a>
     <h4 style="margin:14px 0 6px">🔀 نقل لجروب تاني</h4><p class="hint">كل حاجة بتتنقل معاه: الحضور والواجبات والدرجات والورق والأرقام.</p>
     <div style="display:flex;gap:8px"><select id="mvTo" style="flex:1">${others.map(x => `<option value="${x.id}">${esc(x.name)} · ${esc(GRADE_AR[x.grade] || x.grade)}</option>`).join('')}</select><button class="btn primary" id="mvGo">انقل</button></div>`;
-  _pc = {g, s}; try { pcDraw(); } catch(e){}
+  _pc = {g, s}; try { pcDraw(); devLoad(); } catch(e){}
   const upd = () => $('#stuR4Wa').href = waTo(s.phone, $('#stuR4').value); upd(); $('#stuR4').addEventListener('input', upd);
   const pe = $('#pgLoad'); if (pe) pe.onclick = () => pgEdit(g, s);
   $('#mStu').hidden = false; }
@@ -1419,7 +1431,7 @@ async function pgEdit(g, s){
   const box = $('#pgEd'), url = portalOf(g, s), tok = (url.split('#')[1] || '').trim();
   if (typeof SY === 'undefined' || !SY.url || !tok) { box.innerHTML = '<p class="hint">المزامنة مع جوجل درايف مش متوصلة على الجهاز ده</p>'; return; }
   box.innerHTML = '<p class="hint">جاري التحميل…</p>';
-  let d; try { const o = await (await fetch(SY.url + '?s=' + encodeURIComponent(tok) + '&_=' + Date.now())).json(); d = o.d; if (!d) throw 0; } catch(e){ box.innerHTML = '<p class="hint">مش قادر أفتح صفحته دلوقتي — جرّب تاني</p>'; return; }
+  let d; try { const o = await (await fetch(SY.url + '?s=' + encodeURIComponent(tok) + '&k=' + encodeURIComponent(SY.k) + '&_=' + Date.now())).json(); d = o.d; if (!d) throw 0; } catch(e){ box.innerHTML = '<p class="hint">مش قادر أفتح صفحته دلوقتي — جرّب تاني</p>'; return; }
   DB.hide = DB.hide || [];
   const hid = DB.hide.filter(x => x.g === g.id && x.s === s.id), isHid = t => hid.some(x => pgKey(x.t) === pgKey(t));
   const G = (d.grades || []).filter(x => !isHid(x.t)), P = (d.pend || []).filter(x => !isHid(x.t));

@@ -52,6 +52,10 @@ h2{color:var(--n);font-size:19px;margin:6px 0 4px}.sub{color:var(--mut);font-siz
 <header><img src="icon-192.png" alt=""><div><b>Math Cafe</b><small>Mr. Mahmoud Abolsaad · امتحان تفاعلي</small></div></header>
 <main id="app"><div class="empty">جاري التحميل…</div></main>
 <script>
+/* 17/12: لو الصفحة مقفولة على جهاز تاني، النتيجة ما تتبعتش */
+(function(){try{const t=new URLSearchParams(location.search).get('s');if(!t)return;let v=localStorage.getItem('mc_dv');if(!v){v='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('mc_dv',v)}
+ fetch('https://script.google.com/macros/s/AKfycbz0KsGkPt3DQHljbcIBsax1xub_RfA-uuJFtUMAQ6VZinbiN00Vghm9-18a41JYsKJn/exec?s='+encodeURIComponent(t)+'&dv='+encodeURIComponent(v)+'&_='+Date.now()).then(r=>r.json()).then(o=>{if(o.lock==='dev'){window.EXLOCK=1;const b=document.createElement('div');b.style.cssText='background:#FDECEC;color:#7f1d1d;border-radius:12px;padding:10px;margin:8px;text-align:center;font-weight:800';b.textContent='⛔ الصفحة دي مفتوحة على جهاز تاني — نتيجتك مش هتتسجل. تواصل مع المستر';document.body.prepend(b)}}).catch(()=>{})}catch(x){}})();
+
 /* صفحات مقفولة مؤقتًا بطلب المستر — شيل التوكن من القايمة عشان تتفتح تاني */
 (function(){var CLOSED=[];var h=(location.hash||'').slice(1).trim(),q=new URLSearchParams(location.search).get('s')||'';
 if(CLOSED.indexOf(h)>-1||CLOSED.indexOf(q)>-1){location.replace('closed.html');throw new Error('closed');}})();
@@ -125,7 +129,7 @@ function result(){
  const sc=set.reduce((s,q,k)=>s+(ans[k]&&ans[k].ok&&!ans[k].w.length?1:0),0);const p=Math.round(100*sc/set.length);
  if(title!=='كل الأسئلة'){const best=ls.g('ix_best_'+G)||{};const o=best[title];if(!o||sc>o[0])best[title]=[sc,set.length];ls.s('ix_best_'+G,best)}
  const wr=set.map((q,k)=>[q,k]).filter(([q,k])=>!(ans[k]&&ans[k].ok&&!ans[k].w.length));
- let sent='';if(TOK){try{fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify({ix:1,s:TOK,gr:G,t:title,sc:sc,of:set.length,w:wr.map(x=>x[0].id)})}).catch(()=>{})}catch(e){}}
+ let sent='';if(TOK&&!window.EXLOCK){try{fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify({ix:1,s:TOK,gr:G,t:title,sc:sc,of:set.length,w:wr.map(x=>x[0].id)})}).catch(()=>{})}catch(e){}}
  let h='<div class="q res" style="direction:rtl"><div>'+esc(title)+'</div><div class="big">'+sc+' / '+set.length+'</div><p style="margin:0">الدرجة = الأسئلة اللي جاوبتها صح من أول مرة</p><p>'+(p>=90?'🌟 ممتاز جدًا!':p>=75?'👏 شغل حلو، كمّل!':p>=50?'💪 كويس، راجع الأسئلة الغلط':'📚 محتاج تذاكر الدرس ده تاني')+'</p>';
  h+='<div class="nav"><button class="btn" id="again">جاوب تاني</button>'+(wr.length?'<button class="btn g" id="wrong">حل الغلط بس ('+wr.length+')</button>':'')+'<button class="btn g" id="hm">الدروس</button></div></div>';
  app.innerHTML=h;window.scrollTo(0,0);

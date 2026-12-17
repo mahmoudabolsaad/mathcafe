@@ -51,6 +51,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 <footer>Mr. Mahmoud Abolsaad | Math Cafe — اللينك ده خاص بيك، متشاركوش مع حد 🙏</footer>
 <script>
 window.HID=new Set();
+/* 17/12: رقم الجهاز (الصفحة بتفتح على أول جهازين بس) */
+const DV=(()=>{try{let v=localStorage.getItem('mc_dv');if(!v||v.length<12){v='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('mc_dv',v)}return v}catch(e){return 'nostore'+Math.random().toString(36).slice(2,10)}})();
 /* 17/12: الطالب يرفع الواجب مرة واحدة بس (🆕 جديد) */
 function upBtn(){if(!D.form)return'';const hk=t=>{const m=String(t||'').match(/Lesson\s*(\d+\s*-\s*\d+)/i);return m?'L'+m[1].replace(/\s/g,''):String(t||'').replace(/\s+/g,' ').trim().toLowerCase()};const p=(D.pend||[]),left=p.filter(x=>!x.rc&&!(D.rcv||[]).some(r=>hk(r.t)===hk(x.t)));
  if(left.length)return`<a class="upb" target="_blank" href="${esc(D.form)}">📤 ارفع الواجب من هنا</a><div style="text-align:center;font-size:13px;color:#b45309;margin:-6px 0 10px">⚠️ ارفع الواجب <b>مرة واحدة بس</b> — كل الصفحات مع بعض في نفس المرة <span class="tag" style="background:#F28C28;color:#fff">🆕 جديد</span></div>`;
@@ -161,13 +163,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pk]'
   if(e.target.id==='pkNo'){PKSEL='';pkDraw();return}
   if(e.target.id==='pkOk'&&PKSEL&&!PKBUSY){PKBUSY=1;pkDraw();const s=(location.hash||'').slice(1).trim();
     try{await fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify({pick:1,s:s,k:PKSEL})})}catch(x){}
-    for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,1500));try{const o=await (await fetch(API+'?s='+encodeURIComponent(s)+'&_='+Date.now())).json();if(o.d&&o.d.pick&&o.d.pick.mine){D=o.d;break}}catch(x){}}
+    for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,1500));try{const o=await (await fetch(API+'?s='+encodeURIComponent(s)+'&dv='+encodeURIComponent(DV)+'&_='+Date.now())).json();if(o.d&&o.d.pick&&o.d.pick.mine){D=o.d;break}}catch(x){}}
     PKBUSY=0;if(!(D.pick&&D.pick.mine))alert('ما اتحفظش — جرّب تاني');PKSEL='';render()}});
 async function load(){
   const s=(location.hash||'').slice(1).trim();
   if(!s){$('msg').innerHTML='<p>افتح الصفحة من اللينك اللي وصلك على الواتساب 🙏</p>';return}
-  try{const r=await fetch(API+'?s='+encodeURIComponent(s)+'&_='+Date.now());const o=await r.json();
+  try{const r=await fetch(API+'?s='+encodeURIComponent(s)+'&dv='+encodeURIComponent(DV)+'&_='+Date.now());const o=await r.json();
     if(!o.d){$('msg').innerHTML='<p>اللينك ده مش شغال — كلّم Mr. Mahmoud 🙏</p>';return}
+    if(o.lock==='old'){location.reload();return}
+    if(o.lock){$('msg').innerHTML='<div style="font-size:46px">⛔</div><h2 style="margin:8px 0">الصفحة دي مفتوحة على جهاز تاني</h2><p>صفحة كل طالب بتفتح على موبايله وموبايل ولي أمره بس.<br>لو ده موبايلك الجديد، تواصل مع المستر يفتحهولك.</p><small>Mr. Mahmoud Abolsaad – Math Cafe</small>';return}
     D=o.d;$('hn').textContent=String(D.n).split(' ')[0];$('hs').textContent=D.n+' · '+D.g;document.title=D.n+' · Math Cafe';
     $('msg').hidden=true;$('app').hidden=false;render();
   }catch(e){$('msg').innerHTML='<p>في مشكلة في النت — جرّب تاني بعد شوية</p>'}
