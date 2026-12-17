@@ -56,7 +56,7 @@ function upBtn(){if(!D.form)return'';const hk=t=>{const m=String(t||'').match(/L
  return`<div class="upb" style="background:#ECFDF3;color:#065F46;border:1px solid #86EFAC;cursor:default">✅ ${p.length?'واجبك وصل وبيتصحح — مش محتاج ترفعه تاني':'مفيش واجب مطلوب منك دلوقتي'}</div>`}
 
 /* صفحات مقفولة مؤقتًا بطلب المستر — شيل التوكن من القايمة عشان تتفتح تاني */
-(function(){var CLOSED=['EY_wARptM6BK','c68BfciABym2'];var h=(location.hash||'').slice(1).trim(),q=new URLSearchParams(location.search).get('s')||'';
+(function(){var CLOSED=[];var h=(location.hash||'').slice(1).trim(),q=new URLSearchParams(location.search).get('s')||'';
 if(CLOSED.indexOf(h)>-1||CLOSED.indexOf(q)>-1){location.replace('closed.html');throw new Error('closed');}})();
 </script>
 <script>
