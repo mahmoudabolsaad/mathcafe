@@ -1427,14 +1427,14 @@ async function pgEdit(g, s){
   box.querySelectorAll('[data-un]').forEach(b => b.onclick = () => { const x = hid[b.dataset.un]; DB.hide = DB.hide.filter(y => y !== x); save(); toast('✓ رجعت على صفحته'); pgEdit(g, s); });
 }
 function moveStudent(s, from, to){ if (!s || !from || !to || from === to) return;
-  from.students = from.students.filter(x => x !== s); to.students.push(s);
+  from.students = from.students.filter(x => x !== s); if (!to.students.some(x => x.id === s.id)) to.students.push(s); /* 17/12: لو الطالب موجود في الجروب التاني أصلًا ما يتكررش */
   Object.keys(DB.records).filter(k => k.startsWith(from.id+'|')).forEach(k => { const r = DB.records[k]; if (!r[s.id]) return;
     const d = k.slice(from.id.length+1), nr = recOf(to, d); if (!nr[s.id]) nr[s.id] = r[s.id]; else Object.assign(nr[s.id], Object.fromEntries(Object.entries(r[s.id]).filter(([kk]) => nr[s.id][kk] == null)));
     ['_max','_hwG','_quiz','_exam'].forEach(x => { if (r[x] != null && nr[x] == null) nr[x] = r[x]; }); delete r[s.id]; });
   (DB.hwRes || []).forEach(x => { if (x.g === from.id && x.s === s.id) x.g = to.id; });
   (DB.outbox || []).forEach(x => { if (x.g === from.id && x.s === s.id) x.g = to.id; });
   ['folders','portal'].forEach(m => { const M = DB[m]; if (!M) return; const ok = nk(from.name) + '|' + nk(s.name), nk2 = nk(to.name) + '|' + nk(s.name);
-    const src = Object.keys(M).find(x => nkPair(x) === ok); if (src && !M[nk2]) { M[nk2] = M[src]; delete M[src]; } });
+    const src = Object.keys(M).find(x => nkPair(x) === ok); if (src && !M[nk2]) M[nk2] = M[src]; if (src && M[nk2]) delete M[src]; });
   save(); }
 $('#stuBody').addEventListener('click', ev => { const b = ev.target.closest('#mvGo'); if (!b) return; const to = DB.groups.find(x => x.id === $('#mvTo').value); if (!to) return;
   if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = `متأكد؟ انقل لـ ${to.name}`; return; }
