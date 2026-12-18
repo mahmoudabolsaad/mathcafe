@@ -1200,7 +1200,7 @@ function pcDraw(){ const box = $('#pcBox'); if (!box || !_pc) return; const cl =
   const devH = tok ? `<div style="background:#F4F8FD;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px">
     <b>📱 الأجهزة: ${window._DEV ? nD + ' من ' + mx : '…'}</b> ${reset ? '<span style="color:#15803d">(اتمسحت — أول ' + (mx === 1 ? 'جهاز' : 'جهازين') + ' يفتحوا هيتسجلوا)</span>' : ''}
     ${TR.length ? `<div style="color:#b91c1c;margin-top:4px">⚠️ محاولات من جهاز تالت: ${TR.slice(-3).reverse().map(x => new Date(x.at).toLocaleString('ar-EG', {day: 'numeric', month: 'numeric', hour: 'numeric', minute: '2-digit'})).join(' · ')}</div>` : ''}
-    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn" data-dvr>🔓 امسح الأجهزة</button><button class="btn${mx === 1 ? ' primary' : ''}" data-dvm>${mx === 1 ? '✓ جهاز واحد بس' : 'خليها جهاز واحد بس'}</button><button class="btn" data-dvl>🔄 حدّث</button></div></div>` : '';
+    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn" data-dvr>🔓 امسح الأجهزة</button><button class="btn${mx === 1 ? ' primary' : ''}" data-dvm="1">${mx === 1 ? '✓ ' : ''}📱 جهاز واحد</button><button class="btn${mx !== 1 ? ' primary' : ''}" data-dvm="2">${mx !== 1 ? '✓ ' : ''}📱📱 جهازين</button><button class="btn" data-dvl>🔄 حدّث</button></div></div>` : '';
   box.innerHTML = devH + `<div style="display:flex;gap:6px;margin-bottom:8px">${b('open','🔓 مفتوحة')}${b('tmp','⏸ قفل مؤقت (اللينكات بس)')}${b('perm','🔒 قفل نهائي')}</div>
   <b style="font-size:13px">🧩 الأجزاء اللي بتظهر في صفحته <span style="font-weight:400;color:var(--mut)">(شيل العلامة = يختفي)</span></b>${psecBox('pcPs', new Set(pcItems('phide').flatMap(x => String(x.t).split(','))))}
   <b style="font-size:13px">🔗 روابط على صفحته</b>${pcItems('plink').map(x => { const p = String(x.t).split('⟦⟧'); return `<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px"><span>${esc(p[0])}</span><button class="btn" data-pcx="${esc(x.id)}">🗑</button></div>`; }).join('') || '<p class="hint" style="margin:4px 0">مفيش روابط.</p>'}
@@ -1222,7 +1222,7 @@ document.addEventListener('click', ev => { const t = ev.target.closest('[data-pc
   else if (t.dataset.dvl != null) { devLoad(true); return; }
   else if (t.dataset.dvr != null || t.dataset.dvm != null) { const tok = (portalOf(_pc.g, _pc.s).split('#')[1] || '').trim(); if (!tok) return; DB.devCtl = DB.devCtl || {}; const c = DB.devCtl[tok] = DB.devCtl[tok] || {};
     if (t.dataset.dvr != null) { if (!t.dataset.ok) { t.dataset.ok = 1; t.textContent = '⚠️ متأكد؟ دوس تاني'; return; } c.r = Date.now(); toast('🔓 الأجهزة اتمسحت — أول جهاز يفتح هيتسجل'); }
-    else { c.m = c.m === 1 ? 2 : 1; c.r = Date.now(); toast(c.m === 1 ? '📱 جهاز واحد بس — افتحها من موبايله' : '📱 جهازين (الطالب + ولي الأمر)'); } }
+    else { c.m = +t.dataset.dvm === 1 ? 1 : 2; c.r = Date.now(); toast(c.m === 1 ? '📱 جهاز واحد بس — افتحها من موبايله' : '📱 جهازين (الطالب + ولي الأمر)'); } }
   else if (t.dataset.pcv != null) { const v = $('#pcV').value.trim(); if (v.length < 3) { toast('اكتب اسم الفيديو أو لينكه'); return; } pcAdd('vhide', v); toast('✓ الفيديو هيتشال من صفحته'); }
   else if (t.dataset.pca != null) { const tt = $('#pcA').value.trim(); if (!tt) return; pcAdd('ann', tt); toast('✓ الرسالة اتضافت'); }
   save(); pcDraw(); });
