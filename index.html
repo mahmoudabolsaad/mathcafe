@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 4/12 ز</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 20/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -134,7 +134,7 @@ button{cursor:pointer}
     <label>الكويز من <input type="number" id="qmax" min="1" step="1"></label>
     <div class="spacer"></div>
     <button class="btn" id="allP">الكل حاضر</button>
-    <button class="btn" id="impG">📋 لصق درجات من Claude</button>
+    <button class="btn" id="impG">📋 لصق كود الدرجات</button>
     <button class="btn" id="obBtn" style="border-color:#f0c36d;background:#fff7e6;color:#9a5a00">📬 لسه متبعتش (<span id="obN">0</span>)</button>
     <button class="btn" id="trBtn" style="border-color:#2B7BD8;color:#1858A8">📈 متابعة الجروب</button>
     <button class="btn" id="edit">الطلاب وأرقام أولياء الأمور</button>
@@ -145,18 +145,18 @@ button{cursor:pointer}
     <button class="btn wa" id="sendAll">إرسال لأولياء الأمور</button>
     <button class="btn" id="asstBtn">📤 ملف لمساعد الجروب</button>
     <button class="btn" id="repBtn">📊 تقرير الواجبات للأولياء</button>
-    <button class="btn" id="lkBtn" style="border-color:#1858A8;color:#1858A8">🔗 لينكات صفحات الطلبة <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
-    <button class="btn" id="bdBtn" style="border-color:#C9A227;color:#8a6d00">🏆 لوحة الشرف والإعلانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
-    <button class="btn" id="wkBtn" style="border-color:#7C3AED;color:#4C1D95">📊 نتايج الامتحانات الأسبوعية <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
-    <button class="btn" id="ixBtn" style="border-color:#16a34a;color:#14532d">🧠 نتايج الامتحان التفاعلي <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
-    <button class="btn" id="pkBtn" style="border-color:#F28C28;color:#7a3e00">🗓 مواعيد الامتحان (الطالب يختار) <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
-    <button class="btn" id="eoBtn" style="border-color:#2B7BD8;color:#0E3A6B">🔓 افتح امتحان لطالب <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
-    <button class="btn" id="exBtn">🧾 مكتبة الامتحانات <span style="background:#F28C28;color:#fff;border-radius:6px;padding:0 6px;font-size:11px">🆕 جديد</span></button>
+    <button class="btn" id="lkBtn" style="border-color:#1858A8;color:#1858A8">🔗 لينكات صفحات الطلبة</button>
+    <button class="btn" id="bdBtn" style="border-color:#C9A227;color:#8a6d00">🏆 لوحة الشرف والإعلانات</button>
+    <button class="btn" id="wkBtn" style="border-color:#7C3AED;color:#4C1D95">📊 نتايج الامتحانات الأسبوعية</button>
+    <button class="btn" id="ixBtn" style="border-color:#16a34a;color:#14532d">🧠 نتايج الامتحان التفاعلي</button>
+    <button class="btn" id="pkBtn" style="border-color:#F28C28;color:#7a3e00">🗓 مواعيد الامتحان</button>
+    <button class="btn" id="eoBtn" style="border-color:#2B7BD8;color:#0E3A6B">🔓 افتح امتحان لطالب</button>
+    <button class="btn" id="exBtn">🧾 مكتبة الامتحانات</button>
   </div>
   <div class="stats" id="stats"></div>
   <div id="vidBar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:12px"><span style="font-weight:700;white-space:nowrap">🎬 فيديو الحصة</span><input id="vidUrl" type="url" dir="ltr" placeholder="https://youtu.be/..." style="flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--line);border-radius:9px"><button id="vidSave" class="btn" style="white-space:nowrap">سجّل للحاضرين</button><button id="vidPick" class="btn" style="white-space:nowrap;border-color:#2B7BD8;color:#1858A8">🎬 لطلاب معينين</button><span id="vidInfo" style="font-size:12px;color:var(--muted);width:100%"></span></div>
   <div class="list" id="list"></div>
-  <div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
+  <div id="bkRow" style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
     <button class="btn" id="exp">حفظ نسخة احتياطية</button>
     <button class="btn" id="syncOut" style="border-color:#2B7BD8;color:#1858A8">📲 ابعت البيانات للجهاز التاني</button>
     <button class="btn" id="imp">استرجاع نسخة احتياطية</button>
@@ -1804,36 +1804,49 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
     save(); list(); toast('✓ اتحفظ — هيظهر للطلبة في صفحاتهم');
   });
 })();
-/* ---------- 10/12: تنظيم الشاشة الرئيسية في أقسام (🆕 جديد) — بيرتّب الزراير الموجودة بس، ما بيشيلش أي ميزة ---------- */
+/* ---------- 20/12: ترتيب جديد للشاشة الرئيسية (🆕 جديد) — 6 تبويبات + بحث + الأكتر استخدامًا. بيرتّب الزراير الموجودة بس ---------- */
 (function(){
   const TABS = [
-    ['ses', '📅 الحصة', ['allP', 'vidBar', 'print1', 'printSheet']],
-    ['hw', '📝 الواجبات', ['hwBtn', 'stBtn', 'asstBtn']],
-    ['ex', '🧾 الامتحانات والدرجات', ['pkBtn', 'wkBtn', 'ixBtn', 'eoBtn', 'exBtn', 'impG']],
-    ['rep', '📊 التقارير والرسايل', ['sendAll', 'trBtn']],
-    ['web', '🌐 صفحات الطلبة', ['lkBtn', 'bdBtn']],
-    ['set', '⚙️ الطلاب', ['edit', 'oldTools']],
-    ['old', '📦 أدوات قديمة', ['repBtn', 'obBtn']]
+    ['ses', '📅 الحصة', ['allP', 'vidBar', 'print1', 'printSheet'], 'الحضور والكويز وفيديو الحصة والطباعة'],
+    ['hw', '📝 الواجبات', ['hwBtn', 'stBtn', 'repBtn', 'asstBtn'], 'إرسال الواجب، ملفات المذاكرة، تقرير الواجبات لأولياء الأمور'],
+    ['ex', '🧾 الامتحانات', ['exBtn', 'pkBtn', 'eoBtn', 'wkBtn', 'ixBtn'], 'مكتبة الامتحانات ومواعيدها، فتح امتحان لطالب، والنتايج'],
+    ['gr', '📊 الدرجات والرسايل', ['impG', 'obBtn', 'sendAll', 'trBtn'], 'لصق كود الدرجات، النتايج اللي لسه متبعتتش، الإرسال لأولياء الأمور، متابعة الجروب'],
+    ['web', '🌐 صفحات الطلبة', ['lkBtn', 'bdBtn'], 'لينكات الصفحات، لوحة الشرف والإعلانات (والتحكم في صفحة طالب من ⚙️ الطلاب ← اسم الطالب)'],
+    ['set', '⚙️ الإعدادات', ['edit', 'bkRow'], 'الطلاب وأرقام أولياء الأمور، النسخة الاحتياطية ونقل البيانات']
   ];
+  const KW = {vidBar: 'فيديو يوتيوب لينك', hwBtn: 'واجب', impG: 'كود درجات claude تصحيح', pkBtn: 'ميعاد مواعيد اختيار', eoBtn: 'فتح', exBtn: 'امتحان ورق', bdBtn: 'شرف اعلان إعلان رسالة', lkBtn: 'لينك صفحة', edit: 'طالب طلاب ارقام أرقام ولي امر تحكم قفل', bkRow: 'نسخة احتياطية حفظ استرجاع نقل جهاز', sendAll: 'ولي امر أولياء تقرير', trBtn: 'غياب ترتيب متابعة', repBtn: 'تقرير واجبات', print1: 'طباعة', printSheet: 'طباعة شيت', allP: 'حضور', stBtn: 'مذاكرة ملفات', obBtn: 'متبعتش نتايج', ixBtn: 'تفاعلي', wkBtn: 'نتايج اسبوع'};
   const ctrl = document.querySelector('.ctrl'); if (!ctrl) return;
+  const NEW = Date.now() < 1797775000000 + 7 * 864e5 ? ' <small style="color:#F28C28">🆕 جديد</small>' : '';
+  const top = document.createElement('div'); top.style.cssText = 'margin:10px 0 0';
+  top.innerHTML = `<input type="search" id="mtQ" placeholder="🔎 دوّر على أي زرار… (مثلاً: فيديو، شرف، واجب)" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px">
+    <div id="mtFav" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center"></div>`;
   const bar = document.createElement('div'); bar.id = 'mtabs';
-  bar.style.cssText = 'display:flex;gap:6px;overflow-x:auto;margin:10px 0 0;padding:4px 2px;-webkit-overflow-scrolling:touch';
+  bar.style.cssText = 'display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding:4px 2px;-webkit-overflow-scrolling:touch';
   bar.innerHTML = TABS.map(t => `<button type="button" class="chip" data-mt="${t[0]}" style="white-space:nowrap;flex:none">${t[1]}</button>`).join('');
-  ctrl.parentNode.insertBefore(bar, ctrl);
   const hint = document.createElement('div'); hint.id = 'mtHint'; hint.style.cssText = 'font-size:12px;color:var(--muted);margin:2px 4px 0';
-  ctrl.parentNode.insertBefore(hint, ctrl);
+  ctrl.parentNode.insertBefore(top, ctrl); ctrl.parentNode.insertBefore(bar, ctrl); ctrl.parentNode.insertBefore(hint, ctrl);
+  const el = id => document.getElementById(id), tabOf = {}, lbl = id => { const e = el(id); return e ? (e.id === 'vidBar' ? '🎬 فيديو الحصة' : (e.id === 'bkRow' ? '💾 النسخة الاحتياطية' : e.textContent.replace(/\s+/g, ' ').trim())) : id; };
+  TABS.forEach(([k, , ids]) => ids.forEach((id, n) => { tabOf[id] = k; const e = el(id); if (!e) return; e.style.order = String(10 + n);
+    if (n === 0 && e.tagName === 'BUTTON') { e.style.fontWeight = '700'; e.style.borderWidth = '2px'; e.style.fontSize = '16px'; } }));
   let cur = 'ses'; try { cur = localStorage.getItem('mc_tab') || 'ses'; } catch(e){}
-  const HINTS = {ses: 'الحضور والكويز وفيديو الحصة وطباعة تقرير اليوم', hw: 'إرسال الواجب وإلغاؤه، ملفات المذاكرة، تقرير الواجبات', ex: 'مكتبة الامتحانات (ومين يوصله الامتحان) ولصق كود الدرجات من Claude', rep: 'إرسال التقارير لأولياء الأمور، متابعة الجروب (الامتحانات، الترتيب، الغياب...)', old: 'أدوات مبقاش ليها لازمة بعد صفحات الطلبة — موجودة هنا لو احتجتها', web: 'لوحة الشرف والإعلانات اللي بتظهر في صفحات الطلبة', set: 'أسامي الطلاب وأرقام أولياء الأمور'};
-  const ob = document.createElement('button'); ob.className = 'btn'; ob.id = 'oldTools'; ob.type = 'button'; ctrl.appendChild(ob);
-  let showOld = false; try { showOld = localStorage.getItem('mc_old') === '1'; } catch(e){}
-  function oldUI(){ ob.textContent = showOld ? '📦 خبّي الأدوات القديمة' : '📦 أظهر الأدوات القديمة'; const c = bar.querySelector('[data-mt=old]'); if (c) c.hidden = !showOld; if (!showOld && cur === 'old') show('set'); }
-  ob.addEventListener('click', () => { showOld = !showOld; try { localStorage.setItem('mc_old', showOld ? '1' : '0'); } catch(e){} oldUI(); });
   function show(t){ cur = t; try { localStorage.setItem('mc_tab', t); } catch(e){}
     bar.querySelectorAll('[data-mt]').forEach(b => b.classList.toggle('on', b.dataset.mt === t));
-    TABS.forEach(([k, , ids]) => ids.forEach(id => { const el = document.getElementById(id); if (el) el.hidden = k !== t; }));
-    hint.textContent = (Date.now() < 1797465600000 ? '🆕 جديد · ' : '') + (HINTS[t] || ''); }
-  bar.addEventListener('click', ev => { const b = ev.target.closest('[data-mt]'); if (b) show(b.dataset.mt); });
-  show(TABS.some(x => x[0] === cur) ? cur : 'ses'); oldUI();
+    TABS.forEach(([k, , ids]) => ids.forEach(id => { const e = el(id); if (e) e.hidden = k !== t; }));
+    if (t === 'gr' && typeof obCount === 'function') try { obCount(); } catch(e){}
+    const T = TABS.find(x => x[0] === t); hint.textContent = T ? T[3] : ''; }
+  bar.addEventListener('click', ev => { const b = ev.target.closest('[data-mt]'); if (b) { el('mtQ').value = ''; show(b.dataset.mt); } });
+  // البحث
+  el('mtQ').addEventListener('input', () => { const q = el('mtQ').value.trim().toLowerCase(); if (!q) return show(cur);
+    let n = 0; TABS.forEach(([k, , ids]) => ids.forEach(id => { const e = el(id); if (!e) return; const hit = (lbl(id) + ' ' + (KW[id] || '')).toLowerCase().includes(q); e.hidden = !hit; if (hit) n++; }));
+    bar.querySelectorAll('[data-mt]').forEach(b => b.classList.remove('on')); hint.textContent = n ? `🔎 ${n} نتيجة` : '🔎 مفيش زرار بالاسم ده'; });
+  // الأكتر استخدامًا
+  let use = {}; try { use = JSON.parse(localStorage.getItem('mc_use') || '{}'); } catch(e){}
+  function fav(){ const top4 = Object.keys(use).filter(id => el(id) && tabOf[id]).sort((a, b) => use[b] - use[a]).slice(0, 4);
+    el('mtFav').innerHTML = top4.length ? `<small style="color:var(--muted)">⭐ الأكتر استخدامًا${NEW}:</small>` + top4.map(id => `<button type="button" class="chip" data-fav="${id}" style="white-space:nowrap">${lbl(id).slice(0, 28)}</button>`).join('') : `<small style="color:var(--muted)">⭐ هنا هتظهر الزراير اللي بتستخدمها أكتر${NEW}</small>`; }
+  TABS.forEach(([, , ids]) => ids.forEach(id => { const e = el(id); if (!e) return; e.addEventListener('click', () => { use[id] = (use[id] || 0) + 1; try { localStorage.setItem('mc_use', JSON.stringify(use)); } catch(x){} fav(); }, true); }));
+  el('mtFav').addEventListener('click', ev => { const b = ev.target.closest('[data-fav]'); if (!b) return; const id = b.dataset.fav; el('mtQ').value = ''; show(tabOf[id]);
+    const e = el(id); if (id === 'vidBar') { const u = el('vidUrl'); if (u) u.focus(); } else if (id === 'bkRow') e.scrollIntoView({behavior: 'smooth', block: 'center'}); else e.click(); });
+  fav(); show(TABS.some(x => x[0] === cur) ? cur : 'ses');
 })();
 </script>
 </body>
