@@ -263,7 +263,7 @@ button{cursor:pointer}
 </div></div>
 <div class="modal" id="mVid" hidden><div class="box">
   <h3><span>🎬 فيديو لطلاب معينين</span><button class="x" data-close>×</button></h3>
-  <p class="hint">علّم على الطلاب من أي جروب. الفيديو بيتسجل في "🎬 فيديوهات الحصص" في مكتبة كل واحد فيهم بس (بيظهر بالليل)، وبعدها تقدر تبعتلهم رسالة واتساب.</p>
+  <p class="hint">علّم على الطلاب من أي جروب. الفيديو بيظهر على صفحة كل واحد فيهم بس في خلال دقيقة، وبعدها تقدر تبعتلهم رسالة واتساب.</p>
   <div class="field"><label>اسم الفيديو</label><input type="text" id="vpTitle" placeholder="مثلاً: شرح Lesson 3-3 Dilation"></div>
   <div class="field"><label>لينك الفيديو</label><input type="url" id="vpUrl" dir="ltr" placeholder="https://youtu.be/..."></div>
   <div class="field"><label>الصف</label><div id="vpGrades" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
@@ -762,7 +762,7 @@ setTimeout(hwFlush, 4000); setInterval(hwFlush, 60000);
 /* ---------- Session video → logged with attendees ---------- */
 function vidPresent(g, date){ const r = recOf(g, date); return g.students.filter(s => { const a = (r[s.id]||{}).att; return a === 'P' || a === 'L'; }); }
 function vidRender(){ const r = recOf(cur, curDate); $('#vidUrl').value = r._vid || ''; const n = vidPresent(cur, curDate).length;
-  $('#vidInfo').textContent = r._vidSent ? `✓ اتسجل لـ ${r._vidN||0} طالب حاضر — هيظهر في فولدراتهم بالليل` : `سجّل الحضور الأول، وبعدين حط لينك الفيديو ودوس "سجّل" (الحاضرين دلوقتي: ${n})`; }
+  $('#vidInfo').textContent = r._vidSent ? `✓ اتسجل لـ ${r._vidN||0} طالب حاضر — هيظهر على صفحاتهم في خلال دقيقة` : `سجّل الحضور الأول، وبعدين حط لينك الفيديو ودوس "سجّل" (الحاضرين دلوقتي: ${n})`; }
 $('#vidSave').addEventListener('click', () => { const v = $('#vidUrl').value.trim(); if (!/^https?:\/\//.test(v)) { toast('حط لينك الفيديو الأول'); return; }
   const pres = vidPresent(cur, curDate); if (!pres.length) { toast('مفيش حد متسجل حاضر في الحصة دي'); return; }
   const r = recOf(cur, curDate); r._vid = v; r._vidSent = true; r._vidN = pres.length;
@@ -778,7 +778,8 @@ function vpDraw(){
   $('#vpGrades').innerHTML = ['', ...grades].map(x => `<button class="chip${x===vpGrade?' on':''}" data-vg="${esc(x)}">${x?esc(x):'الكل'}</button>`).join('');
   const q = $('#vpQ').value.trim().toLowerCase();
   const gs = DB.groups.filter(g => (!vpGrade || g.grade === vpGrade) && g.students.length);
-  $('#vpList').innerHTML = gs.map(g => { const st = g.students.filter(s => !q || s.name.toLowerCase().includes(q)); if (!st.length) return '';
+  const vAll = gs.length && gs.every(g => g.students.filter(s => !q || s.name.toLowerCase().includes(q)).every(s => vpSel.has(vpKey(g, s)))); /* 20/12 🆕 جديد: كل الصف مرة واحدة */
+  $('#vpList').innerHTML = (gs.length ? `<label style="display:flex;gap:6px;align-items:center;font-weight:700;padding:8px 10px;border:2px solid #2B7BD8;border-radius:10px;color:#1858A8"><input type="checkbox" data-vall="1" ${vAll?'checked':''}> ✅ ${vpGrade ? 'كل ' + esc(vpGrade) : 'كل الطلبة'} (${gs.length} جروب) 🆕</label>` : '') + gs.map(g => { const st = g.students.filter(s => !q || s.name.toLowerCase().includes(q)); if (!st.length) return '';
     const all = st.every(s => vpSel.has(vpKey(g, s)));
     return `<div style="border:1px solid var(--line);border-radius:10px;padding:6px 10px"><label style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" data-vga="${g.id}" ${all?'checked':''}> ${esc(g.name)} <small style="color:var(--muted);font-weight:400">${esc(g.grade)}</small></label>
       <div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px">${st.map(s => `<label style="display:flex;gap:4px;align-items:center;font-size:14px" dir="ltr"><input type="checkbox" data-vs="${vpKey(g, s)}" ${vpSel.has(vpKey(g, s))?'checked':''}> ${esc(s.name)}</label>`).join('')}</div></div>`; }).join('') || '<p class="hint">مفيش طلاب.</p>';
@@ -795,6 +796,7 @@ $('#vpQ').addEventListener('input', vpDraw);
 $('#vpGrades').addEventListener('click', ev => { const b = ev.target.closest('[data-vg]'); if (!b) return; vpGrade = b.dataset.vg; vpDraw(); });
 $('#vpList').addEventListener('change', ev => { const t = ev.target;
   if (t.dataset.vs) { t.checked ? vpSel.add(t.dataset.vs) : vpSel.delete(t.dataset.vs); }
+  if (t.dataset.vall) { const q = $('#vpQ').value.trim().toLowerCase(); DB.groups.filter(g => (!vpGrade || g.grade === vpGrade)).forEach(g => g.students.filter(s => !q || s.name.toLowerCase().includes(q)).forEach(s => t.checked ? vpSel.add(vpKey(g, s)) : vpSel.delete(vpKey(g, s)))); }
   if (t.dataset.vga) { const g = DB.groups.find(x => x.id === t.dataset.vga); const q = $('#vpQ').value.trim().toLowerCase();
     g.students.filter(s => !q || s.name.toLowerCase().includes(q)).forEach(s => t.checked ? vpSel.add(vpKey(g, s)) : vpSel.delete(vpKey(g, s))); }
   vpDraw(); });
