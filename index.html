@@ -457,7 +457,9 @@ function hwStatusHTML(g, s){ const sk = hwSkipSet(g, s), all = hwRequired(g, '99
     + (p.length ? `<div class="pend"><div class="plab">⏳ لسه عليه</div>${p.map(x => `<button type="button" data-pend="${esc(x.t)}" title="دوس لو خلصه">${esc(x.t)} ${x.d ? `<small>(${+x.d.slice(8)}/${+x.d.slice(5,7)})</small>` : ''}</button><button type="button" data-hskip="${esc(x.t)}" title="الغي الواجب ده للطالب ده بس" style="border-color:#f0b4b4;background:#fff5f5;color:#b91c1c;padding:1px 6px">✕</button>`).join('')}</div>` : ''); }
 
 function hwSkipSet(g, s){ const k = new Set(); Object.keys(DB.records).filter(x => x.startsWith(g.id+'|')).forEach(x => { const e = DB.records[x][s.id]; (e && e.hwSkip || []).forEach(t => k.add(hwKey(t))); }); return k; }
-function hwPending(g, s, upto){ const done = hwDoneSet(g, s), sk = hwSkipSet(g, s); return hwAssigned(g, upto).filter(x => !done.has(hwKey(x.t)) && !sk.has(hwKey(x.t))); }
+/* 21/12 (🆕 جديد): الطالب الجديد ما يتحسبش عليه أي حصة أو واجب من قبل يوم ما اتضاف (التاريخ من s.joined أو من رقم الـ id) */
+function joinD(s){ if (s && s.joined) return s.joined; const m = /^s(1\d{12})/.exec((s && s.id) || ''); if (!m) return ''; const d = new Date(+m[1]); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function hwPending(g, s, upto){ const done = hwDoneSet(g, s), sk = hwSkipSet(g, s), jd = joinD(s); return hwAssigned(g, upto).filter(x => (!jd || !x.d || x.d >= jd) && !done.has(hwKey(x.t)) && !sk.has(hwKey(x.t))); }
 function hwCancelDraw(){ const rows = []; DB.groups.forEach(g => Object.keys(DB.records).filter(k => k.startsWith(g.id+'|')).forEach(k => { const d = k.slice(g.id.length+1), h = DB.records[k]._hw; if (!h || d < HW_FROM) return;
     const its = h.items && h.items.length ? h.items : (h.t || h.l ? [{t: h.t || 'واجب الحصة', l: h.l}] : []); its.forEach((x, i) => rows.push({g, d, i, t: x.t})); }));
   rows.sort((a, b) => b.d.localeCompare(a.d));
@@ -1289,9 +1291,9 @@ function scorePts(g, s){ const pts = [];
   return pts.sort((a,b) => a.d.localeCompare(b.d)); }
 const avg = a => a.length ? a.reduce((x,y) => x+y, 0) / a.length : null;
 const pctS = v => v == null ? '—' : Math.round(v) + '%';
-function pendingOf(g, s){ const done = hwDoneSet(g, s), sk = hwSkipSet(g, s); return hwRequired(g, '9999-12-31').filter(x => !done.has(hwKey(x.t)) && !sk.has(hwKey(x.t))); }
+function pendingOf(g, s){ const done = hwDoneSet(g, s), sk = hwSkipSet(g, s), jd = joinD(s); return hwRequired(g, '9999-12-31').filter(x => (!jd || !x.d || x.d >= jd) && !done.has(hwKey(x.t)) && !sk.has(hwKey(x.t))); }
 function remindText(g, s, pend){ return `السلام عليكم ورحمة الله وبركاته\nتنبيه واجب الماث\nالطالب: ${s.name}\nلسه عليه الواجبات دي:\n${pend.map(x => '• ' + x.t).join('\n')}` + (FORMS[g.grade] ? `\nبرجاء رفعها على اللينك:\n${FORMS[g.grade]}` : '') + `\nMr. Mahmoud Abolsaad | Math Cafe`; }
-function rep4Text(g, s){ const ds = attDates(g, curDate).slice(-4); const es = ds.map(d => ({d, r: DB.records[g.id+'|'+d], e: (DB.records[g.id+'|'+d] || {})[s.id] || {}}));
+function rep4Text(g, s){ const jd = joinD(s), ds = attDates(g, curDate).filter(d => !jd || d >= jd).slice(-4); if (!ds.length) return `السلام عليكم ورحمة الله وبركاته\n${s.boy ? 'الطالب' : 'الطالبة'}: ${s.name}\n\nأهلاً بيكم في Math Cafe 🌟\nلسه مفيش حصص متسجلة من يوم ما ${s.boy ? 'انضم' : 'انضمت'} للجروب.\n\nMr. Mahmoud Abolsaad | Math Cafe`; const es = ds.map(d => ({d, r: DB.records[g.id+'|'+d], e: (DB.records[g.id+'|'+d] || {})[s.id] || {}}));
   const pres = es.filter(x => x.e.att === 'P' || x.e.att === 'L').length, abs = es.filter(x => x.e.att === 'A').length;
   const hwD = es.filter(x => x.e.hw === 'D').length, hwH = es.filter(x => x.e.hw === 'H').length, hwN = es.filter(x => x.e.hw === 'N').length;
   const from = ds[0] || '0000', res = (DB.hwRes || []).filter(x => x.g === g.id && x.s === s.id && new Date(x.at || 0).toISOString().slice(0,10) >= from && x.sc);
