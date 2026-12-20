@@ -1810,7 +1810,7 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
     ['ses', '📅 الحصة', ['allP', 'vidBar', 'print1', 'printSheet'], 'الحضور والكويز وفيديو الحصة والطباعة'],
     ['hw', '📝 الواجبات', ['hwBtn', 'stBtn', 'repBtn', 'asstBtn'], 'إرسال الواجب، ملفات المذاكرة، تقرير الواجبات لأولياء الأمور'],
     ['ex', '🧾 الامتحانات', ['exBtn', 'pkBtn', 'eoBtn', 'wkBtn', 'ixBtn'], 'مكتبة الامتحانات ومواعيدها، فتح امتحان لطالب، والنتايج'],
-    ['gr', '📊 الدرجات والرسايل', ['impG', 'obBtn', 'sendAll', 'trBtn'], 'لصق كود الدرجات، النتايج اللي لسه متبعتتش، الإرسال لأولياء الأمور، متابعة الجروب'],
+    ['gr', '📊 الدرجات والرسايل', ['obBtn', 'sendAll', 'trBtn'], 'النتايج اللي لسه متبعتتش، الإرسال لأولياء الأمور، متابعة الجروب (لصق الكود فوق جنب البحث)'],
     ['web', '🌐 صفحات الطلبة', ['lkBtn', 'bdBtn'], 'لينكات الصفحات، لوحة الشرف والإعلانات (والتحكم في صفحة طالب من ⚙️ الطلاب ← اسم الطالب)'],
     ['set', '⚙️ الإعدادات', ['edit', 'bkRow'], 'الطلاب وأرقام أولياء الأمور، النسخة الاحتياطية ونقل البيانات']
   ];
@@ -1825,6 +1825,10 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
   bar.innerHTML = TABS.map(t => `<button type="button" class="chip" data-mt="${t[0]}" style="white-space:nowrap;flex:none">${t[1]}</button>`).join('');
   const hint = document.createElement('div'); hint.id = 'mtHint'; hint.style.cssText = 'font-size:12px;color:var(--muted);margin:2px 4px 0';
   ctrl.parentNode.insertBefore(top, ctrl); ctrl.parentNode.insertBefore(bar, ctrl); ctrl.parentNode.insertBefore(hint, ctrl);
+  // 20/12: لصق الكود لوحده برّه التبويبات، ظاهر على طول (طلب المستر)
+  const ig = document.getElementById('impG'); if (ig) { const r = document.createElement('div'); r.style.cssText = 'display:flex;gap:8px;align-items:center;margin-top:6px';
+    ig.hidden = false; ig.style.cssText += ';flex:1;font-size:17px;font-weight:700;padding:11px;border:2px solid #16a34a;color:#14532d;background:#f0fdf4';
+    r.appendChild(ig); top.insertBefore(r, document.getElementById('mtFav')); }
   const el = id => document.getElementById(id), tabOf = {}, lbl = id => { const e = el(id); return e ? (e.id === 'vidBar' ? '🎬 فيديو الحصة' : (e.id === 'bkRow' ? '💾 النسخة الاحتياطية' : e.textContent.replace(/\s+/g, ' ').trim())) : id; };
   TABS.forEach(([k, , ids]) => ids.forEach((id, n) => { tabOf[id] = k; const e = el(id); if (!e) return; e.style.order = String(10 + n);
     if (n === 0 && e.tagName === 'BUTTON') { e.style.fontWeight = '700'; e.style.borderWidth = '2px'; e.style.fontSize = '16px'; } }));
