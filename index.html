@@ -1584,6 +1584,9 @@ function mergeDB(a, b){
   ['lib', 'study'].forEach(key => { a[key] = a[key] || []; (b[key] || []).forEach(i => { if (!a[key].some(x => x.grade === i.grade && x.t === i.t)) a[key].push(i); }); });
   if (!a.lastHw && b.lastHw) a.lastHw = b.lastHw;
   if (!a.pick && b.pick) a.pick = b.pick;
+  // 21/12 (🆕): لينكات المكتبات والصفحات وسجل الإرسال ما تضيعش لما جهازين يحفظوا في نفس الوقت (حصل مع ليلي)
+  ['folders', 'portal'].forEach(key => { if (b[key]) a[key] = Object.assign({}, b[key], a[key] || {}); });
+  if (b.hwLog) { a.hwLog = a.hwLog || []; const hk = x => [x.k, x.g, x.d, x.v, x.t].join('|'); const have = new Set(a.hwLog.map(hk)); b.hwLog.forEach(x => { if (!have.has(hk(x))) { have.add(hk(x)); a.hwLog.push(x); } }); }
   return a; }
 $('#impMerge').addEventListener('click', () => { if (!pending) return; DB = mergeDB(DB, pending); pending = null; save(); $('#mImp').hidden = true; render(); obCount(); toast('✓ اتدمجت البيانات'); });
 $('#syncOut').addEventListener('click', () => saveFile('math-cafe-backup-' + todayISO() + '.json', new Blob([JSON.stringify(DB)], {type: 'application/json'})).then(ok => ok && toast('اتحفظ الملف – ابعته للجهاز التاني')));
