@@ -138,6 +138,7 @@ button{cursor:pointer}
     <button class="btn" id="obBtn" style="border-color:#f0c36d;background:#fff7e6;color:#9a5a00">📬 لسه متبعتش (<span id="obN">0</span>)</button>
     <button class="btn" id="trBtn" style="border-color:#2B7BD8;color:#1858A8">📈 متابعة الجروب</button>
     <button class="btn" id="edit">الطلاب وأرقام أولياء الأمور</button>
+    <button class="btn" id="myDev">📱 أجهزتي (ما تتحسبش على الطلبة)</button>
     <button class="btn primary" id="print1">طباعة تقرير اليوم</button>
     <button class="btn" id="printSheet">🗒 شيت متابعة للطباعة</button>
     <button class="btn" id="hwBtn">📄 إرسال الواجب</button>
@@ -1659,6 +1660,17 @@ function syBadge(err){ const el = $('#syncBadge'); if (!el) return; if (!SY.url)
   el.textContent = err ? '⚠️ المزامنة واقفة' : (SY.dirty ? '☁️ بيترفع…' : '☁️ متزامن ' + (SY.at ? new Date(SY.at).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) : '')); }
 function syLocal(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){} }
 function syRerender(){ const id = cur && cur.id; cur = DB.groups.find(g => g.id === id) || DB.groups[0]; syQuiet = true; try { render(); } finally { syQuiet = false; } }
+/* 21/12 (🆕): لينك يخلّي آيفون/موبايل المستر ما يتحسبش من أجهزة الطلبة */
+document.addEventListener('click', async ev => { if (!ev.target.closest('#myDev')) return;
+  if (!SY.k) { alert('المزامنة مع الدرايف مش متوصلة على الجهاز ده'); return; }
+  let mk = ''; try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(SY.k)); mk = [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 20); } catch(e){ alert('المتصفح ده مش قادر يعمل اللينك'); return; }
+  const url = 'https://mahmoudabolsaad.github.io/mathcafe/student.html?mk=' + mk;
+  let w = document.getElementById('myDevBox'); if (!w) { w = document.createElement('div'); w.id = 'myDevBox'; w.style.cssText = 'position:fixed;inset:0;background:#0006;z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px'; document.body.appendChild(w); }
+  w.innerHTML = `<div style="background:#fff;border-radius:16px;padding:18px;max-width:520px;width:100%;line-height:1.7"><h3 style="margin:0 0 6px">📱 أجهزتي</h3><p style="margin:0 0 8px">افتح اللينك ده <b>مرة واحدة</b> على الآيفون أو أي موبايل بتاعك (من نفس المتصفح اللي بتفتح منه صفحات الطلبة). بعدها أي صفحة طالب تفتحها منه مش هتتحسب من أجهزته.<br><b style="color:#B91C1C">⚠️ ما تبعتوش لأي طالب.</b></p>
+    <input readonly value="${url}" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;direction:ltr" onclick="this.select()">
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" id="myDevCp">📋 انسخ اللينك</button><a class="btn wa" target="_blank" href="https://wa.me/?text=${encodeURIComponent(url)}">ابعته لنفسي واتساب</a><button class="btn" id="myDevX">قفل</button></div></div>`;
+  w.hidden = false; w.querySelector('#myDevX').onclick = () => { w.hidden = true; };
+  w.querySelector('#myDevCp').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('📋 اتنسخ'); } catch(e){ w.querySelector('input').select(); } }; });
 /* 21/12 (🆕): تنبيه لو التطبيق مفتوح وبيتعدّل من مكان تاني (برنامج + كروم مثلاً) */
 let MYDEV = ''; try { MYDEV = localStorage.getItem('mc_dev') || ''; if (!MYDEV) { MYDEV = Math.random().toString(36).slice(2, 10); localStorage.setItem('mc_dev', MYDEV); } } catch(e){ MYDEV = Math.random().toString(36).slice(2, 10); }
 let devWarnAt = 0;
@@ -1845,9 +1857,9 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
     ['ex', '🧾 الامتحانات', ['exBtn', 'pkBtn', 'eoBtn', 'wkBtn', 'ixBtn'], 'مكتبة الامتحانات ومواعيدها، فتح امتحان لطالب، والنتايج'],
     ['gr', '📊 الدرجات والرسايل', ['obBtn', 'sendAll', 'trBtn'], 'النتايج اللي لسه متبعتتش، الإرسال لأولياء الأمور، متابعة الجروب (لصق الكود فوق جنب البحث)'],
     ['web', '🌐 صفحات الطلبة', ['lkBtn', 'bdBtn'], 'لينكات الصفحات، لوحة الشرف والإعلانات (والتحكم في صفحة طالب من ⚙️ الطلاب ← اسم الطالب)'],
-    ['set', '⚙️ الإعدادات', ['edit', 'bkRow'], 'الطلاب وأرقام أولياء الأمور، النسخة الاحتياطية ونقل البيانات']
+    ['set', '⚙️ الإعدادات', ['edit', 'myDev', 'bkRow'], 'الطلاب وأرقام أولياء الأمور، النسخة الاحتياطية ونقل البيانات']
   ];
-  const KW = {vidBar: 'فيديو يوتيوب لينك', hwBtn: 'واجب', impG: 'كود درجات claude تصحيح', pkBtn: 'ميعاد مواعيد اختيار', eoBtn: 'فتح', exBtn: 'امتحان ورق', bdBtn: 'شرف اعلان إعلان رسالة', lkBtn: 'لينك صفحة', edit: 'طالب طلاب ارقام أرقام ولي امر تحكم قفل', bkRow: 'نسخة احتياطية حفظ استرجاع نقل جهاز', sendAll: 'ولي امر أولياء تقرير', trBtn: 'غياب ترتيب متابعة', repBtn: 'تقرير واجبات', print1: 'طباعة', printSheet: 'طباعة شيت', allP: 'حضور', stBtn: 'مذاكرة ملفات', obBtn: 'متبعتش نتايج', ixBtn: 'تفاعلي', wkBtn: 'نتايج اسبوع'};
+  const KW = {vidBar: 'فيديو يوتيوب لينك', hwBtn: 'واجب', impG: 'كود درجات claude تصحيح', pkBtn: 'ميعاد مواعيد اختيار', eoBtn: 'فتح', exBtn: 'امتحان ورق', bdBtn: 'شرف اعلان إعلان رسالة', lkBtn: 'لينك صفحة', edit: 'طالب طلاب ارقام أرقام ولي امر تحكم قفل', bkRow: 'نسخة احتياطية حفظ استرجاع نقل جهاز', myDev: 'ايفون آيفون موبايل جهازي اجهزة', sendAll: 'ولي امر أولياء تقرير', trBtn: 'غياب ترتيب متابعة', repBtn: 'تقرير واجبات', print1: 'طباعة', printSheet: 'طباعة شيت', allP: 'حضور', stBtn: 'مذاكرة ملفات', obBtn: 'متبعتش نتايج', ixBtn: 'تفاعلي', wkBtn: 'نتايج اسبوع'};
   const ctrl = document.querySelector('.ctrl'); if (!ctrl) return;
   const NEW = Date.now() < 1797775000000 + 7 * 864e5 ? ' <small style="color:#F28C28">🆕 جديد</small>' : '';
   const top = document.createElement('div'); top.style.cssText = 'margin:10px 0 0';
