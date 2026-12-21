@@ -366,7 +366,13 @@ $('#lg').src = LOGO;
 let storageOK = true;
 try { localStorage.setItem('__t','1'); storageOK = localStorage.getItem('__t') === '1'; localStorage.removeItem('__t'); } catch(e){ storageOK = false; }
 function load(){ try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
-function save(){ try { exToFix(); } catch(e){} try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){ storageOK = false; if (!IN_ART) showWarn(); } cloudPush(); if (typeof syMark === 'function' && !syQuiet) syMark(); }
+/* 21/12 (🆕): وقت آخر تعديل لكل قسم في البيانات، علشان الدمج بين جهازين ياخد الأحدث في كل قسم */
+const MT_SKIP = new Set(['_mt', '_dev', 'groups', 'records', 'hwRes', 'outbox', 'lib', 'study', 'folders', 'portal', 'hwLog', 'v']);
+let mtH = null; function mtHash(o){ const j = JSON.stringify(o === undefined ? null : o); let h = 2166136261; for (let i = 0; i < j.length; i++) { h ^= j.charCodeAt(i); h = Math.imul(h, 16777619); } return j.length + ':' + (h >>> 0); }
+function mtReset(){ mtH = {}; Object.keys(DB || {}).forEach(k => { if (!MT_SKIP.has(k)) mtH[k] = mtHash(DB[k]); }); }
+function mtTouch(){ if (!DB) return; if (!mtH) return mtReset(); DB._mt = DB._mt || {}; const now = Date.now(), ks = new Set([...Object.keys(DB), ...Object.keys(mtH)]);
+  ks.forEach(k => { if (MT_SKIP.has(k)) return; const h = mtHash(DB[k]); if (mtH[k] !== h) { DB._mt[k] = now; mtH[k] = h; } }); }
+function save(){ try { exToFix(); } catch(e){} try { mtTouch(); } catch(e){} try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){ storageOK = false; if (!IN_ART) showWarn(); } cloudPush(); if (typeof syMark === 'function' && !syQuiet) syMark(); }
 var syQuiet = false;
 const IN_ART = !!(window.claude && window.claude.use);
 function seed(){
@@ -1586,6 +1592,9 @@ function mergeDB(a, b){
   if (!a.pick && b.pick) a.pick = b.pick;
   // 21/12 (🆕): لينكات المكتبات والصفحات وسجل الإرسال ما تضيعش لما جهازين يحفظوا في نفس الوقت (حصل مع ليلي)
   ['folders', 'portal'].forEach(key => { if (b[key]) a[key] = Object.assign({}, b[key], a[key] || {}); });
+  a._mt = a._mt || {}; const bm = b._mt || {};
+  Object.keys(b).forEach(k => { if (MT_SKIP.has(k)) return; const ta = a._mt[k] || 0, tb = bm[k] || 0;
+    if (a[k] === undefined || tb > ta) { a[k] = b[k]; if (tb) a._mt[k] = tb; } });
   if (b.hwLog) { a.hwLog = a.hwLog || []; const hk = x => [x.k, x.g, x.d, x.v, x.t].join('|'); const have = new Set(a.hwLog.map(hk)); b.hwLog.forEach(x => { if (!have.has(hk(x))) { have.add(hk(x)); a.hwLog.push(x); } }); }
   return a; }
 $('#impMerge').addEventListener('click', () => { if (!pending) return; DB = mergeDB(DB, pending); pending = null; save(); $('#mImp').hidden = true; render(); obCount(); toast('✓ اتدمجت البيانات'); });
@@ -1641,22 +1650,32 @@ function syBadge(err){ const el = $('#syncBadge'); if (!el) return; if (!SY.url)
   el.textContent = err ? '⚠️ المزامنة واقفة' : (SY.dirty ? '☁️ بيترفع…' : '☁️ متزامن ' + (SY.at ? new Date(SY.at).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) : '')); }
 function syLocal(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){} }
 function syRerender(){ const id = cur && cur.id; cur = DB.groups.find(g => g.id === id) || DB.groups[0]; syQuiet = true; try { render(); } finally { syQuiet = false; } }
+/* 21/12 (🆕): تنبيه لو التطبيق مفتوح وبيتعدّل من مكان تاني (برنامج + كروم مثلاً) */
+let MYDEV = ''; try { MYDEV = localStorage.getItem('mc_dev') || ''; if (!MYDEV) { MYDEV = Math.random().toString(36).slice(2, 10); localStorage.setItem('mc_dev', MYDEV); } } catch(e){ MYDEV = Math.random().toString(36).slice(2, 10); }
+let devWarnAt = 0;
+function devWarn(remote){ const d = remote && remote._dev; if (!d || !d.id || d.id === MYDEV || Date.now() - (d.at || 0) > 15 * 60e3 || Date.now() - devWarnAt < 10 * 60e3) return; devWarnAt = Date.now();
+  let w = document.getElementById('devWarn'); if (!w) { w = document.createElement('div'); w.id = 'devWarn'; w.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#B91C1C;color:#fff;padding:12px 14px;font-size:15px;font-weight:700;text-align:center;line-height:1.6'; document.body.appendChild(w); }
+  const m = Math.max(1, Math.round((Date.now() - d.at) / 60e3));
+  w.innerHTML = `⚠️ التطبيق اتعدّل من مكان تاني من ${m} دقيقة (برنامج تاني أو كروم أو جهاز تاني).<br>اشتغل من مكان واحد بس واقفل التاني. <button type="button" style="margin-inline-start:8px;padding:4px 12px;border-radius:8px;border:0;font-weight:700;background:#fff;color:#B91C1C">تمام</button>`;
+  w.hidden = false; w.querySelector('button').onclick = () => { w.hidden = true; }; }
 async function syRun(first){ if (!SY.url || navigator.onLine === false) return; if (syBusy) { syAgain = true; return; } syBusy = true;
   try { const o = await (await fetch(SY.url + '?k=' + encodeURIComponent(SY.k) + '&_=' + Date.now())).json(); if (o.err) throw o.err;
     let remote = null; if (o.j && o.j.length > 2) { try { remote = JSON.parse(o.j); } catch(e){} } if (remote && !remote.groups) remote = null;
-    const rt = o.t || 0;
+    const rt = o.t || 0; devWarn(remote);
     if (!remote) SY.dirty = 1;
     if (SY.dirty) {
-      if (remote && rt > (SY.base || 0)) { DB = mergeDB(DB, remote); syLocal(); syRerender(); }
+      if (remote && rt > (SY.base || 0)) { DB = mergeDB(DB, remote); try { mtReset(); } catch(e){} syLocal(); syRerender(); }
+      DB._dev = {id: MYDEV, at: Date.now()};
       const p = await (await fetch(SY.url, {method:'POST', body: JSON.stringify({k: SY.k, j: JSON.stringify(DB)})})).json(); if (p.err) throw p.err;
       SY.base = p.t; SY.dirty = 0;
     } else if (rt > (SY.base || 0)) {
       if (!SY.base) { try { localStorage.setItem(KEY + '_pre_sync', JSON.stringify(DB)); } catch(e){} }
-      DB = remote; syLocal(); syRerender(); SY.base = rt; if (first) toast('☁️ اتجابت آخر نسخة من الدرايف');
+      DB = remote; try { mtReset(); } catch(e){} syLocal(); syRerender(); SY.base = rt; if (first) toast('☁️ اتجابت آخر نسخة من الدرايف');
     }
     SY.at = Date.now(); sySave(); syBadge(); if (first && SY.dirty === 0 && !remote) toast('☁️ اترفعت النسخة على الدرايف');
   } catch(e){ console.warn('sync', e); syBadge(true); }
   syBusy = false; if (syAgain) { syAgain = false; setTimeout(syRun, 500); } }
+try { if (!mtH) mtReset(); } catch(e){}
 syBadge(); if (SY.url) syRun();
 setInterval(() => { if (document.visibilityState === 'visible') syRun(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syRun(); });
