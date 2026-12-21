@@ -48,6 +48,7 @@ h2{color:var(--n);font-size:19px;margin:6px 0 4px}.sub{color:var(--mut);font-siz
 .opts.c4,.opts.c2,.opts.c1{display:block}
 .empty{color:var(--mut);text-align:center;padding:30px}
 .lesson{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;direction:ltr;font-weight:700;color:var(--n)}
+.grp{margin:18px 2px 8px;font-size:16px;color:var(--n)}
 .lesson small{color:var(--mut);font-weight:400}
 .qq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;direction:ltr;text-align:left}
 .qq .src{font-size:11.5px;color:#C2410C;background:#FFF1E0;border-radius:8px;padding:1px 8px;display:inline-block;margin-bottom:6px;direction:rtl}
@@ -89,12 +90,13 @@ function stepsHTML(st){if(!st||!st.length)return '';const g=[];st.forEach(s=>{co
 
 function figH(q){if(!q.fig)return '';if(/^data:image/.test(q.fig))return '<div class="qf"><img src="'+q.fig+'"></div>';return '<div class="qf"><img src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q.fig)+'"></div>'}
 const BG=(location.hash||'#m1').slice(1).split('?')[0]||'m1';
+const HDR=u=>/^امتحانات المعاصر \d/.test(u)?'📝 امتحانات مراجعة آخر السنة':''; /* 21/12 عنوان فوق امتحانات المعاصر (🆕 جديد) */
 const GN={m1:'أولى إعدادي',m2:'تانية إعدادي',m3:'تالتة إعدادي',s1:'أولى ثانوي'};
 let B=[],U=[],cur=null,qs='',src='';
 const $a=document.getElementById('app');
 function lessons(){$a.innerHTML=`<h2>📚 بنك أسئلة ${GN[BG]||''} <span class="tag">🆕 جديد</span></h2><p class="sub">اختار الدرس — كل سؤال تحته زرار يظهر الإجابة والحل. ذاكر وحاول تحل الأول قبل ما تشوف الإجابة 💪</p>
 <p class="off">📶 بعد أول فتح، البنك بيشتغل من غير إنترنت</p>
-<div class="top"><input id="sr" placeholder="🔍 دوّر على سؤال (كلمة أو رقم)"></div>`+U.map((u,i)=>`<div class="lesson" data-u="${i}"><span>${esc(u)}</span><small>${B.filter(x=>x.u===u).length} سؤال</small></div>`).join('');
+<div class="top"><input id="sr" placeholder="🔍 دوّر على سؤال (كلمة أو رقم)"></div>`+U.map((u,i)=>(HDR(u)&&HDR(u)!==HDR(U[i-1]||'')?`<h3 class="grp">${HDR(u)} <span class="tag">🆕 جديد</span></h3>`:'')+`<div class="lesson" data-u="${i}"${HDR(u)?' style="direction:rtl"':''}><span>${esc(u)}</span><small>${B.filter(x=>x.u===u).length} سؤال</small></div>`).join('');
  document.getElementById('sr').addEventListener('keydown',e=>{if(e.key==='Enter'){qs=e.target.value.trim().toLowerCase();if(qs){cur=null;list()}}});}
 function card(x,n){return `<div class="qq"><span class="src">${esc(x.src)}</span><div class="qt">${fmt(x.q)}</div>${figH({fig:x.f})}<button class="shw" data-n="${n}">✅ اعرض الإجابة</button><div class="ans" id="a${n}" hidden><b>Answer:</b> ${fmt(x.a)}${x.s&&x.s.length?'<div class="sol">'+stepsHTML(x.s)+'</div>':''}</div></div>`}
 function list(){const L=cur!=null?B.filter(x=>x.u===U[cur]):B.filter(x=>(x.q+' '+x.a+' '+x.u).toLowerCase().includes(qs));
