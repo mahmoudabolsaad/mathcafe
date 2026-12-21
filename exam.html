@@ -54,7 +54,8 @@ h2{color:var(--n);font-size:19px;margin:6px 0 4px}.sub{color:var(--mut);font-siz
 <script>
 /* 17/12: لو الصفحة مقفولة على جهاز تاني، النتيجة ما تتبعتش */
 (function(){try{const t=new URLSearchParams(location.search).get('s');if(!t)return;let v=localStorage.getItem('mc_dv');if(!v){v='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('mc_dv',v)}
- fetch('https://script.google.com/macros/s/AKfycbz0KsGkPt3DQHljbcIBsax1xub_RfA-uuJFtUMAQ6VZinbiN00Vghm9-18a41JYsKJn/exec?s='+encodeURIComponent(t)+'&dv='+encodeURIComponent(v)+'&_='+Date.now()).then(r=>r.json()).then(o=>{if(o.lock==='dev'){window.EXLOCK=1;const b=document.createElement('div');b.style.cssText='background:#FDECEC;color:#7f1d1d;border-radius:12px;padding:10px;margin:8px;text-align:center;font-weight:800';b.textContent='⛔ الصفحة دي مفتوحة على جهاز تاني — نتيجتك مش هتتسجل. تواصل مع المستر';document.body.prepend(b)}}).catch(()=>{})}catch(x){}})();
+const MK=(()=>{try{const o=JSON.parse(localStorage.getItem('mathcafe_tracker_v1_sync')||'{}');return o&&o.k?String(o.k):''}catch(e){return ''}})();/* 21/12: جهاز المستر (اللي عليه التطبيق) ما يتحسبش من أجهزة الطالب */
+ fetch('https://script.google.com/macros/s/AKfycbz0KsGkPt3DQHljbcIBsax1xub_RfA-uuJFtUMAQ6VZinbiN00Vghm9-18a41JYsKJn/exec?s='+encodeURIComponent(t)+'&dv='+encodeURIComponent(v)+(MK?'&k='+encodeURIComponent(MK):'')+'&_='+Date.now()).then(r=>r.json()).then(o=>{if(o.lock==='dev'){window.EXLOCK=1;const b=document.createElement('div');b.style.cssText='background:#FDECEC;color:#7f1d1d;border-radius:12px;padding:10px;margin:8px;text-align:center;font-weight:800';b.textContent='⛔ الصفحة دي مفتوحة على جهاز تاني — نتيجتك مش هتتسجل. تواصل مع المستر';document.body.prepend(b)}}).catch(()=>{})}catch(x){}})();
 
 /* صفحات مقفولة مؤقتًا بطلب المستر — شيل التوكن من القايمة عشان تتفتح تاني */
 (function(){var CLOSED=[];var h=(location.hash||'').slice(1).trim(),q=new URLSearchParams(location.search).get('s')||'';
