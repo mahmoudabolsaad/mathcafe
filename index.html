@@ -1689,7 +1689,7 @@ function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return s
   const gsel = SH_GR.map(g => `<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0"><input type="checkbox" data-shg="${g}" ${(f.to.g || []).includes(g) ? 'checked' : ''}> كل ${SH_GN[g]}</label>`).join('');
   const grp = SH_GR.map(gr => { const gs = DB.groups.filter(g => g.grade === gr); return gs.length ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${SH_GN[gr]}:</div>` + gs.map(g => `<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0" dir="ltr"><input type="checkbox" data-shgr="${g.id}" ${(f.to.gr || []).includes(g.id) ? 'checked' : ''}> ${esc(g.name)}</label>`).join('') : ''; }).join('');
   const it = f.items.map((x, i) => `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <div style="flex:1;min-width:180px"><b dir="auto">${esc(x.t || '(الاسم هيتجاب لوحده)')}</b>${x.req ? ' ⭐' : ''}<div style="font-size:12px;color:var(--muted)">${x.v ? '🎬 فيديو ' : ''}${x.p ? '📄 PDF ' : ''}· ${esc(x.d || '')}</div></div>
+      <div style="flex:1;min-width:180px"><b dir="auto">${esc(x.t || '(الاسم هيتجاب لوحده)')}</b>${x.req ? ' ⭐' : ''}<div style="font-size:12px;color:var(--muted)">${x.v ? '🎬 فيديو ' : ''}${x.p ? '📄 PDF ' : ''}${x.ps ? '✅ محلول ' : ''}· ${esc(x.d || '')}</div></div>
       <button class="btn" data-sh="iu" data-i="${i}" aria-label="لفوق">↑</button><button class="btn" data-sh="ir" data-i="${i}">${x.req ? '☆ مش مطلوب' : '⭐ مطلوب'}</button><button class="btn" data-sh="ix" data-i="${i}" style="color:var(--bad)">🗑</button></div>`).join('');
   shBox().innerHTML = `<div style="background:#fff;border-radius:16px;padding:16px;max-width:640px;width:100%;line-height:1.6">
     <div style="display:flex;align-items:center;gap:8px"><button class="btn" data-sh="back">→ رجوع</button><h3 style="margin:0;flex:1">${f.ic || '📁'} ${esc(f.n || 'فولدر جديد')}</h3></div>
@@ -1701,7 +1701,8 @@ function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return s
     ${f.sys && !SH_HOLD.has(f.sys) ? '<p class="hint" style="margin-top:12px">الفولدر ده بيتملي لوحده من بيانات الطالب.</p>' : `<h4 style="margin:14px 0 6px">📦 جوه الفولدر (${f.items.length})</h4>${it || '<p class="hint">لسه فاضي.</p>'}
     <div style="border:2px dashed #0F766E;border-radius:12px;padding:10px;margin-top:8px"><b>➕ ضيف حاجة</b>
       <input id="shIV" placeholder="🎬 لينك الفيديو (يوتيوب أو درايف)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
-      <input id="shIP" placeholder="📄 لينك الـ PDF (اختياري)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
+      <input id="shIP" placeholder="📄 لينك الـ PDF من غير حل (اختياري)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
+      <input id="shIS" placeholder="✅ لينك الـ PDF المحلول (اختياري)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
       <input id="shIT" placeholder="الاسم (اختياري — لو سبته فاضي هيتجاب لوحده)" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
       <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="shIR"> ⭐ مطلوب من الطالب (يطلع في "المطلوب منك")</label>
       <button class="btn primary" data-sh="add" style="width:100%;margin-top:8px">➕ ضيفه للفولدر</button></div>
@@ -1715,9 +1716,9 @@ function shClick(ev){ const b = ev.target.closest('[data-sh]'); if (!b) { if (ev
   if (!f) return;
   if (k === 'back' || k === 'save') { shRead(); if (k === 'save' && !f.sys && !(f.to.g || []).length && !(f.to.gr || []).length) { alert('اختار الفولدر يظهر لمين (صف أو جروب)'); return; } save(); toast('✔ اتحفظ — هيظهر للطلبة في خلال دقيقة'); return shList(); }
   if (k === 'ic') { shRead(); f.ic = b.dataset.c; save(); return shEdit(f.id); }
-  if (k === 'add') { shRead(); const v = document.getElementById('shIV').value.trim(), p = document.getElementById('shIP').value.trim(), t = document.getElementById('shIT').value.trim(), r = document.getElementById('shIR').checked;
-    if (!/^https?:\/\//.test(v) && !/^https?:\/\//.test(p)) { alert('حط لينك فيديو أو لينك PDF'); return; }
-    f.items.push({id: shId('i'), t, v: /^https?:\/\//.test(v) ? v : '', p: /^https?:\/\//.test(p) ? p : '', d: shToday(), req: r || undefined}); save(); toast('➕ اتضاف'); return shEdit(f.id); }
+  if (k === 'add') { shRead(); const v = document.getElementById('shIV').value.trim(), p = document.getElementById('shIP').value.trim(), ps = document.getElementById('shIS').value.trim(), t = document.getElementById('shIT').value.trim(), r = document.getElementById('shIR').checked;
+    if (![v, p, ps].some(x => /^https?:\/\//.test(x))) { alert('حط لينك فيديو أو لينك PDF'); return; }
+    f.items.push({id: shId('i'), t, v: /^https?:\/\//.test(v) ? v : '', p: /^https?:\/\//.test(p) ? p : '', ps: /^https?:\/\//.test(ps) ? ps : undefined, d: shToday(), req: r || undefined}); save(); toast('➕ اتضاف'); return shEdit(f.id); }
   if (k === 'iu') { const i = +b.dataset.i; if (i > 0) { [f.items[i - 1], f.items[i]] = [f.items[i], f.items[i - 1]]; save(); } return shEdit(f.id); }
   if (k === 'ir') { const x = f.items[+b.dataset.i]; x.req = x.req ? undefined : true; save(); return shEdit(f.id); }
   if (k === 'ix') { if (!confirm('تمسح الحاجة دي من الفولدر؟')) return; f.items.splice(+b.dataset.i, 1); save(); return shEdit(f.id); }
