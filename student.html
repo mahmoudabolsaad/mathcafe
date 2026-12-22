@@ -126,6 +126,8 @@ const TOK=()=>(location.hash||'').slice(1).trim();
 const LS=k=>{try{return JSON.parse(localStorage.getItem('mc_'+k+'_'+TOK())||'{}')}catch(e){return{}}};
 const LSW=(k,o)=>{try{localStorage.setItem('mc_'+k+'_'+TOK(),JSON.stringify(o))}catch(e){}};
 const isNew=d=>{if(!d)return false;const t=Date.parse(d+'T12:00:00');return isFinite(t)&&Date.now()-t<7*864e5};
+const lesOf=t=>{const m=String(t||'').match(/Lesson\s*(\d+)\s*-\s*(\d+)/i);return m?m[1]+'-'+m[2]:''};
+const qtBtn=t=>{const L=lesOf(t),G=IXG[String(D.grade)];return L&&G&&!HID.has('ix')?`<a class="bq" target="_blank" href="exam.html?s=${encodeURIComponent(TOK())}&l=${L}#${G}">🧠 اختبر نفسك</a>`:''};
 const hkT=t=>{const m=String(t||'').match(/Lesson\s*(\d+\s*-\s*\d+)/i);return m?'L'+m[1].replace(/\s/g,''):String(t||'').replace(/\s+/g,' ').trim().toLowerCase()};
 function upHTML(){return (HID.has('exams')?'':exams())+(HID.has('upload')?'':upBtn())}
 const SHF=k=>(D.shelf||[]).filter(f=>(f.into||'')===k);
@@ -152,7 +154,7 @@ function drawHome(){
   (D.shelf||[]).forEach(f=>(f.items||[]).filter(i=>i.req&&!DN[i.id]).forEach(i=>T.push(`<button type="button" class="tr" data-f="${esc(f.into==='vid'?'vd':f.into==='pdf'?'pdf':f.into||f.id)}"><i>⭐</i><div><b dir="auto">${esc(i.t)}</b><small>مطلوب منك · ${esc(f.n)}</small></div><em>${i.v?'اتفرج':'افتح'}</em></button>`)));
   $('todo').innerHTML=T.length?`<div class="todo"><div class="th">📌 المطلوب منك دلوقتي <span>${T.length}</span></div>${T.join('')}</div>`:'';
 }
-function card(i,fn){const DN=LS('done'),on=!!DN[i.id];return `<div class="ic"><div class="ih"><b dir="auto">${esc(i.t)}<small>${i.d?esc(fd(i.d)):''}${fn?' · '+esc(fn):''}</small></b>${(isNew(i.d)&&!on)?'<span class="nwt">جديد</span>':''}${i.req?'<span class="rqt">⭐ مطلوب</span>':''}</div><div class="ib">${i.v?`<a class="bv" target="_blank" href="${esc(i.v)}" data-seen="${esc(i.id)}">▶ الفيديو</a>`:''}${i.p?`<a class="bp" target="_blank" href="${esc(i.p)}" data-seen="${esc(i.id)}">📄 الـ PDF</a>`:''}<button type="button" class="bdn${on?' on':''}" data-done="${esc(i.id)}">${on?'✔ خلصته':'علّم خلصته'}</button></div></div>`}
+function card(i,fn){const DN=LS('done'),on=!!DN[i.id];return `<div class="ic"><div class="ih"><b dir="auto">${esc(i.t)}<small>${i.d?esc(fd(i.d)):''}${fn?' · '+esc(fn):''}</small></b>${(isNew(i.d)&&!on)?'<span class="nwt">جديد</span>':''}${i.req?'<span class="rqt">⭐ مطلوب</span>':''}</div><div class="ib">${i.v?`<a class="bv" target="_blank" href="${esc(i.v)}" data-seen="${esc(i.id)}">▶ الفيديو</a>`:''}${i.p?`<a class="bp" target="_blank" href="${esc(i.p)}" data-seen="${esc(i.id)}">📄 الـ PDF</a>`:''}${qtBtn(i.t)}<button type="button" class="bdn${on?' on':''}" data-done="${esc(i.id)}">${on?'✔ خلصته':'علّم خلصته'}</button></div></div>`}
 function shelfHTML(k){return SHF(k).map(f=>`<h3>${esc(f.ic||'📁')} ${esc(f.n)}</h3>`+(f.items||[]).map(i=>card(i)).join('')).join('')}
 function paneHW(){let h='';const g=D.grades||[];const RC={};(D.rcv||[]).forEach(r=>RC[hkT(r.t)]=r);
   h+=upBtn();
@@ -175,7 +177,7 @@ function paneGR(){let h='';const g=D.grades||[];
 function paneVD(){let h=shelfHTML('vid');
   const SS={};(D.ses||[]).forEach(x=>SS[x.d]=x);const used=new Set();
   const hwSel=x=>x&&x.hw&&x.hw.length?`<select class="hws" aria-label="واجب الحصة"><option value="">📚 واجب الحصة</option>${x.hw.map(w=>`<option value="${esc(w.l||'')}">${esc(w.t||'واجب الحصة')}</option>`).join('')}</select>`:'';
-  const O=LS('open'),vv=(D.vids||[]).filter(v=>!(D.ses||[]).some(x=>x.v&&x.v===v.v&&!(v.d&&SS[v.d]))).map(v=>{const x=v.d&&SS[v.d];if(x)used.add(v.d);const nw=isNew(v.d)&&!O['v:'+v.v];return `<div class="item${nw?' nw':''}"><div class="t">${esc(v.t)}${nw?'<span class="tag">جديد</span>':''}${v.d?`<small>${fd(v.d)}</small>`:''}</div><a class="b p" target="_blank" href="${esc(v.v)}" data-seen="v:${esc(v.v)}">▶ اتفرج</a>${hwSel(x)}</div>`;});
+  const O=LS('open'),vv=(D.vids||[]).filter(v=>!(D.ses||[]).some(x=>x.v&&x.v===v.v&&!(v.d&&SS[v.d]))).map(v=>{const x=v.d&&SS[v.d];if(x)used.add(v.d);const nw=isNew(v.d)&&!O['v:'+v.v];return `<div class="item${nw?' nw':''}"><div class="t">${esc(v.t)}${nw?'<span class="tag">جديد</span>':''}${v.d?`<small>${fd(v.d)}</small>`:''}</div><a class="b p" target="_blank" href="${esc(v.v)}" data-seen="v:${esc(v.v)}">▶ اتفرج</a>${hwSel(x)}${qtBtn(v.t).replace('class="bq"','class="b" style="background:#F1ECFB;color:#5B21B6"')}</div>`;});
   const only=(D.ses||[]).filter(x=>!used.has(x.d)).slice().reverse().map(x=>`<div class="item"><div class="t">📅 حصة ${esc(fd(x.d))}${x.v?'':'<small>فيديو الحصة هينزل هنا قريب</small>'}</div>${x.v?`<a class="b p" target="_blank" href="${esc(x.v)}">▶ اتفرج</a>`:''}${hwSel(x)}</div>`);
   const sv=only.join('')+vv.join('');h+=(h&&sv?'<h3>🎥 فيديوهات الحصص</h3>':'')+(sv||(h?'':'<div class="empty">لسه مفيش فيديوهات</div>'));return h}
 function panePDF(){const st=(D.study||[]).map(x=>`<div class="item${x.new?' nw':''}"><div class="t">${esc(x.t)}${x.new?'<span class="tag">🆕 جديد</span>':''}${x.d?`<small>${fd(x.d)}</small>`:''}</div><a class="b p" target="_blank" href="${esc(x.l)}">📄 افتح الملف</a></div>`).join('');

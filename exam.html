@@ -138,6 +138,9 @@ function result(){
  $('again').onclick=()=>{i=0;ans=[];show()};$('hm').onclick=home;
  if($('wrong'))$('wrong').onclick=()=>{set=wr.map(x=>x[0]);title=title+' · الغلط';i=0;ans=[];show()};
 }
-fetch('ix_'+G+'.json?v=1796943091').then(r=>r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
+/* 22/12 (🆕): "🧠 اختبر نفسك" من صفحة الطالب — ?l=1-1 يفتح 5 أسئلة عشوائية من الدرس ده على طول */
+function quick(){const L=(new URLSearchParams(location.search).get('l')||'').replace(/[^0-9-]/g,'');if(!L)return false;const m=QS.filter(q=>new RegExp('Lesson\\s*'+L.replace('-','\\s*-\\s*')+'(?![0-9])','i').test(q.u||q.t||''));if(!m.length)return false;
+ const a=m.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}set=a.slice(0,5);title=(m[0].u||('Lesson '+L))+' · اختبر نفسك';i=0;ans=[];show();return true}
+fetch('ix_'+G+'.json?v=1796943091').then(r=>r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');if(!quick())home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
 window.addEventListener('hashchange',()=>location.reload());
 </script></body></html>
