@@ -157,7 +157,7 @@ function drawHome(){
   $('fgrid').innerHTML=h;
   /* 📌 المطلوب منك دلوقتي */
   const RC={};(D.rcv||[]).forEach(r=>RC[hkT(r.t)]=1);const np=(D.pend||[]).filter(x=>!x.rc&&!RC[hkT(x.t)]).length,DN=LS('done'),T=[];
-  if(np&&!HID.has('t_hw'))T.push(`<button type="button" class="tr" data-f="hw"><i>📝</i><div><b>${np===1?'عليك واجب واحد':'عليك '+np+' واجبات'}</b><small>افتح الواجبات وارفع الحل</small></div><em>افتح</em></button>`);
+  if(false)T.push(`<button type="button" class="tr" data-f="hw"><i>📝</i><div><b>${np===1?'عليك واجب واحد':'عليك '+np+' واجبات'}</b><small>افتح الواجبات وارفع الحل</small></div><em>افتح</em></button>`);
   (D.shelf||[]).forEach(f=>(f.items||[]).filter(i=>i.req&&!DN[i.id]).forEach(i=>T.push(`<button type="button" class="tr" data-f="${esc(f.into==='vid'?'vd':f.into==='pdf'?'pdf':f.into||f.id)}"><i>⭐</i><div><b dir="auto">${esc(i.t)}</b><small>مطلوب منك · ${esc(f.n)}</small></div><em>${i.v?'اتفرج':'افتح'}</em></button>`)));
   $('todo').innerHTML=T.length?`<div class="todo"><div class="th">📌 المطلوب منك دلوقتي <span>${T.length}</span></div>${T.join('')}</div>`:'';
 }
@@ -206,10 +206,11 @@ document.addEventListener('click',e=>{const f=e.target.closest('[data-f]');if(f)
   const dn=e.target.closest('[data-done]');if(dn){const o=LS('done');o[dn.dataset.done]=o[dn.dataset.done]?0:1;if(!o[dn.dataset.done])delete o[dn.dataset.done];LSW('done',o);drawFold(FOLD);return}
   const sn=e.target.closest('[data-seen]');if(sn){const o=LS('open');o[sn.dataset.seen]=1;LSW('open',o)}});
 function tm(x){const d=new Date(x);let h=d.getHours(),m=d.getMinutes();const ap=h<12?(h<5?'بالليل':'الصبح'):(h<17?'العصر':'بالليل');h=h%12||12;return 'الساعة '+h+(m?':'+String(m).padStart(2,'0'):'')+' '+ap}
-function exams(){return pickCard()+exams0()}
+function exams(){const pc=pickCard();window._pkOn=!!pc;return pc+exams0()} /* 22/12: لو الطالب ميعاده اتحدد، إعلان الامتحان ما يظهرش غير لما الامتحان يبدأ */
 function exams0(){const now=Date.now(),today=new Date().toISOString().slice(0,10);
   if(D.exb&&!(D.exams||[]).some(e=>today<=e.until))return `<div class="exb" style="background:#FDECEC;border-color:#F5B5B5;color:#7f1d1d"><b>⛔ ${esc(D.exb)}</b></div>`;
   return (D.exams||[]).filter(e=>today<=e.until).map(e=>{const st=Date.parse(e.start),en=Date.parse(e.end);
+    if(now<st&&window._pkOn)return '';
     if(now<st)return `<div class="exb"><b>🧾 امتحان أونلاين · <bdi dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:isolate">${esc(e.t)}</bdi> <span class="tag" style="background:#fff;color:#7B2FF7;display:inline-block">🆕 جديد</span></b><span>⏰ ${esc(e.when)}</span><span>الامتحان هيظهر هنا في صفحتك أول ما يبدأ — حل في ورقة وصوّرها وارفعها قبل ${tm(e.end)}</span></div>`;
     if(now<en)return `<div class="exb live"><b>🔴 امتحان أونلاين · <bdi dir="ltr" style="display:inline-block;direction:ltr;unicode-bidi:isolate">${esc(e.t)}</bdi> — شغال دلوقتي</b><span>آخر ميعاد للرفع ${tm(e.end)}</span><div class="r"><a target="_blank" href="${esc(e.l||D.folder)}">🧾 افتح الامتحان</a></div>${D.form?`<a class="exup" target="_blank" href="${esc(D.form)}">📤 ارفع إجابة الامتحان من هنا</a><span style="font-size:12.5px">بعد ما تخلص: صوّر ورقة الإجابة وارفعها من الزرار ده واختار جروبك واكتب اسمك</span>`:''}</div>`;
     const kk=t=>String(t||'').toLowerCase().replace(/^\s*exam\s*[·:-]?\s*/,'').replace(/\s+/g,' ').trim(),gr=(D.grades||[]).find(x=>x.sc!==''&&kk(x.t)===kk(e.t));
