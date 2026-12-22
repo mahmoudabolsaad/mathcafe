@@ -49,7 +49,7 @@ h2{color:var(--n);font-size:19px;margin:6px 0 4px}.sub{color:var(--mut);font-siz
 .qt .opts,.fb .opts{display:flex!important;flex-wrap:wrap;gap:6px 28px;margin-top:8px}
 .empty{color:var(--mut);text-align:center;padding:30px}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><b>Math Cafe</b><small>Mr. Mahmoud Abolsaad · امتحان تفاعلي</small></div></header>
+<header><img src="icon-192.png" alt=""><div><b>Math Cafe</b><small>Mr. Mahmoud Abolsaad · امتحان تفاعلي</small></div><a id="toMe" href="#" style="margin-inline-start:auto;flex:none;background:#ffffff26;color:#fff;text-decoration:none;font-weight:800;font-size:14px;border-radius:12px;padding:9px 14px">→ صفحتي</a></header>
 <main id="app"><div class="empty">جاري التحميل…</div></main>
 <script>
 /* 17/12: لو الصفحة مقفولة على جهاز تاني، النتيجة ما تتبعتش */
@@ -143,4 +143,4 @@ function quick(){const L=(new URLSearchParams(location.search).get('l')||'').rep
  const a=m.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}set=a.slice(0,5);title=(m[0].u||('Lesson '+L))+' · اختبر نفسك';i=0;ans=[];show();return true}
 fetch('ix_'+G+'.json?v=1796943091').then(r=>r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');if(!quick())home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
 window.addEventListener('hashchange',()=>location.reload());
-</script></body></html>
+</script><script>/* 22/12: زرار الرجوع لصفحة الطالب */(function(){const a=document.getElementById('toMe');if(!a)return;let u='';try{u=localStorage.getItem('mc_me')||''}catch(e){}const q=new URLSearchParams(location.search).get('s');if(q)u='student.html#'+q;if(!u){a.remove();return}a.href=u;a.onclick=e=>{if(history.length>1&&document.referrer.indexOf('student.html')>-1){e.preventDefault();history.back()}}})();</script></body></html>

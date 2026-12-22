@@ -134,7 +134,7 @@ const LS=k=>{try{return JSON.parse(localStorage.getItem('mc_'+k+'_'+TOK())||'{}'
 const LSW=(k,o)=>{try{localStorage.setItem('mc_'+k+'_'+TOK(),JSON.stringify(o))}catch(e){}};
 const isNew=d=>{if(!d)return false;const t=Date.parse(d+'T12:00:00');return isFinite(t)&&Date.now()-t<7*864e5};
 const lesOf=t=>{const m=String(t||'').match(/Lesson\s*(\d+)\s*-\s*(\d+)/i);return m?m[1]+'-'+m[2]:''};
-const qtBtn=t=>{const L=lesOf(t),G=IXG[String(D.grade)];return L&&G&&!HID.has('ix')?`<a class="bq" target="_blank" href="exam.html?s=${encodeURIComponent(TOK())}&l=${L}#${G}">🧠 اختبر نفسك</a>`:''};
+const qtBtn=t=>{const L=lesOf(t),G=IXG[String(D.grade)];return L&&G&&!HID.has('ix')?`<a class="bq" href="exam.html?s=${encodeURIComponent(TOK())}&l=${L}#${G}">🧠 اختبر نفسك</a>`:''};
 const hkT=t=>{const m=String(t||'').match(/Lesson\s*(\d+\s*-\s*\d+)/i);return m?'L'+m[1].replace(/\s/g,''):String(t||'').replace(/\s+/g,' ').trim().toLowerCase()};
 function upHTML(){return (HID.has('exams')?'':exams())+(HID.has('upload')?'':upBtn())}
 const SHF=k=>(D.shelf||[]).filter(f=>(f.into||'')===k);
@@ -151,8 +151,8 @@ function drawHome(){
   $('lv').innerHTML=avg==null?'':`<b>${avg}%</b><span>مستواك</span>`;
   const F=[['hw','📝','الواجبات','#FFF6DD','t_hw'],['ex','🧾','الامتحانات','#EAF2FF','t_hw'],['pdf','📄','ملفات PDF','#FDECEC','t_sd'],['vd','🎬','فيديوهات ومراجعات','#F1ECFB','t_vd'],['gr','📊','درجاتي','#E8F7EF','t_gr'],['at','📅','الحضور','#EEF5FD','t_at']].filter(x=>!HID.has(x[4]));
   let h=F.map(([k,ic,n,c])=>{const b=k==='gr'||k==='at'?0:badge(k);return `<button type="button" class="ft" data-f="${k}">${b?`<span class="bd">${b}</span>`:''}<i style="background:${c}">${ic}</i><b>${n}</b></button>`}).join('');
-  if(IXG[String(D.grade)]&&!HID.has('ix'))h+=`<a class="ft" target="_blank" href="exam.html?s=${encodeURIComponent(TOK())}#${IXG[String(D.grade)]}"><i style="background:#E6F4FF">🧠</i><b>امتحان تفاعلي</b></a>`;
-  if(BKG[String(D.grade)]&&!HID.has('bank'))h+=`<a class="ft" target="_blank" href="bank.html#${BKG[String(D.grade)]}"><i style="background:#E0F7F4">📚</i><b>بنك الأسئلة</b></a>`;
+  if(IXG[String(D.grade)]&&!HID.has('ix'))h+=`<a class="ft" href="exam.html?s=${encodeURIComponent(TOK())}#${IXG[String(D.grade)]}"><i style="background:#E6F4FF">🧠</i><b>امتحان تفاعلي</b></a>`;
+  if(BKG[String(D.grade)]&&!HID.has('bank'))h+=`<a class="ft" href="bank.html#${BKG[String(D.grade)]}"><i style="background:#E0F7F4">📚</i><b>بنك الأسئلة</b></a>`;
   h+=(D.shelf||[]).filter(f=>!f.into).map(f=>{const b=badge(f.id);return `<button type="button" class="ft" data-f="${esc(f.id)}">${b?`<span class="bd">${b}</span>`:''}<i style="background:#F5F8FC">${esc(f.ic||'📁')}</i><b>${esc(f.n)}</b></button>`}).join('');
   $('fgrid').innerHTML=h;
   /* 📌 المطلوب منك دلوقتي */
@@ -239,7 +239,7 @@ async function load(){
     if(!o.d){$('msg').innerHTML='<p>اللينك ده مش شغال — كلّم Mr. Mahmoud 🙏</p>';return}
     if(o.lock==='old'){location.reload();return}
     if(o.lock){$('msg').innerHTML='<div style="font-size:46px">⛔</div><h2 style="margin:8px 0">الصفحة دي مفتوحة على جهاز تاني</h2><p>صفحة كل طالب بتفتح على موبايله وموبايل ولي أمره بس.<br>لو ده موبايلك الجديد، تواصل مع المستر يفتحهولك.</p><small>Mr. Mahmoud Abolsaad – Math Cafe</small>';return}
-    D=o.d;$('hn').textContent=String(D.n).split(' ')[0];$('hs').textContent=D.n+' · '+D.g;document.title=D.n+' · Math Cafe';
+    try{localStorage.setItem('mc_me','student.html#'+s)}catch(x){}D=o.d;$('hn').textContent=String(D.n).split(' ')[0];$('hs').textContent=D.n+' · '+D.g;document.title=D.n+' · Math Cafe';
     $('msg').hidden=true;$('app').hidden=false;render();
   }catch(e){$('msg').innerHTML='<p>في مشكلة في النت — جرّب تاني بعد شوية</p>'}
 }
