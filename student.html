@@ -141,6 +141,21 @@ function closeV(){const w=document.getElementById('vpl');if(w)w.remove()}
 window.addEventListener('popstate',()=>{if(document.getElementById('vpl'))closeV()},true);
 document.addEventListener('click',e=>{const a=e.target.closest('[data-vu]');if(!a)return;e.preventDefault();e.stopPropagation();if(a.dataset.seen){const o=LS('open');o[a.dataset.seen]=1;LSW('open',o)}let u='';try{u=decodeURIComponent(escape(atob(a.dataset.vu)))}catch(x){}playV(u)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('vpl')){if(history.state&&history.state.v)history.back();else closeV()}});
+/* 23/12 (🆕): فولدر المراجعة الأوتوماتيك — أي امتحان/تقييم/محافظة/نموذج يتضاف للبنك يظهر لوحده (البند p='auto:review') */
+const REVRX=/Assessment|Governorate|Revision|Review|Exam|Model|امتحان|استرشادي|نموذج|Final/i;
+const isAuto=f=>(f.items||[]).some(i=>/^auto:/.test(i.p||''));
+function autoCache(){const G=BKG[String(D.grade)]||'';try{return JSON.parse(localStorage.getItem('mc_rev_'+G)||'{}')}catch(e){return{}}}
+function autoItems(){const C=autoCache();return Object.keys(C).map(u=>({id:'ar:'+u,d:C[u]}))}
+async function autoLoad(){const G=BKG[String(D.grade)];if(!G)return[];const d=await (await fetch('bank_'+G+'.json')).json();const U=[],cnt={};d.forEach(x=>{if(!cnt[x.u]){cnt[x.u]=0;U.push(x.u)}cnt[x.u]++});
+ const R=U.filter(u=>!/^Lesson\s*\d/i.test(u)&&REVRX.test(u)),C=autoCache(),t=new Date().toISOString().slice(0,10);R.forEach(u=>{if(!C[u])C[u]=t});try{localStorage.setItem('mc_rev_'+G,JSON.stringify(C))}catch(e){}
+ const B='bank.html#'+G+'?u=';return R.map(u=>({id:'ar:'+u,t:u,d:C[u],n:cnt[u],p:B+encodeURIComponent(u)+'&a=0',ps:B+encodeURIComponent(u)+'&a=1',gov:/Governorate|محافظ/i.test(u)}))}
+async function drawAuto(cf){const it0=(cf.items||[]).filter(i=>!/^auto:/.test(i.p||''));$('pane').innerHTML='<div class="empty">جاري التحميل…</div>';
+ let A=[];try{A=await autoLoad()}catch(e){$('pane').innerHTML='<div class="empty">مش قادر أفتح المراجعة دلوقتي — جرّب تاني</div>';return}if(FOLD!==cf.id)return;{const O=LS('open');A.forEach(x=>O[x.id]=1);LSW('open',O)}
+ const all=it0.concat(A),DN=LS('done'),dn=all.filter(i=>DN[i.id]).length,gv=A.filter(x=>x.gov),ot=A.filter(x=>!x.gov);
+ const cardN=x=>card(Object.assign({},x,{t:x.t+(x.n?' · '+x.n+' سؤال':'')}));
+ let h=`<div class="prog">خلصت ${dn} من ${all.length}<div><i style="width:${all.length?Math.round(dn/all.length*100):0}%"></i></div></div>`+it0.map(i=>card(i)).join('');
+ if(ot.length)h+='<h3>🧾 التقييمات والنماذج</h3>'+ot.map(cardN).join('');if(gv.length)h+='<h3>🏛 امتحانات المحافظات</h3>'+gv.map(cardN).join('');
+ $('pane').innerHTML=h||'<div class="empty">لسه مفيش</div>';hideV($('pane'));$('fS').textContent=all.length+' حاجة'}
 /* 22/12 (🆕): الشكل الجديد — فولدرات زي أيقونات عليها رقم أخضر بعدد الجديد، والدوسة تفتح صفحة الفولدر */
 let FOLD='';
 const TOK=()=>(location.hash||'').slice(1).trim();
@@ -157,7 +172,7 @@ function fItems(k){ /* كل حاجة جوه الفولدر ليها id علشا�
   if(k==='pdf'){const A=(D.study||[]).map(x=>({id:'s:'+x.l,d:x.d,nw:x.new}));SHF('pdf').forEach(f=>(f.items||[]).forEach(i=>A.push({id:i.id,d:i.d})));return A}
   if(k==='hw'){const RC={};(D.rcv||[]).forEach(r=>RC[hkT(r.t)]=1);const A=(D.pend||[]).filter(x=>!x.rc&&!RC[hkT(x.t)]).map(x=>({id:'h:'+hkT(x.t),d:x.d,must:1}));SHF('hw').forEach(f=>(f.items||[]).forEach(i=>A.push({id:i.id,d:i.d})));return A}
   if(k==='ex'){const A=(D.grades||[]).filter(x=>x.k==='EXAM').map(x=>({id:'e:'+x.t,d:x.d,nw:x.new}));SHF('ex').forEach(f=>(f.items||[]).forEach(i=>A.push({id:i.id,d:i.d})));return A}
-  const f=(D.shelf||[]).find(x=>x.id===k);return f?(f.items||[]).map(i=>({id:i.id,d:i.d})):[]}
+  const f=(D.shelf||[]).find(x=>x.id===k);if(f&&isAuto(f))return autoItems().concat((f.items||[]).filter(i=>!/^auto:/.test(i.p||'')).map(i=>({id:i.id,d:i.d})));return f?(f.items||[]).map(i=>({id:i.id,d:i.d})):[]}
 function badge(k){const O=LS('open'),A=fItems(k);if(k==='hw')return A.filter(x=>x.must||(isNew(x.d)&&!O[x.id])).length;return A.filter(x=>(x.nw||isNew(x.d))&&!O[x.id]).length}
 function drawHome(){
   const g=D.grades||[],ps=g.map(pct).filter(x=>x!=null),avg=ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null;
@@ -211,6 +226,7 @@ function paneAT(){const at=D.att||[];return at.length?'<div class="att">'+at.sli
 const FN={hw:['📝','الواجبات','المطلوب واللي اتصحح'],ex:['🧾','الامتحانات','المواعيد والنتايج'],pdf:['📄','ملفات PDF','ملخصات وشيتات'],vd:['🎬','فيديوهات ومراجعات','فيديو ومعاه الـ PDF'],gr:['📊','درجاتي','كل درجاتك'],at:['📅','الحضور','حصصك']};
 function drawFold(k){let ic,n,sub,h;const cf=(D.shelf||[]).find(x=>x.id===k&&!x.sys);
   if(FN[k]){[ic,n,sub]=FN[k];{const c=SYSC(k==='vd'?'vid':k);if(c){ic=c.ic||ic;n=c.n||n}}h=k==='hw'?paneHW():k==='ex'?paneEX():k==='gr'?paneGR():k==='vd'?paneVD():k==='pdf'?panePDF():paneAT()}
+  else if(cf&&isAuto(cf)){$('fIc').textContent=cf.ic||'📁';$('fT').textContent=cf.n;$('fS').textContent='';$('home').hidden=true;$('fold').hidden=false;const hd=document.querySelector('header');if(hd)hd.hidden=true;drawAuto(cf);return}
   else if(cf){ic=cf.ic||'📁';n=cf.n;const it=cf.items||[],DN=LS('done'),dn=it.filter(i=>DN[i.id]).length;sub=it.length+' حاجة';h=(it.length?`<div class="prog">خلصت ${dn} من ${it.length}<div><i style="width:${Math.round(dn/it.length*100)}%"></i></div></div>`:'')+(it.map(i=>card(i)).join('')||'<div class="empty">لسه فاضي</div>')}
   else{closeFold();return}
   $('fIc').textContent=ic;$('fT').textContent=n;$('fS').textContent=sub;$('pane').innerHTML=h;hideV($('pane'));$('home').hidden=true;$('fold').hidden=false;const hd=document.querySelector('header');if(hd)hd.hidden=true}
