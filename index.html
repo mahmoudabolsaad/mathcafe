@@ -1700,6 +1700,8 @@ function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return s
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><label>يظهر من <input type="date" id="shF" value="${esc(f.from || '')}"></label><label>يختفي بعد <input type="date" id="shU" value="${esc(f.until || '')}"></label></div>
     ${f.sys && !SH_HOLD.has(f.sys) ? '<p class="hint" style="margin-top:12px">الفولدر ده بيتملي لوحده من بيانات الطالب.</p>' : `<h4 style="margin:14px 0 6px">📦 جوه الفولدر (${f.items.length})</h4>${it || '<p class="hint">لسه فاضي.</p>'}
     <div style="border:2px dashed #0F766E;border-radius:12px;padding:10px;margin-top:8px"><b>➕ ضيف حاجة</b>
+      <div style="background:#EEF9F7;border-radius:10px;padding:8px;margin-top:6px"><b>📚 من بنك الأسئلة</b> <small class="hint">(اختار الصف والدرس، ولينك الأسئلة من غير حل والمحلول يتحطوا لوحدهم)</small>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><select id="shBG"><option value="">الصف…</option><option value="m1">أولى إعدادي</option><option value="m2">تانية إعدادي</option><option value="m3">تالتة إعدادي</option><option value="s1">أولى ثانوي</option></select><select id="shBL" style="flex:1;min-width:160px"><option value="">الدرس…</option></select></div></div>
       <input id="shIV" placeholder="🎬 لينك الفيديو (يوتيوب أو درايف)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
       <input id="shIP" placeholder="📄 لينك الـ PDF من غير حل (اختياري)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
       <input id="shIS" placeholder="✅ لينك الـ PDF المحلول (اختياري)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
@@ -1724,7 +1726,14 @@ function shClick(ev){ const b = ev.target.closest('[data-sh]'); if (!b) { if (ev
   if (k === 'ix') { if (!confirm('تمسح الحاجة دي من الفولدر؟')) return; f.items.splice(+b.dataset.i, 1); save(); return shEdit(f.id); }
   if (k === 'hide') { shRead(); f.off = f.off ? undefined : true; save(); return shEdit(f.id); }
   if (k === 'del') { if (f.sys) { alert('ده فولدر ثابت — تقدر تخبّيه بس'); return; } if (!confirm('تمسح الفولدر ده وكل اللي جواه؟')) return; DB.shelf = DB.shelf.filter(x => x !== f); save(); return shList(); } }
+const SH_BL = {};
+async function shBank(g){ const L = document.getElementById('shBL'); if (!L) return; L.innerHTML = '<option value="">جاري التحميل…</option>';
+  try { if (!SH_BL[g]) { const d = await (await fetch('bank_' + g + '.json')).json(); SH_BL[g] = [...new Set(d.map(x => x.u))].filter(u => /Lesson\s*\d+\s*-\s*\d+/i.test(u)); }
+    L.innerHTML = '<option value="">الدرس…</option>' + SH_BL[g].map(u => `<option value="${esc(u)}" dir="ltr">${esc(u)}</option>`).join(''); } catch(e){ L.innerHTML = '<option value="">البنك مش متاح دلوقتي</option>'; } }
 function shChange(ev){ const f = shCur; if (!f) return; const t = ev.target;
+  if (t.id === 'shBG') { if (t.value) shBank(t.value); return; }
+  if (t.id === 'shBL') { const g = document.getElementById('shBG').value, u = t.value, m = /Lesson\s*(\d+)\s*-\s*(\d+)/i.exec(u || ''); if (!g || !m) return; const base = 'https://mahmoudabolsaad.github.io/mathcafe/bank.html#' + g + '?l=' + m[1] + '-' + m[2];
+    document.getElementById('shIP').value = base + '&a=0'; document.getElementById('shIS').value = base + '&a=1'; if (!document.getElementById('shIT').value) document.getElementById('shIT').value = u + ' — أسئلة البنك'; toast('📚 اتحطوا اللينكين — دوس ضيفه للفولدر'); return; }
   if (t.dataset.shg) { const a = new Set(f.to.g || []); t.checked ? a.add(t.dataset.shg) : a.delete(t.dataset.shg); f.to.g = [...a]; save(); }
   else if (t.dataset.shgr) { const a = new Set(f.to.gr || []); t.checked ? a.add(t.dataset.shgr) : a.delete(t.dataset.shgr); f.to.gr = [...a]; save(); } }
 document.addEventListener('click', ev => { if (ev.target.closest('#shBtn')) shList(); });
