@@ -146,6 +146,7 @@ button{cursor:pointer}
     <button class="btn wa" id="sendAll">إرسال لأولياء الأمور</button>
     <button class="btn" id="asstBtn">📤 ملف لمساعد الجروب</button>
     <button class="btn" id="repBtn">📊 تقرير الواجبات للأولياء</button>
+    <button class="btn" id="shBtn" style="border-color:#0F766E;color:#0F766E;font-weight:700">📂 فولدرات صفحات الطلبة 🆕</button>
     <button class="btn" id="lkBtn" style="border-color:#1858A8;color:#1858A8">🔗 لينكات صفحات الطلبة</button>
     <button class="btn" id="bdBtn" style="border-color:#C9A227;color:#8a6d00">🏆 لوحة الشرف والإعلانات</button>
     <button class="btn" id="wkBtn" style="border-color:#7C3AED;color:#4C1D95">📊 نتايج الامتحانات الأسبوعية</button>
@@ -1660,6 +1661,66 @@ function syBadge(err){ const el = $('#syncBadge'); if (!el) return; if (!SY.url)
   el.textContent = err ? '⚠️ المزامنة واقفة' : (SY.dirty ? '☁️ بيترفع…' : '☁️ متزامن ' + (SY.at ? new Date(SY.at).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}) : '')); }
 function syLocal(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){} }
 function syRerender(){ const id = cur && cur.id; cur = DB.groups.find(g => g.id === id) || DB.groups[0]; syQuiet = true; try { render(); } finally { syQuiet = false; } }
+/* 22/12 (🆕 جديد): فولدرات صفحات الطلبة — DB.shelf. كل فولدر: اسم وأيقونة، لمين (صفوف/جروبات)، يظهر من/لحد، مكانه، وجواه دروس (فيديو + PDF + اسم) */
+const SH_IC = ['📘','📗','📙','📕','🔥','⭐','🎬','📄','📐','📊','🧪','🧠','🏆','📝','📁'];
+const SH_IN = [['', 'فولدر لوحده'], ['vid', 'جوه 🎬 فيديوهات ومراجعات'], ['pdf', 'جوه 📄 ملفات PDF'], ['hw', 'جوه 📝 الواجبات'], ['ex', 'جوه 🧾 الامتحانات']];
+const SH_GR = ['Middle 1', 'Middle 2', 'Middle 3', 'Senior 1'], SH_GN = {'Middle 1': 'أولى إعدادي', 'Middle 2': 'تانية إعدادي', 'Middle 3': 'تالتة إعدادي', 'Senior 1': 'أولى ثانوي'};
+let shCur = null;
+const shId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const shToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function shWho(f){ const t = f.to || {}, a = (t.g || []).map(x => SH_GN[x] || x), b = (t.gr || []).map(id => (DB.groups.find(g => g.id === id) || {}).name).filter(Boolean); const w = a.concat(b); return w.length ? w.join('، ') : '⚠️ لسه ما اخترتش لمين'; }
+function shBox(){ let w = document.getElementById('shBox'); if (!w) { w = document.createElement('div'); w.id = 'shBox'; w.style.cssText = 'position:fixed;inset:0;background:#0006;z-index:9997;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto'; document.body.appendChild(w);
+    w.addEventListener('click', shClick); w.addEventListener('change', shChange); } w.hidden = false; return w; }
+function shList(){ DB.shelf = DB.shelf || []; shCur = null; const L = DB.shelf.slice().sort((a, b) => (a.o || 0) - (b.o || 0));
+  shBox().innerHTML = `<div style="background:#fff;border-radius:16px;padding:16px;max-width:640px;width:100%;line-height:1.6">
+    <div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;flex:1">📂 فولدرات صفحات الطلبة</h3><button class="btn" data-sh="x">قفل</button></div>
+    <p class="hint" style="margin:6px 0 10px">الفولدرات بتظهر على صفحة كل طالب حسب صفه أو جروبه، وعليها رقم أخضر بعدد الحاجات الجديدة.</p>
+    <button class="btn primary" data-sh="new" style="width:100%;margin-bottom:10px">➕ فولدر جديد</button>
+    ${L.length ? L.map((f, i) => `<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;${f.off ? 'opacity:.55' : ''}">
+      <span style="font-size:24px">${f.ic || '📁'}</span><div style="flex:1;min-width:160px"><b>${esc(f.n || 'من غير اسم')}</b>${f.off ? ' <small>(مخفي)</small>' : ''}<div style="font-size:12px;color:var(--muted)">${esc(shWho(f))} · ${(f.items || []).length} حاجة${f.into ? ' · ' + esc((SH_IN.find(x => x[0] === f.into) || ['', ''])[1]) : ''}${f.from ? ' · يظهر من ' + esc(f.from) : ''}${f.until ? ' · لحد ' + esc(f.until) : ''}</div></div>
+      <button class="btn" data-sh="up" data-i="${f.id}" aria-label="لفوق">↑</button><button class="btn" data-sh="dn" data-i="${f.id}" aria-label="لتحت">↓</button><button class="btn primary" data-sh="ed" data-i="${f.id}">✏️ افتح</button></div>`).join('') : '<p class="hint">لسه مفيش فولدرات.</p>'}</div>`; }
+function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return shList(); shCur = f; f.to = f.to || {g: [], gr: []}; f.items = f.items || [];
+  const gsel = SH_GR.map(g => `<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0"><input type="checkbox" data-shg="${g}" ${(f.to.g || []).includes(g) ? 'checked' : ''}> كل ${SH_GN[g]}</label>`).join('');
+  const grp = SH_GR.map(gr => { const gs = DB.groups.filter(g => g.grade === gr); return gs.length ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${SH_GN[gr]}:</div>` + gs.map(g => `<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0" dir="ltr"><input type="checkbox" data-shgr="${g.id}" ${(f.to.gr || []).includes(g.id) ? 'checked' : ''}> ${esc(g.name)}</label>`).join('') : ''; }).join('');
+  const it = f.items.map((x, i) => `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <div style="flex:1;min-width:180px"><b dir="auto">${esc(x.t || '(الاسم هيتجاب لوحده)')}</b>${x.req ? ' ⭐' : ''}<div style="font-size:12px;color:var(--muted)">${x.v ? '🎬 فيديو ' : ''}${x.p ? '📄 PDF ' : ''}· ${esc(x.d || '')}</div></div>
+      <button class="btn" data-sh="iu" data-i="${i}" aria-label="لفوق">↑</button><button class="btn" data-sh="ir" data-i="${i}">${x.req ? '☆ مش مطلوب' : '⭐ مطلوب'}</button><button class="btn" data-sh="ix" data-i="${i}" style="color:var(--bad)">🗑</button></div>`).join('');
+  shBox().innerHTML = `<div style="background:#fff;border-radius:16px;padding:16px;max-width:640px;width:100%;line-height:1.6">
+    <div style="display:flex;align-items:center;gap:8px"><button class="btn" data-sh="back">→ رجوع</button><h3 style="margin:0;flex:1">${f.ic || '📁'} ${esc(f.n || 'فولدر جديد')}</h3></div>
+    <label style="display:block;margin-top:10px">اسم الفولدر<input id="shN" value="${esc(f.n || '')}" placeholder="مثلاً: الوحدة الأولى" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label>
+    <div style="margin-top:8px">الأيقونة: ${SH_IC.map(c => `<button class="chip" data-sh="ic" data-c="${c}" style="font-size:20px;${f.ic === c ? 'outline:2px solid #0F766E' : ''}">${c}</button>`).join('')}</div>
+    <label style="display:block;margin-top:8px">مكانه في الصفحة <select id="shIn">${SH_IN.map(([k, t]) => `<option value="${k}" ${(f.into || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <div style="margin-top:10px;padding:10px;background:#F5F8FC;border-radius:10px"><b>👥 لمين؟</b><div>${gsel}</div><div style="margin-top:4px"><small>أو جروبات معينة:</small>${grp}</div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><label>يظهر من <input type="date" id="shF" value="${esc(f.from || '')}"></label><label>يختفي بعد <input type="date" id="shU" value="${esc(f.until || '')}"></label></div>
+    <h4 style="margin:14px 0 6px">📦 جوه الفولدر (${f.items.length})</h4>${it || '<p class="hint">لسه فاضي.</p>'}
+    <div style="border:2px dashed #0F766E;border-radius:12px;padding:10px;margin-top:8px"><b>➕ ضيف حاجة</b>
+      <input id="shIV" placeholder="🎬 لينك الفيديو (يوتيوب أو درايف)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
+      <input id="shIP" placeholder="📄 لينك الـ PDF (اختياري)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
+      <input id="shIT" placeholder="الاسم (اختياري — لو سبته فاضي هيتجاب لوحده)" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
+      <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="shIR"> ⭐ مطلوب من الطالب (يطلع في "المطلوب منك")</label>
+      <button class="btn primary" data-sh="add" style="width:100%;margin-top:8px">➕ ضيفه للفولدر</button></div>
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" data-sh="save" style="flex:1">✔ حفظ ورجوع</button><button class="btn" data-sh="hide">${f.off ? '👁 أظهره تاني' : '🙈 خبّيه'}</button><button class="btn" data-sh="del" style="color:var(--bad)">🗑 امسح الفولدر</button></div></div>`; }
+function shRead(){ const f = shCur; if (!f) return; const v = id => (document.getElementById(id) || {}).value; f.n = (v('shN') || '').trim(); f.into = v('shIn') || ''; f.from = v('shF') || ''; f.until = v('shU') || ''; }
+function shClick(ev){ const b = ev.target.closest('[data-sh]'); if (!b) { if (ev.target.id === 'shBox') ev.target.hidden = true; return; } const k = b.dataset.sh, f = shCur;
+  if (k === 'x') { document.getElementById('shBox').hidden = true; return; }
+  if (k === 'new') { DB.shelf = DB.shelf || []; const n = {id: shId('f'), n: '', ic: '📘', into: '', to: {g: [], gr: []}, items: [], o: DB.shelf.length ? Math.max(...DB.shelf.map(x => x.o || 0)) + 1 : 1}; DB.shelf.push(n); save(); shEdit(n.id); return; }
+  if (k === 'ed') return shEdit(b.dataset.i);
+  if (k === 'up' || k === 'dn') { const L = DB.shelf.slice().sort((a, c) => (a.o || 0) - (c.o || 0)), i = L.findIndex(x => x.id === b.dataset.i), j = k === 'up' ? i - 1 : i + 1; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; L.forEach((x, n) => x.o = n + 1); save(); return shList(); }
+  if (!f) return;
+  if (k === 'back' || k === 'save') { shRead(); if (k === 'save' && !(f.to.g || []).length && !(f.to.gr || []).length) { alert('اختار الفولدر يظهر لمين (صف أو جروب)'); return; } save(); toast('✔ اتحفظ — هيظهر للطلبة في خلال دقيقة'); return shList(); }
+  if (k === 'ic') { shRead(); f.ic = b.dataset.c; save(); return shEdit(f.id); }
+  if (k === 'add') { shRead(); const v = document.getElementById('shIV').value.trim(), p = document.getElementById('shIP').value.trim(), t = document.getElementById('shIT').value.trim(), r = document.getElementById('shIR').checked;
+    if (!/^https?:\/\//.test(v) && !/^https?:\/\//.test(p)) { alert('حط لينك فيديو أو لينك PDF'); return; }
+    f.items.push({id: shId('i'), t, v: /^https?:\/\//.test(v) ? v : '', p: /^https?:\/\//.test(p) ? p : '', d: shToday(), req: r || undefined}); save(); toast('➕ اتضاف'); return shEdit(f.id); }
+  if (k === 'iu') { const i = +b.dataset.i; if (i > 0) { [f.items[i - 1], f.items[i]] = [f.items[i], f.items[i - 1]]; save(); } return shEdit(f.id); }
+  if (k === 'ir') { const x = f.items[+b.dataset.i]; x.req = x.req ? undefined : true; save(); return shEdit(f.id); }
+  if (k === 'ix') { if (!confirm('تمسح الحاجة دي من الفولدر؟')) return; f.items.splice(+b.dataset.i, 1); save(); return shEdit(f.id); }
+  if (k === 'hide') { shRead(); f.off = f.off ? undefined : true; save(); return shEdit(f.id); }
+  if (k === 'del') { if (!confirm('تمسح الفولدر ده وكل اللي جواه؟')) return; DB.shelf = DB.shelf.filter(x => x !== f); save(); return shList(); } }
+function shChange(ev){ const f = shCur; if (!f) return; const t = ev.target;
+  if (t.dataset.shg) { const a = new Set(f.to.g || []); t.checked ? a.add(t.dataset.shg) : a.delete(t.dataset.shg); f.to.g = [...a]; save(); }
+  else if (t.dataset.shgr) { const a = new Set(f.to.gr || []); t.checked ? a.add(t.dataset.shgr) : a.delete(t.dataset.shgr); f.to.gr = [...a]; save(); } }
+document.addEventListener('click', ev => { if (ev.target.closest('#shBtn')) shList(); });
 /* 21/12 (🆕): لينك يخلّي آيفون/موبايل المستر ما يتحسبش من أجهزة الطلبة */
 document.addEventListener('click', async ev => { if (!ev.target.closest('#myDev')) return;
   if (!SY.k) { alert('المزامنة مع الدرايف مش متوصلة على الجهاز ده'); return; }
@@ -1856,10 +1917,10 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
     ['hw', '📝 الواجبات', ['hwBtn', 'stBtn', 'repBtn', 'asstBtn'], 'إرسال الواجب، ملفات المذاكرة، تقرير الواجبات لأولياء الأمور'],
     ['ex', '🧾 الامتحانات', ['exBtn', 'pkBtn', 'eoBtn', 'wkBtn', 'ixBtn'], 'مكتبة الامتحانات ومواعيدها، فتح امتحان لطالب، والنتايج'],
     ['gr', '📊 الدرجات والرسايل', ['obBtn', 'sendAll', 'trBtn'], 'النتايج اللي لسه متبعتتش، الإرسال لأولياء الأمور، متابعة الجروب (لصق الكود فوق جنب البحث)'],
-    ['web', '🌐 صفحات الطلبة', ['lkBtn', 'bdBtn'], 'لينكات الصفحات، لوحة الشرف والإعلانات (والتحكم في صفحة طالب من ⚙️ الطلاب ← اسم الطالب)'],
+    ['web', '🌐 صفحات الطلبة', ['shBtn', 'lkBtn', 'bdBtn'], 'لينكات الصفحات، لوحة الشرف والإعلانات (والتحكم في صفحة طالب من ⚙️ الطلاب ← اسم الطالب)'],
     ['set', '⚙️ الإعدادات', ['edit', 'myDev', 'bkRow'], 'الطلاب وأرقام أولياء الأمور، النسخة الاحتياطية ونقل البيانات']
   ];
-  const KW = {vidBar: 'فيديو يوتيوب لينك', hwBtn: 'واجب', impG: 'كود درجات claude تصحيح', pkBtn: 'ميعاد مواعيد اختيار', eoBtn: 'فتح', exBtn: 'امتحان ورق', bdBtn: 'شرف اعلان إعلان رسالة', lkBtn: 'لينك صفحة', edit: 'طالب طلاب ارقام أرقام ولي امر تحكم قفل', bkRow: 'نسخة احتياطية حفظ استرجاع نقل جهاز', myDev: 'ايفون آيفون موبايل جهازي اجهزة', sendAll: 'ولي امر أولياء تقرير', trBtn: 'غياب ترتيب متابعة', repBtn: 'تقرير واجبات', print1: 'طباعة', printSheet: 'طباعة شيت', allP: 'حضور', stBtn: 'مذاكرة ملفات', obBtn: 'متبعتش نتايج', ixBtn: 'تفاعلي', wkBtn: 'نتايج اسبوع'};
+  const KW = {vidBar: 'فيديو يوتيوب لينك', hwBtn: 'واجب', impG: 'كود درجات claude تصحيح', pkBtn: 'ميعاد مواعيد اختيار', eoBtn: 'فتح', exBtn: 'امتحان ورق', bdBtn: 'شرف اعلان إعلان رسالة', lkBtn: 'لينك صفحة', edit: 'طالب طلاب ارقام أرقام ولي امر تحكم قفل', bkRow: 'نسخة احتياطية حفظ استرجاع نقل جهاز', myDev: 'ايفون آيفون موبايل جهازي اجهزة', shBtn: 'فولدر فولدرات مراجعة مراجعات فيديو pdf ملف', sendAll: 'ولي امر أولياء تقرير', trBtn: 'غياب ترتيب متابعة', repBtn: 'تقرير واجبات', print1: 'طباعة', printSheet: 'طباعة شيت', allP: 'حضور', stBtn: 'مذاكرة ملفات', obBtn: 'متبعتش نتايج', ixBtn: 'تفاعلي', wkBtn: 'نتايج اسبوع'};
   const ctrl = document.querySelector('.ctrl'); if (!ctrl) return;
   const NEW = Date.now() < 1797775000000 + 7 * 864e5 ? ' <small style="color:#F28C28">🆕 جديد</small>' : '';
   const top = document.createElement('div'); top.style.cssText = 'margin:10px 0 0';
