@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 23/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 23/12 ب</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1425,6 +1425,15 @@ function chartSVG(pts){ if (!pts.length) return '<p class="hint">لسه مفيش
   s += `<text x="${L}" y="${H-8}" font-size="10" fill="#8a96a8">${ds[0].slice(5)}</text><text x="${W-R}" y="${H-8}" font-size="10" text-anchor="end" fill="#8a96a8">${ds[ds.length-1].slice(5)}</text></svg>`;
   return s + `<div style="font-size:12px;display:flex;gap:12px;margin-top:4px">${['hw','quiz','exam'].filter(k => pts.some(p => p.k === k)).map(k => `<span style="color:${C[k]}">● ${N[k]} ${pctS(avg(pts.filter(p => p.k === k).map(p => p.p)))}</span>`).join('')}</div>`; }
 let stuS = null;
+// 23/12: البحث عن طالب بالاسم (عربي أو إنجليزي) من خانة البحث
+function nmSk(t){ t = String(t || '').toLowerCase(); const A = {'ب':'b','ت':'t','ث':'t','ج':'g','خ':'k','د':'d','ذ':'z','ر':'r','ز':'z','س':'s','ش':'s','ص':'s','ض':'d','ط':'t','ظ':'z','غ':'g','ف':'f','ق':'k','ك':'k','ل':'l','م':'m','ن':'n'};
+  t = t.replace(/[\u0600-\u06FF]/g, c => A[c] || '').replace(/j/g, 'g').replace(/[qc]/g, 'k').replace(/v/g, 'f').replace(/p/g, 'b').replace(/x/g, 'ks').replace(/[aeiouyhw'`]/g, '');
+  return t.replace(/[^a-z ]/g, ' ').replace(/(.)\1+/g, '$1').split(/\s+/).filter(Boolean); }
+function stuFind(q){ q = q.trim(); if (q.length < 2) return []; const ql = q.toLowerCase(), qs = nmSk(q), out = [];
+  DB.groups.forEach(g => (g.students || []).forEach(s => { const n = String(s.name || ''); let hit = n.toLowerCase().includes(ql);
+    if (!hit && qs.length) { const ns = nmSk(n); hit = qs.every(w => ns.some(x => x.startsWith(w))); }
+    if (hit) out.push({g, s}); })); return out.slice(0, 15); }
+function goStu(gid, sid){ const g = DB.groups.find(x => x.id === gid); if (!g) return; cur = g; render(); openStu(g.students.find(x => x.id === sid)); }
 function openStu(s){ if (!s) return; stuS = s; const g = cur; $('#stuT').innerHTML = `<span dir="ltr">${esc(s.name)}</span> · <span dir="ltr">${esc(g.name)}</span>`;
   const papers = [];
   (DB.hwRes || []).filter(x => x.g === g.id && x.s === s.id).forEach(x => papers.push({t: '📚 ' + x.t, sc: x.sc + (x.max ? ' / ' + x.max : ''), p: x.paper, a: x.a, d: new Date(x.at || 0).toISOString().slice(0,10)}));
@@ -1943,13 +1952,15 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
   const ctrl = document.querySelector('.ctrl'); if (!ctrl) return;
   const NEW = Date.now() < 1797775000000 + 7 * 864e5 ? ' <small style="color:#F28C28">🆕 جديد</small>' : '';
   const top = document.createElement('div'); top.style.cssText = 'margin:10px 0 0';
-  top.innerHTML = `<input type="search" id="mtQ" placeholder="🔎 دوّر على أي زرار… (مثلاً: فيديو، شرف، واجب)" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px">
+  top.innerHTML = `<input type="search" id="mtQ" placeholder="🔎 دوّر على زرار أو اسم طالب… (مثلاً: واجب، جودي)" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px">
     <div id="mtFav" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center"></div>`;
   const bar = document.createElement('div'); bar.id = 'mtabs';
   bar.style.cssText = 'display:flex;gap:6px;overflow-x:auto;margin:8px 0 0;padding:4px 2px;-webkit-overflow-scrolling:touch';
   bar.innerHTML = TABS.map(t => `<button type="button" class="chip" data-mt="${t[0]}" style="white-space:nowrap;flex:none">${t[1]}</button>`).join('');
   const hint = document.createElement('div'); hint.id = 'mtHint'; hint.style.cssText = 'font-size:12px;color:var(--muted);margin:2px 4px 0';
   ctrl.parentNode.insertBefore(top, ctrl); ctrl.parentNode.insertBefore(bar, ctrl); ctrl.parentNode.insertBefore(hint, ctrl);
+  const stuR = document.createElement('div'); stuR.id = 'mtStu'; stuR.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0'; ctrl.parentNode.insertBefore(stuR, ctrl);
+  stuR.addEventListener('click', ev => { const b = ev.target.closest('[data-gs]'); if (!b) return; const [g, sx] = b.dataset.gs.split('|'); el('mtQ').value = ''; show(cur); goStu(g, sx); });
   // 20/12: لصق الكود لوحده برّه التبويبات، ظاهر على طول (طلب المستر)
   const ig = document.getElementById('impG'); if (ig) { const r = document.createElement('div'); r.style.cssText = 'display:flex;gap:8px;align-items:center;margin-top:6px';
     ig.hidden = false; ig.style.cssText += ';flex:1;font-size:17px;font-weight:700;padding:11px;border:2px solid #16a34a;color:#14532d;background:#f0fdf4';
@@ -1958,7 +1969,7 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
   TABS.forEach(([k, , ids]) => ids.forEach((id, n) => { tabOf[id] = k; const e = el(id); if (!e) return; e.style.order = String(10 + n);
     if (n === 0 && e.tagName === 'BUTTON') { e.style.fontWeight = '700'; e.style.borderWidth = '2px'; e.style.fontSize = '16px'; } }));
   let cur = 'ses'; try { cur = localStorage.getItem('mc_tab') || 'ses'; } catch(e){}
-  function show(t){ cur = t; try { localStorage.setItem('mc_tab', t); } catch(e){}
+  function show(t){ cur = t; const sr = document.getElementById('mtStu'); if (sr) sr.innerHTML = ''; try { localStorage.setItem('mc_tab', t); } catch(e){}
     bar.querySelectorAll('[data-mt]').forEach(b => b.classList.toggle('on', b.dataset.mt === t));
     TABS.forEach(([k, , ids]) => ids.forEach(id => { const e = el(id); if (e) e.hidden = k !== t; }));
     if (t === 'gr' && typeof obCount === 'function') try { obCount(); } catch(e){}
@@ -1967,7 +1978,8 @@ window.addEventListener('online', () => setTimeout(syRun, 1000));
   // البحث
   el('mtQ').addEventListener('input', () => { const q = el('mtQ').value.trim().toLowerCase(); if (!q) return show(cur);
     let n = 0; TABS.forEach(([k, , ids]) => ids.forEach(id => { const e = el(id); if (!e) return; const hit = (lbl(id) + ' ' + (KW[id] || '')).toLowerCase().includes(q); e.hidden = !hit; if (hit) n++; }));
-    bar.querySelectorAll('[data-mt]').forEach(b => b.classList.remove('on')); hint.textContent = n ? `🔎 ${n} نتيجة` : '🔎 مفيش زرار بالاسم ده'; });
+    bar.querySelectorAll('[data-mt]').forEach(b => b.classList.remove('on')); const st = stuFind(q); stuR.innerHTML = st.length ? `<small style="color:var(--muted);width:100%">👤 طلبة <small style="color:#F28C28">🆕 جديد</small>:</small>` + st.map(r => `<button type="button" class="chip" data-gs="${r.g.id}|${r.s.id}" style="white-space:nowrap"><span dir="ltr">${String(r.s.name).replace(/[<&"]/g, '')}</span> · <small dir="ltr">${String(r.g.name).replace(/[<&"]/g, '')}</small></button>`).join('') : '';
+    hint.textContent = (n || st.length) ? `🔎 ${n} زرار · ${st.length} طالب` : '🔎 مفيش زرار ولا طالب بالاسم ده'; });
   // الأكتر استخدامًا
   let use = {}; try { use = JSON.parse(localStorage.getItem('mc_use') || '{}'); } catch(e){}
   function fav(){ const top4 = Object.keys(use).filter(id => el(id) && tabOf[id]).sort((a, b) => use[b] - use[a]).slice(0, 4);
