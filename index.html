@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 23/12 ب</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 24/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1700,7 +1700,8 @@ function shList(){ DB.shelf = DB.shelf || []; shSysInit(); shCur = null; const L
 function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return shList(); shCur = f; f.to = f.to || {g: [], gr: []}; f.items = f.items || [];
   const gsel = SH_GR.map(g => `<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0"><input type="checkbox" data-shg="${g}" ${(f.to.g || []).includes(g) ? 'checked' : ''}> كل ${SH_GN[g]}</label>`).join('');
   const grp = SH_GR.map(gr => { const gs = DB.groups.filter(g => g.grade === gr); return gs.length ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${SH_GN[gr]}:</div>` + gs.map(g => `<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0" dir="ltr"><input type="checkbox" data-shgr="${g.id}" ${(f.to.gr || []).includes(g.id) ? 'checked' : ''}> ${esc(g.name)}</label>`).join('') : ''; }).join('');
-  const it = f.items.map((x, i) => `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+  const isRev = f.items.some(x => x.p === 'auto:review');
+  const it = f.items.map((x, i) => /^auto:vid:/.test(x.p || '') ? '' : `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <div style="flex:1;min-width:180px"><b dir="auto">${esc(x.t || '(الاسم هيتجاب لوحده)')}</b>${x.req ? ' ⭐' : ''}<div style="font-size:12px;color:var(--muted)">${x.v ? '🎬 فيديو ' : ''}${x.p ? '📄 PDF ' : ''}${x.ps ? '✅ محلول ' : ''}· ${esc(x.d || '')}</div></div>
       <button class="btn" data-sh="iu" data-i="${i}" aria-label="لفوق">↑</button><button class="btn" data-sh="ir" data-i="${i}">${x.req ? '☆ مش مطلوب' : '⭐ مطلوب'}</button><button class="btn" data-sh="ix" data-i="${i}" style="color:var(--bad)">🗑</button></div>`).join('');
   shBox().innerHTML = `<div style="background:#fff;border-radius:16px;padding:16px;max-width:640px;width:100%;line-height:1.6">
@@ -1709,6 +1710,8 @@ function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return s
     <div style="margin-top:8px">الأيقونة: ${SH_IC.map(c => `<button class="chip" data-sh="ic" data-c="${c}" style="font-size:20px;${f.ic === c ? 'outline:2px solid #0F766E' : ''}">${c}</button>`).join('')}</div>
     ${f.sys ? '' : `<label style="display:block;margin-top:8px">مكانه في الصفحة <select id="shIn">${SH_IN.map(([k, t]) => `<option value="${k}" ${(f.into || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`}
     <div style="margin-top:10px;padding:10px;background:#F5F8FC;border-radius:10px"><b>👥 لمين؟</b>${f.sys ? '<div class="hint">الفولدر نفسه بيظهر لكل الطلبة دايمًا (بحاجاته الأوتوماتيك). الاختيار هنا للحاجات اللي إنت بتضيفها جواه بس — لو ما علّمتش حاجة = لكل الطلبة.</div>' : ''}<div>${gsel}</div><div style="margin-top:4px"><small>أو جروبات معينة:</small>${grp}</div></div>
+    ${isRev ? `<div style="margin-top:10px;padding:10px;background:#FFF7ED;border-radius:10px"><b>🎬 فيديو شرح لكل امتحان</b> <small style="color:#F28C28">🆕 جديد</small><div class="hint">اختار الصف، وحط لينك الفيديو جنب الامتحان اللي عايزه (يوتيوب أو درايف). لو مسحت اللينك الفيديو يتشال. الطالب هيلاقي الفيديو على نفس كارت الـ PDF.</div>
+      <select id="rvG" onchange="revLoad(this.value)" style="margin-top:6px"><option value="">الصف…</option><option value="m1">أولى إعدادي</option><option value="m2">تانية إعدادي</option><option value="m3">تالتة إعدادي</option><option value="s1">أولى ثانوي</option></select><div id="rvL" style="margin-top:6px"></div></div>` : ''}
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><label>يظهر من <input type="date" id="shF" value="${esc(f.from || '')}"></label><label>يختفي بعد <input type="date" id="shU" value="${esc(f.until || '')}"></label></div>
     ${f.sys && !SH_HOLD.has(f.sys) ? '<p class="hint" style="margin-top:12px">الفولدر ده بيتملي لوحده من بيانات الطالب.</p>' : `<h4 style="margin:14px 0 6px">📦 جوه الفولدر (${f.items.length})</h4>${it || '<p class="hint">لسه فاضي.</p>'}
     <div style="border:2px dashed #0F766E;border-radius:12px;padding:10px;margin-top:8px"><b>➕ ضيف حاجة</b>
@@ -1721,6 +1724,16 @@ function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return s
       <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="shIR"> ⭐ مطلوب من الطالب (يطلع في "المطلوب منك")</label>
       <button class="btn primary" data-sh="add" style="width:100%;margin-top:8px">➕ ضيفه للفولدر</button></div>
     `}<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" data-sh="save" style="flex:1">✔ حفظ ورجوع</button><button class="btn" data-sh="hide">${f.off ? '👁 أظهره تاني' : '🙈 خبّيه'}</button>${f.sys ? '' : '<button class="btn" data-sh="del" style="color:var(--bad)">🗑 امسح الفولدر</button>'}</div></div>`; }
+// 24/12: فيديو شرح لامتحانات فولدر المراجعة الأوتوماتيك
+const REV_RX = /Assessment|Governorate|Revision|Review|Exam|Model|امتحان|استرشادي|نموذج|Final/i; let REV_U = [];
+async function revLoad(g){ const L = document.getElementById('rvL'); if (!L) return; REV_U = []; if (!g) { L.innerHTML = ''; return; } L.innerHTML = '<p class="hint">جاري التحميل…</p>';
+  let d; try { d = await (await fetch('bank_' + g + '.json', {cache: 'no-cache'})).json(); } catch (e) { L.innerHTML = '<p class="hint">مش قادر أفتح البنك — جرّب تاني</p>'; return; }
+  const seen = {}; d.forEach(x => { if (!seen[x.u]) { seen[x.u] = 1; if (!/^Lesson\s*\d/i.test(x.u) && REV_RX.test(x.u)) REV_U.push(x.u); } });
+  const f = shCur, V = {}; (f.items || []).forEach(i => { const P = 'auto:vid:' + g + ':'; if ((i.p || '').startsWith(P)) V[i.p.slice(P.length)] = i.v || ''; });
+  L.innerHTML = REV_U.length ? REV_U.map((u, k) => `<div style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap"><span dir="ltr" style="flex:1;min-width:150px;font-size:13px">${V[u] ? '🎬 ' : ''}${esc(u)}</span><input dir="ltr" placeholder="لينك الفيديو" value="${esc(V[u] || '')}" onchange="revSet('${g}',${k},this.value)" style="flex:2;min-width:180px;padding:6px;border:1px solid var(--line);border-radius:8px"></div>`).join('') : '<p class="hint">مفيش امتحانات مراجعة في بنك الصف ده لسه.</p>'; }
+function revSet(g, k, v){ const f = shCur, u = REV_U[k]; if (!f || !u) return; v = String(v || '').trim(); const P = 'auto:vid:' + g + ':' + u; f.items = f.items || []; const i = f.items.findIndex(x => x.p === P);
+  if (!v) { if (i >= 0) f.items.splice(i, 1); } else { const it = {id: i >= 0 ? f.items[i].id : shId('rv'), t: 'فيديو شرح ' + u, v, p: P, d: new Date().toISOString().slice(0, 10)}; if (i >= 0) f.items[i] = it; else f.items.push(it); }
+  save(); toast(v ? '✔ اتحفظ الفيديو' : '✔ اتشال الفيديو'); revLoad(g); }
 function shRead(){ const f = shCur; if (!f) return; const v = id => (document.getElementById(id) || {}).value; f.n = (v('shN') || '').trim(); f.into = v('shIn') || ''; f.from = v('shF') || ''; f.until = v('shU') || ''; }
 function shClick(ev){ const b = ev.target.closest('[data-sh]'); if (!b) { if (ev.target.id === 'shBox') ev.target.hidden = true; return; } const k = b.dataset.sh, f = shCur;
   if (k === 'x') { document.getElementById('shBox').hidden = true; return; }
