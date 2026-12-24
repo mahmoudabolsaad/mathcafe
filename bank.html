@@ -91,7 +91,7 @@ function stepsHTML(st){if(!st||!st.length)return '';const g=[];st.forEach(s=>{co
 
 function figH(q){if(!q.fig)return '';if(/^data:image/.test(q.fig))return '<div class="qf"><img src="'+q.fig+'"></div>';return '<div class="qf"><img src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q.fig)+'"></div>'}
 const BG=(location.hash||'#m1').slice(1).split('?')[0]||'m1';
-const EY=u=>HDR(u)||(BG==='m2'&&/ Governorate · /.test(u)); /* 24/12 m2: امتحانات المحافظات جوه امتحانات آخر السنة (🆕 جديد) */
+const EY=u=>HDR(u)||(BG==='m2'&&/ Governorate · |^El-Azhar Exam$/.test(u)); /* 24/12 m2: امتحانات المحافظات جوه امتحانات آخر السنة (🆕 جديد) */
 const HDR=u=>/^امتحانات المعاصر \d/.test(u)?(BG==='s1'?'📝 امتحانات آخر السنة':'📝 امتحانات مراجعة آخر السنة'):''; /* s1: عنوان امتحانات آخر السنة (🆕 جديد) */ /* 21/12 عنوان فوق امتحانات المعاصر (🆕 جديد) */
 const GN={m1:'أولى إعدادي',m2:'تانية إعدادي',m3:'تالتة إعدادي',s1:'أولى ثانوي'};
 let ddOpen=false,B=[],U=[],cur=null,qs='',src='';
