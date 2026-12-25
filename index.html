@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 25/12 د</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 26/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1692,10 +1692,16 @@ const shToday = () => { const d = new Date(); return d.getFullYear() + '-' + Str
 function shWho(f){ const t = f.to || {}, a = (t.g || []).map(x => SH_GN[x] || x), b = (t.gr || []).map(id => (DB.groups.find(g => g.id === id) || {}).name).filter(Boolean); const w = a.concat(b); return w.length ? w.join('، ') : '⚠️ لسه ما اخترتش لمين'; }
 function shBox(){ let w = document.getElementById('shBox'); if (!w) { w = document.createElement('div'); w.id = 'shBox'; w.style.cssText = 'position:fixed;inset:0;background:#0006;z-index:9997;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto'; document.body.appendChild(w);
     w.addEventListener('click', shClick); w.addEventListener('change', shChange); } w.hidden = false; return w; }
+function pvOpen(){ const g = DB.groups.find(x => x.id === (document.getElementById('pvG') || {}).value); if (!g) return;
+  const s = (g.students || []).find(x => portalOf(g, x)); if (!s) return toast('مفيش طالب في الجروب ده ليه صفحة لسه');
+  const u = portalOf(g, s), i = u.indexOf('#'); window.open(i >= 0 ? u.slice(0, i) + (u.slice(0, i).includes('?') ? '&' : '?') + 'pv=1' + u.slice(i) : u + (u.includes('?') ? '&' : '?') + 'pv=1', '_blank', 'noopener'); }
 function shList(){ DB.shelf = DB.shelf || []; shSysInit(); shCur = null; const L = DB.shelf.slice().sort((a, b) => (a.o || 0) - (b.o || 0));
   shBox().innerHTML = `<div style="background:#fff;border-radius:16px;padding:16px;max-width:640px;width:100%;line-height:1.6">
     <div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;flex:1">📱 صفحة الطالب — الفولدرات</h3><button class="btn" data-sh="x">قفل</button></div>
     <p class="hint" style="margin:6px 0 10px">دي كل الفولدرات اللي على صفحة الطالب بالترتيب. رتّبها بـ ↑↓، وافتح أي فولدر تعدّل اسمه أو أيقونته أو لمين يظهر أو تخبّيه، وتضيف جواه فيديوهات وملفات. الفولدرات اللي عليها 🔒 ثابتة (ما تتمسحش، بس تتخبى).</p>
+    <div style="background:#E8F5EE;border-radius:12px;padding:10px;margin-bottom:10px"><b>👁 شوف الصفحة زي ما الطلبة شايفينها</b> <small style="color:#F28C28">🆕 جديد</small>
+      <div class="hint">اختار الجروب، وهتفتح لك صفحة طالب منه فيها كل الفولدرات: الواجبات والـ PDF والفيديوهات ومراجعة آخر الترم، بالظبط زي ما الجروب شايفها (الفيديوهات اللي بعتها لطلبة معينين بس ممكن تختلف).</div>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><select id="pvG" style="flex:1;min-width:160px">${DB.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select><button class="btn primary" onclick="pvOpen()">👁 افتح</button></div></div>
     <button class="btn primary" data-sh="new" style="width:100%;margin-bottom:10px">➕ فولدر جديد</button>
     ${L.length ? L.map((f, i) => `<div style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;${f.off ? 'opacity:.55' : ''}">
       <span style="font-size:24px">${f.ic || '📁'}</span><div style="flex:1;min-width:160px"><b>${esc(f.n || 'من غير اسم')}</b>${f.sys ? ' 🔒' : ''}${f.off ? ' <small>(مخفي)</small>' : ''}<div style="font-size:12px;color:var(--muted)">${esc(f.sys && !(f.to.g || []).length && !(f.to.gr || []).length ? 'لكل الطلبة' : shWho(f))}${f.sys && !SH_HOLD.has(f.sys) ? '' : ' · ' + (f.items || []).length + ' حاجة'}${f.into ? ' · ' + esc((SH_IN.find(x => x[0] === f.into) || ['', ''])[1]) : ''}${f.from ? ' · يظهر من ' + esc(f.from) : ''}${f.until ? ' · لحد ' + esc(f.until) : ''}</div></div>
