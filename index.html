@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 24/12 ب</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 25/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -497,7 +497,7 @@ function render(){ try { obCount(); } catch(err) {}
     const e = r[s.id] || {};
     const seg = (cls,opts,val) => `<div class="seg ${cls}">${opts.map(([v,t])=>`<button data-k="${cls}" data-v="${v}" class="${val===v?'on':''}">${t}</button>`).join('')}</div>`;
     return `<div class="row${s.boy?' boy':''}${e.sent?' sent':''}" data-s="${s.id}">
-      <div class="nm"><span class="idx">${i+1}</span><span class="name" data-stu="1" style="cursor:pointer;text-decoration:underline dotted #9aa8bd" title="صفحة الطالب">${esc(s.name)}</span>${absAlert(cur, s) ? '<span title="غاب آخر حصتين" style="font-size:11px;color:#b91c1c;background:#fde8e8;border-radius:10px;padding:1px 6px;white-space:nowrap">⚠️ غاب حصتين</span>' : ''}</div>
+      <div class="nm"><span class="idx">${i+1}</span><span class="name" data-stu="1" style="cursor:pointer;text-decoration:underline dotted #9aa8bd" title="صفحة الطالب">${esc(s.name)}</span>${portalOf(cur, s) ? `<a href="${esc(portalOf(cur, s))}" target="_blank" rel="noopener" title="افتح صفحته على الموقع" aria-label="صفحته على الموقع" onclick="event.stopPropagation()" style="text-decoration:none;font-size:18px;margin-inline-start:6px;padding:2px 6px;border-radius:8px;background:#E8F5EE">🌐</a>` : ''}${absAlert(cur, s) ? '<span title="غاب آخر حصتين" style="font-size:11px;color:#b91c1c;background:#fde8e8;border-radius:10px;padding:1px 6px;white-space:nowrap">⚠️ غاب حصتين</span>' : ''}</div>
       <div class="cell"><div class="lbl">الحضور</div>${seg('att',ATT,e.att)}<div style="display:flex;align-items:center;gap:4px;margin-top:5px"><span style="font-size:11px;color:var(--muted)">💰 الدفع</span>${s.monthly ? '' : seg('paid',[['Y','✓'],['N','✗']],e.paid)}</div>${s.monthly ? monthBox(cur, s, e) : ''}</div>
       <div class="cell"><div class="lbl">الواجب</div>${seg('hw',HW,e.hw)}${hwStatusHTML(cur, s)}${e.hwScore?`<div style="font-size:12px;color:var(--mid);margin-top:3px;font-weight:600" title="${esc(e.hwNote)}">درجة الواجب: <span dir="ltr">${esc(e.hwScore)}</span></div>`:''}</div>
       <div class="cell"><div class="lbl">الكويز</div><div class="quiz"><input inputmode="decimal" data-k="quiz" value="${esc(e.quiz)}" placeholder="—"><span>/ ${r._max||10}</span></div></div>
