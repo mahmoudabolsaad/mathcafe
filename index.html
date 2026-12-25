@@ -122,7 +122,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 25/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 25/12 ب</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1710,7 +1710,7 @@ function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return s
     <div style="margin-top:8px">الأيقونة: ${SH_IC.map(c => `<button class="chip" data-sh="ic" data-c="${c}" style="font-size:20px;${f.ic === c ? 'outline:2px solid #0F766E' : ''}">${c}</button>`).join('')}</div>
     ${f.sys ? '' : `<label style="display:block;margin-top:8px">مكانه في الصفحة <select id="shIn">${SH_IN.map(([k, t]) => `<option value="${k}" ${(f.into || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`}
     <div style="margin-top:10px;padding:10px;background:#F5F8FC;border-radius:10px"><b>👥 لمين؟</b>${f.sys ? '<div class="hint">الفولدر نفسه بيظهر لكل الطلبة دايمًا (بحاجاته الأوتوماتيك). الاختيار هنا للحاجات اللي إنت بتضيفها جواه بس — لو ما علّمتش حاجة = لكل الطلبة.</div>' : ''}<div>${gsel}</div><div style="margin-top:4px"><small>أو جروبات معينة:</small>${grp}</div></div>
-    ${isRev ? `<div style="margin-top:10px;padding:10px;background:#FFF7ED;border-radius:10px"><b>🎬 فيديو شرح وترتيب الامتحانات</b> <small style="color:#F28C28">🆕 جديد</small><div class="hint">اختار الصف، وحط لينك الفيديو جنب الامتحان اللي عايزه (يوتيوب أو درايف). لو مسحت اللينك الفيديو يتشال. الطالب هيلاقي الفيديو على نفس كارت الـ PDF. ورتّب الامتحانات بـ ↑ ↓ 🆕 — الترتيب ده هو اللي الطالب هيشوفه.</div>
+    ${isRev ? `<div style="margin-top:10px;padding:10px;background:#FFF7ED;border-radius:10px"><b>🎬 فيديو شرح وترتيب الامتحانات</b> <small style="color:#F28C28">🆕 جديد</small><div class="hint">اختار الصف، وحط لينك الفيديو جنب الامتحان اللي عايزه (يوتيوب أو درايف). لو مسحت اللينك الفيديو يتشال. الطالب هيلاقي الفيديو على نفس كارت الـ PDF. ورتّب الامتحانات بـ ↑ ↓ — الترتيب ده هو اللي الطالب هيشوفه. 🆕 أي امتحان ليه فيديو بيطلع في الأول لوحده.</div>
       <select id="rvG" onchange="revLoad(this.value)" style="margin-top:6px"><option value="">الصف…</option><option value="m1">أولى إعدادي</option><option value="m2">تانية إعدادي</option><option value="m3">تالتة إعدادي</option><option value="s1">أولى ثانوي</option></select><div id="rvL" style="margin-top:6px"></div></div>` : ''}
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><label>يظهر من <input type="date" id="shF" value="${esc(f.from || '')}"></label><label>يختفي بعد <input type="date" id="shU" value="${esc(f.until || '')}"></label></div>
     ${f.sys && !SH_HOLD.has(f.sys) ? '<p class="hint" style="margin-top:12px">الفولدر ده بيتملي لوحده من بيانات الطالب.</p>' : `<h4 style="margin:14px 0 6px">📦 جوه الفولدر (${f.items.length})</h4>${it || '<p class="hint">لسه فاضي.</p>'}
@@ -1730,7 +1730,7 @@ async function revLoad(g){ const L = document.getElementById('rvL'); if (!L) ret
   let d; try { d = await (await fetch('bank_' + g + '.json', {cache: 'no-cache'})).json(); } catch (e) { L.innerHTML = '<p class="hint">مش قادر أفتح البنك — جرّب تاني</p>'; return; }
   const seen = {}; d.forEach(x => { if (!seen[x.u]) { seen[x.u] = 1; if (!/^Lesson\s*\d/i.test(x.u) && REV_RX.test(x.u)) REV_U.push(x.u); } });
   const f = shCur, V = {}; (f.items || []).forEach(i => { const P = 'auto:vid:' + g + ':'; if ((i.p || '').startsWith(P)) V[i.p.slice(P.length)] = i.v || ''; });
-  REV_U = revSort(REV_U, revOrd(g));
+  REV_U = revSort(REV_U, revOrd(g)); { const O = REV_U.slice(); REV_U.sort((a, b) => ((V[b] ? 1 : 0) - (V[a] ? 1 : 0)) || O.indexOf(a) - O.indexOf(b)); }
   L.innerHTML = REV_U.length ? REV_U.map((u, k) => `<div style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap"><button class="btn" onclick="revMv('${g}',${k},-1)" aria-label="لفوق" style="padding:4px 8px">↑</button><button class="btn" onclick="revMv('${g}',${k},1)" aria-label="لتحت" style="padding:4px 8px">↓</button><span dir="ltr" style="flex:1;min-width:150px;font-size:13px">${V[u] ? '🎬 ' : ''}${esc(u)}</span><input dir="ltr" placeholder="لينك الفيديو" value="${esc(V[u] || '')}" onchange="revSet('${g}',${k},this.value)" style="flex:2;min-width:180px;padding:6px;border:1px solid var(--line);border-radius:8px"></div>`).join('') : '<p class="hint">مفيش امتحانات مراجعة في بنك الصف ده لسه.</p>'; }
 function revOrd(g){ const it = (shCur && shCur.items || []).find(x => x.p === 'auto:ord:' + g); try { return it ? JSON.parse(it.t || '[]') : []; } catch (e) { return []; } }
 function revSort(U, O){ const ix = u => { const n = O.indexOf(u); return n < 0 ? 1e6 + U.indexOf(u) : n; }; return U.slice().sort((a, b) => ix(a) - ix(b)); }
