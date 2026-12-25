@@ -40,6 +40,7 @@ button{cursor:pointer}
 .row{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(170px,1.3fr) auto auto 110px minmax(120px,1fr) auto;gap:10px;align-items:center}
 .row.sent{border-color:#9ed9b6}
 .nm{display:flex;align-items:center;gap:8px;min-width:0}
+.nm{flex-wrap:wrap;row-gap:4px}.nm .name{white-space:normal;overflow:visible;overflow-wrap:anywhere;flex:1 1 90px;min-width:90px} /* 25/12: الاسم يتكتب كله وما يستخباش ورا العلامات */
 .idx{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--muted);font-size:12px;display:flex;align-items:center;justify-content:center}
 .name{font-weight:700;color:var(--dark);direction:ltr;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .boy .idx{background:#E4ECF8;color:var(--mid)}
@@ -122,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 25/12 ب</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 25/12 ج</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
