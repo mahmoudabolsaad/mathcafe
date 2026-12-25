@@ -151,9 +151,9 @@ async function autoLoad(cf){const G=BKG[String(D.grade)];if(!G)return[];const VD
  const B='bank.html#'+G+'?u=';return R.map(u=>({id:'ar:'+u,t:u,d:C[u],n:cnt[u],p:B+encodeURIComponent(u)+'&a=0',ps:B+encodeURIComponent(u)+'&a=1',gov:/Governorate|محافظ/i.test(u),v:VD[u]||''}))} /* 24/12 (🆕): فيديو شرح لكل امتحان مراجعة — بند p='auto:vid:<الصف>:<اسم القسم>' و v=اللينك */
 async function drawAuto(cf){const it0=(cf.items||[]).filter(i=>!/^auto:/.test(i.p||''));$('pane').innerHTML='<div class="empty">جاري التحميل…</div>';
  let A=[];try{A=await autoLoad(cf)}catch(e){$('pane').innerHTML='<div class="empty">مش قادر أفتح المراجعة دلوقتي — جرّب تاني</div>';return}if(FOLD!==cf.id)return;{const O=LS('open');A.forEach(x=>O[x.id]=1);LSW('open',O)}
- const all=it0.concat(A),DN=LS('done'),dn=all.filter(i=>DN[i.id]).length,gv=A.filter(x=>x.gov),ot=A.filter(x=>!x.gov);
+ const all=it0.concat(A),DN=LS('done'),dn=all.filter(i=>DN[i.id]).length,vd=A.filter(x=>x.v),gv=A.filter(x=>x.gov&&!x.v),ot=A.filter(x=>!x.gov&&!x.v);/* 25/12: اللي ليه فيديو فوق الكل في قسم لوحده */
  const cardN=x=>card(Object.assign({},x,{t:x.t+(x.n?' · '+x.n+' سؤال':'')}));
- let h=`<div class="prog">خلصت ${dn} من ${all.length}<div><i style="width:${all.length?Math.round(dn/all.length*100):0}%"></i></div></div>`+it0.map(i=>card(i)).join('');
+ let h=`<div class="prog">خلصت ${dn} من ${all.length}<div><i style="width:${all.length?Math.round(dn/all.length*100):0}%"></i></div></div>`+(vd.length?'<h3>🎬 فيها فيديو شرح</h3>'+vd.map(cardN).join(''):'')+it0.map(i=>card(i)).join('');
  if(ot.length)h+='<h3>🧾 التقييمات والنماذج</h3>'+ot.map(cardN).join('');if(gv.length)h+='<h3>🏛 امتحانات المحافظات</h3>'+gv.map(cardN).join('');
  $('pane').innerHTML=h||'<div class="empty">لسه مفيش</div>';hideV($('pane'));$('fS').textContent=all.length+' حاجة'}
 /* 22/12 (🆕): الشكل الجديد — فولدرات زي أيقونات عليها رقم أخضر بعدد الجديد، والدوسة تفتح صفحة الفولدر */
