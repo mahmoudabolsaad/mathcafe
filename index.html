@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 26/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 26/12 ب</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1712,7 +1712,7 @@ function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return s
   const isRev = f.items.some(x => x.p === 'auto:review');
   const it = f.items.map((x, i) => /^auto:(vid|ord):/.test(x.p || '') ? '' : `<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <div style="flex:1;min-width:180px"><b dir="auto">${esc(x.t || '(الاسم هيتجاب لوحده)')}</b>${x.req ? ' ⭐' : ''}<div style="font-size:12px;color:var(--muted)">${x.v ? '🎬 فيديو ' : ''}${x.p ? '📄 PDF ' : ''}${x.ps ? '✅ محلول ' : ''}· ${esc(x.d || '')}</div></div>
-      <button class="btn" data-sh="iu" data-i="${i}" aria-label="لفوق">↑</button><button class="btn" data-sh="idn" data-i="${i}" aria-label="لتحت">↓</button><button class="btn" data-sh="ir" data-i="${i}">${x.req ? '☆ مش مطلوب' : '⭐ مطلوب'}</button><button class="btn" data-sh="ix" data-i="${i}" style="color:var(--bad)">🗑</button></div>`).join('');
+      <button class="btn" data-sh="iu" data-i="${i}" aria-label="لفوق">↑</button><button class="btn" data-sh="idn" data-i="${i}" aria-label="لتحت">↓</button><button class="btn" data-sh="ien" data-i="${i}" aria-label="عدّل الاسم">✏️</button><button class="btn" data-sh="ir" data-i="${i}">${x.req ? '☆ مش مطلوب' : '⭐ مطلوب'}</button><button class="btn" data-sh="ix" data-i="${i}" style="color:var(--bad)">🗑</button></div>`).join('');
   shBox().innerHTML = `<div style="background:#fff;border-radius:16px;padding:16px;max-width:640px;width:100%;line-height:1.6">
     <div style="display:flex;align-items:center;gap:8px"><button class="btn" data-sh="back">→ رجوع</button><h3 style="margin:0;flex:1">${f.ic || '📁'} ${esc(f.n || 'فولدر جديد')}</h3></div>
     <label style="display:block;margin-top:10px">اسم الفولدر<input id="shN" value="${esc(f.n || '')}" placeholder="مثلاً: الوحدة الأولى" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label>
@@ -1761,6 +1761,7 @@ function shClick(ev){ const b = ev.target.closest('[data-sh]'); if (!b) { if (ev
     if (![v, p, ps].some(x => /^https?:\/\//.test(x))) { alert('حط لينك فيديو أو لينك PDF'); return; }
     f.items.push({id: shId('i'), t, v: /^https?:\/\//.test(v) ? v : '', p: /^https?:\/\//.test(p) ? p : '', ps: /^https?:\/\//.test(ps) ? ps : undefined, d: shToday(), req: r || undefined}); save(); toast('➕ اتضاف'); return shEdit(f.id); }
   if (k === 'iu' || k === 'idn') { const i = +b.dataset.i, H = x => /^auto:(vid|ord):/.test(x.p || ''); let j = i; do { j += k === 'iu' ? -1 : 1; } while (j >= 0 && j < f.items.length && H(f.items[j])); if (j >= 0 && j < f.items.length) { [f.items[j], f.items[i]] = [f.items[i], f.items[j]]; save(); } return shEdit(f.id); }
+  if (k === 'ien') { const x = f.items[+b.dataset.i]; if (!x) return; const n = prompt('اسم جديد (سيبه فاضي عشان الاسم يتجاب لوحده من الفيديو):', x.t || ''); if (n === null) return; x.t = n.trim(); save(); toast('✔ الاسم اتعدّل'); return shEdit(f.id); } // 26/12
   if (k === 'ir') { const x = f.items[+b.dataset.i]; x.req = x.req ? undefined : true; save(); return shEdit(f.id); }
   if (k === 'ix') { if (!confirm('تمسح الحاجة دي من الفولدر؟')) return; f.items.splice(+b.dataset.i, 1); save(); return shEdit(f.id); }
   if (k === 'hide') { shRead(); f.off = f.off ? undefined : true; save(); return shEdit(f.id); }
