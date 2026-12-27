@@ -104,7 +104,7 @@ function render(){
   const _pc=(D.board||[]).find(x=>x.k==='pclose');
   window._lock=!!(_pc&&_pc.t!=='perm');
   if(window._lock){if(!document.getElementById('lockBan')){const b=document.createElement('div');b.id='lockBan';b.style.cssText='background:#FDECEC;border:1px solid #F5B5B5;color:#7f1d1d;border-radius:14px;padding:12px 14px;margin:10px auto;max-width:760px;font-weight:800;text-align:center';b.textContent='⛔ اللينكات مش هتفتح بسبب الغياب المتكرر، تواصل مع المستر';document.body.insertBefore(b,document.body.firstChild.nextSibling)}
-   if(!window._lockH){window._lockH=1;document.addEventListener('click',e=>{if(window._lock&&e.target.closest('a')){e.preventDefault();e.stopPropagation();alert('⛔ اللينكات مش هتفتح بسبب الغياب المتكرر، تواصل مع المستر')}},true)}}
+   if(!window._lockH){window._lockH=1;document.addEventListener('click',e=>{if(window._lock&&e.target.closest('a')&&!e.target.closest('[data-vu]')){e.preventDefault();e.stopPropagation();alert('⛔ اللينكات مش هتفتح بسبب الغياب المتكرر، تواصل مع المستر')}},true)}}
   else{const b=document.getElementById('lockBan');if(b)b.remove()}
   if(_pc&&_pc.t==='perm'){document.body.innerHTML=`<div style="max-width:520px;margin:18vh auto;padding:28px;border-radius:18px;background:#fff;box-shadow:0 8px 30px #0001;text-align:center;font-family:inherit"><div style="font-size:48px">🔒</div><h2 style="margin:10px 0">${_pc.t==='perm'?'الصفحة مغلقة':'الصفحة مغلقة حاليًا'}</h2><p style="color:#555">تواصل مع المستر</p><small>Mr. Mahmoud Abolsaad – Math Cafe</small></div>`;return;}
   /* 17/12: المستر بيخفي أي جزء من الصفحة من التطبيق (🆕 جديد) */
@@ -137,7 +137,7 @@ document.addEventListener('change',async e=>{if(e.target.id!=='phIn'||!e.target.
 function vEmb(u){u=String(u||'');let m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);if(m)return{k:'yt',src:'https://www.youtube-nocookie.com/embed/'+m[1]+'?rel=0&modestbranding=1&playsinline=1&autoplay=1&iv_load_policy=3'};
  m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]{20,})/);if(m)return{k:'dr',src:'https://drive.google.com/file/d/'+m[1]+'/preview'};return null}
 function hideV(root){(root||document).querySelectorAll('a[href]').forEach(a=>{const u=a.getAttribute('href');const e=vEmb(u);if(!e)return;if(!/▶|اتفرج|الفيديو/.test(a.textContent)&&(e.k==='dr'||/📄|PDF/i.test(a.textContent)))return;a.dataset.vu=btoa(unescape(encodeURIComponent(u)));a.setAttribute('href','#');a.removeAttribute('target')})}
-function playV(u){const e=vEmb(u);if(!e)return;const w=document.createElement('div');w.className='vpl';w.id='vpl';
+function playV(u){if(window._lock){alert('⛔ اللينكات مش هتفتح بسبب الغياب المتكرر، تواصل مع المستر');return} /* 27/12: الصفحة المقفولة ما تشغّلش فيديو خالص */const e=vEmb(u);if(!e)return;const w=document.createElement('div');w.className='vpl';w.id='vpl';
  w.innerHTML=`<button type="button" class="vx" aria-label="قفل">✕</button><div class="vw" oncontextmenu="return false"><iframe src="${e.src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${e.k==='dr'?'<div class="vc" style="right:0;width:72px;height:64px"></div>':'<div class="vc" style="left:0;right:0;height:56px"></div>'}</div>`;
  document.body.appendChild(w);try{history.pushState({v:1},'')}catch(x){}w.querySelector('.vx').onclick=()=>{if(history.state&&history.state.v)history.back();else closeV()}}
 function closeV(){const w=document.getElementById('vpl');if(w)w.remove()}
