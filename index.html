@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ب</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ج</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1717,7 +1717,7 @@ let _shT = {id: '', tab: 'in', gf: '', open: -1};
 // 28/12: لينك واحد للجروب بيفتح لكل طالب صفحته هو على الحاجة دي بالظبط (من غير ما لينك يوتيوب/درايف يبان)
 function shGoKey(fid){ const f = DB.shelf.find(x => x.id === fid); if (!f || !f.sys) return fid; return fid === 'sys_vid' ? 'vd' : fid.replace(/^sys_/, ''); }
 function goH(t){ let h = 2166136261; for (const c of String(t)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36).padStart(7, '0').slice(-6); }
-async function shShare(fid, k, v){ const u = 'https://mahmoudabolsaad.github.io/mathcafe/v.html?' + goH(shGoKey(fid) + '|' + (k === 'u' ? 'ar:' + v : v)); /* 28/12: لينك قصير */
+async function shShare(fid, k, v, g){ const u = 'https://mahmoudabolsaad.github.io/mathcafe/v.html?' + goH(shGoKey(fid) + '|' + (k === 'u' ? 'ar:' + v + '@' + g : v)); /* امتحانات البنك: الصف جوه الكود عشان نفس الاسم في صفين ما يتلخبطش */ /* 28/12: لينك قصير */
   try { await navigator.clipboard.writeText(u); toast('🔗 اتنسخ — ابعته للولاد على الجروب'); } catch (e) { prompt('انسخ اللينك ده وابعته للولاد:', u); } }
 function shTab(t){ _shT.tab = t; document.querySelectorAll('[data-shpane]').forEach(p => p.style.display = p.dataset.shpane === t ? '' : 'none'); document.querySelectorAll('[data-shtab]').forEach(b => { const on = b.dataset.shtab === t; b.style.background = on ? '#0E3A6B' : '#EEF2F7'; b.style.color = on ? '#fff' : '#0E3A6B'; }); }
 function shGF(c){ _shT.gf = c; _shT.open = -1; shEdit(shCur.id); }
@@ -1775,7 +1775,7 @@ async function revLoad(g){ const L = document.getElementById('rvL'); if (!L) ret
   const seen = {}; d.forEach(x => { if (!seen[x.u]) { seen[x.u] = 1; if (!/^Lesson\s*\d/i.test(x.u) && REV_RX.test(x.u)) REV_U.push(x.u); } });
   const f = shCur, V = {}; (f.items || []).forEach(i => { const P = 'auto:vid:' + g + ':'; if ((i.p || '').startsWith(P)) V[i.p.slice(P.length)] = i.v || ''; });
   REV_U = revSort(REV_U, revOrd(g)); { const O = REV_U.slice(); REV_U.sort((a, b) => ((V[b] ? 1 : 0) - (V[a] ? 1 : 0)) || O.indexOf(a) - O.indexOf(b)); }
-  L.innerHTML = REV_U.length ? REV_U.map((u, k) => `<div style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap"><button class="btn" onclick="revMv('${g}',${k},-1)" aria-label="لفوق" style="padding:4px 8px">↑</button><button class="btn" onclick="revMv('${g}',${k},1)" aria-label="لتحت" style="padding:4px 8px">↓</button><span dir="ltr" style="flex:1;min-width:150px;font-size:13px">${V[u] ? '🎬 ' : ''}${esc(u)}</span><button class="btn" onclick="shShare(shCur.id,'u',REV_U[${k}])" title="لينك للولاد" style="padding:4px 8px;background:#E8F5EE">🔗</button><input dir="ltr" placeholder="لينك الفيديو" value="${esc(V[u] || '')}" onchange="revSet('${g}',${k},this.value)" style="flex:2;min-width:180px;padding:6px;border:1px solid var(--line);border-radius:8px"></div>`).join('') : '<p class="hint">مفيش امتحانات مراجعة في بنك الصف ده لسه.</p>'; }
+  L.innerHTML = REV_U.length ? REV_U.map((u, k) => `<div style="display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap"><button class="btn" onclick="revMv('${g}',${k},-1)" aria-label="لفوق" style="padding:4px 8px">↑</button><button class="btn" onclick="revMv('${g}',${k},1)" aria-label="لتحت" style="padding:4px 8px">↓</button><span dir="ltr" style="flex:1;min-width:150px;font-size:13px">${V[u] ? '🎬 ' : ''}${esc(u)}</span><button class="btn" onclick="shShare(shCur.id,'u',REV_U[${k}],'${g}')" title="لينك للولاد" style="padding:4px 8px;background:#E8F5EE">🔗</button><input dir="ltr" placeholder="لينك الفيديو" value="${esc(V[u] || '')}" onchange="revSet('${g}',${k},this.value)" style="flex:2;min-width:180px;padding:6px;border:1px solid var(--line);border-radius:8px"></div>`).join('') : '<p class="hint">مفيش امتحانات مراجعة في بنك الصف ده لسه.</p>'; }
 function revOrd(g){ const it = (shCur && shCur.items || []).find(x => x.p === 'auto:ord:' + g); try { return it ? JSON.parse(it.t || '[]') : []; } catch (e) { return []; } }
 function revSort(U, O){ const ix = u => { const n = O.indexOf(u); return n < 0 ? 1e6 + U.indexOf(u) : n; }; return U.slice().sort((a, b) => ix(a) - ix(b)); }
 function revMv(g, k, d){ const f = shCur, j = k + d; if (!f || j < 0 || j >= REV_U.length) return; const U = REV_U.slice(); [U[k], U[j]] = [U[j], U[k]]; const P = 'auto:ord:' + g; f.items = f.items || []; const i = f.items.findIndex(x => x.p === P);

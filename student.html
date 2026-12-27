@@ -184,7 +184,7 @@ function fItems(k){ /* كل حاجة جوه الفولدر ليها id علشا�
 function badge(k){const O=LS('open'),A=fItems(k);if(k==='hw')return A.filter(x=>x.must||(isNew(x.d)&&!O[x.id])).length;return A.filter(x=>(x.nw||isNew(x.d))&&!O[x.id]).length}
 const goH=t=>{let h=2166136261;for(const c of String(t)){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36).padStart(7,'0').slice(-6)};
 const goKey=f=>f.sys?(f.id==='sys_vid'?'vd':String(f.id).replace(/^sys_/,'')):f.id;
-async function goFind(v){for(const f of (D.shelf||[])){const k=goKey(f);for(const i of (f.items||[]))if(goH(k+'|'+i.id)===v)return[k,i.id];if(isAuto(f)){let A=[];try{A=await autoLoad(f)}catch(e){}for(const i of A)if(goH(k+'|'+i.id)===v)return[k,i.id]}}return null}
+async function goFind(v){for(const f of (D.shelf||[])){const k=goKey(f);for(const i of (f.items||[]))if(goH(k+'|'+i.id)===v)return[k,i.id];if(isAuto(f)){let A=[];try{A=await autoLoad(f)}catch(e){}const G=BKG[String(D.grade)]||'';for(const i of A)if(goH(k+'|'+i.id+'@'+G)===v||goH(k+'|'+i.id)===v)return[k,i.id]}}return null}
 async function goTo(){const q=new URLSearchParams(location.search);let g=q.get('go'),id=q.get('i')||(q.get('u')?'ar:'+q.get('u'):'');const v=q.get('v');if(!(g||v)||window._goDone)return;window._goDone=1;if(window._lock)return;
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   if(v){const r=await goFind(v);if(!r)return;[g,id]=r}
