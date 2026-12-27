@@ -96,7 +96,7 @@ const HDR=u=>/^امتحانات المعاصر \d/.test(u)?(BG==='s1'?'📝 ام
 const GN={m1:'أولى إعدادي',m2:'تانية إعدادي',m3:'تالتة إعدادي',s1:'أولى ثانوي'};
 let ddOpen=false,B=[],U=[],cur=null,qs='',src='';
 const $a=document.getElementById('app');
-function lessons(){$a.innerHTML=`<h2>📚 بنك أسئلة ${GN[BG]||''} <span class="tag">🆕 جديد</span></h2><p class="sub">اختار الدرس — كل سؤال تحته زرار يظهر الإجابة والحل. ذاكر وحاول تحل الأول قبل ما تشوف الإجابة 💪</p>
+function lessons(){document.title='Math Cafe · بنك الأسئلة';$a.innerHTML=`<h2>📚 بنك أسئلة ${GN[BG]||''} <span class="tag">🆕 جديد</span></h2><p class="sub">اختار الدرس — كل سؤال تحته زرار يظهر الإجابة والحل. ذاكر وحاول تحل الأول قبل ما تشوف الإجابة 💪</p>
 <p class="off">📶 بعد أول فتح، البنك بيشتغل من غير إنترنت</p>
 <div class="top"><input id="sr" placeholder="🔍 دوّر على سؤال (كلمة أو رقم)"></div>`+U.map((u,i)=>{const row=`<div class="lesson" data-u="${i}"${HDR(u)?' style="direction:rtl"':''}><span>${esc(u)}</span><small>${B.filter(x=>x.u===u).length} سؤال</small></div>`;
  if(BG==='m2'&&EY(u)){if(EY(U[i-1]||''))return '';const G=U.map((v,j)=>[v,j]).filter(([v])=>EY(v));return `<details class="dd"${ddOpen?' open':''}><summary class="lesson" style="direction:rtl"><span>📝 امتحانات آخر السنة <span class="tag">🆕 جديد</span></span><small>${G.length} امتحان ▾</small></summary><div class="ddin">`+G.map(([v,j])=>`<div class="lesson" data-u="${j}"${HDR(v)?' style="direction:rtl"':''}><span>${esc(v)}</span><small>${B.filter(x=>x.u===v).length} سؤال</small></div>`).join('')+`</div></details>`} /* 21/12 m2: قائمة منسدلة لامتحانات آخر السنة (🆕 جديد) */
@@ -104,7 +104,7 @@ function lessons(){$a.innerHTML=`<h2>📚 بنك أسئلة ${GN[BG]||''} <span 
  document.querySelectorAll('details.dd').forEach(d=>d.addEventListener('toggle',()=>{ddOpen=d.open}));
  document.getElementById('sr').addEventListener('keydown',e=>{if(e.key==='Enter'){qs=e.target.value.trim().toLowerCase();if(qs){cur=null;list()}}});}
 function card(x,n){return `<div class="qq"><span class="src">${esc(x.src)}</span><div class="qt">${fmt(x.q)}</div>${figH({fig:x.f})}<button class="shw" data-n="${n}">✅ اعرض الإجابة</button><div class="ans" id="a${n}" hidden><b>Answer:</b> ${fmt(x.a)}${x.s&&x.s.length?'<div class="sol">'+stepsHTML(x.s)+'</div>':''}</div></div>`}
-function list(){const L=cur!=null?B.filter(x=>x.u===U[cur]):B.filter(x=>(x.q+' '+x.a+' '+x.u).toLowerCase().includes(qs));
+function list(){const L=cur!=null?B.filter(x=>x.u===U[cur]):B.filter(x=>(x.q+' '+x.a+' '+x.u).toLowerCase().includes(qs));  /* 27/12: عنوان الورقة واسم ملف الـ PDF = اسم الحاجة اللي اتختارت */ document.title=(cur!=null?U[cur]:'بحث '+qs)+' · '+(GN[BG]||'')+(HA==='1'?' · محلول':HA==='0'?' · من غير حل':'');
  const S=[...new Set(L.map(x=>x.src))];const F=src?L.filter(x=>x.src===src):L;
  $a.innerHTML=`<div class="nav" style="margin:0 0 10px"><button class="btn g" id="bk">→ رجوع للدروس</button></div><h2 dir="ltr" style="text-align:left">${esc(cur!=null?U[cur]:'🔍 '+qs)}</h2>
  <div class="chips" style="margin:8px 0 12px"><button class="chip${src?'':' all'}" data-s="">الكل (${L.length})</button>${S.map(s=>`<button class="chip${src===s?' all':''}" data-s="${esc(s)}" style="direction:rtl">${esc(s)} (${L.filter(x=>x.src===s).length})</button>`).join('')}</div>`+(F.map(card).join('')||'<div class="empty">مفيش أسئلة</div>');
