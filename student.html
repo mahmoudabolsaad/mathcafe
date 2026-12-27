@@ -108,6 +108,8 @@ function render(){
   else{const b=document.getElementById('lockBan');if(b)b.remove()}
   if(_pc&&_pc.t==='perm'){document.body.innerHTML=`<div style="max-width:520px;margin:18vh auto;padding:28px;border-radius:18px;background:#fff;box-shadow:0 8px 30px #0001;text-align:center;font-family:inherit"><div style="font-size:48px">🔒</div><h2 style="margin:10px 0">${_pc.t==='perm'?'الصفحة مغلقة':'الصفحة مغلقة حاليًا'}</h2><p style="color:#555">تواصل مع المستر</p><small>Mr. Mahmoud Abolsaad – Math Cafe</small></div>`;return;}
   /* 17/12: المستر بيخفي أي جزء من الصفحة من التطبيق (🆕 جديد) */
+  /* 27/12: حاجة جوه فولدر لصف معين بس — الـ id بيبدأ بـ gm1~ / gm2~ / gm3~ / gs1~ */
+  {const MG=BKG[String(D.grade)];(D.shelf||[]).forEach(f=>{f.items=(f.items||[]).filter(i=>{const m=/^g(m1|m2|m3|s1)~/.exec(i.id||'');return !m||m[1]===MG})})}
   /* 17/12: المستر بيشيل فيديو معين من صفحة الطالب (🆕 جديد) */
   {const VH=(D.board||[]).filter(x=>x.k==='vhide').map(x=>String(x.t).trim().toLowerCase()).filter(Boolean);
    if(VH.length){const m=(t,v)=>VH.some(h=>(v&&String(v).toLowerCase()===h)||(t&&String(t).toLowerCase().includes(h))||(v&&h.length>8&&String(v).toLowerCase().includes(h)));
