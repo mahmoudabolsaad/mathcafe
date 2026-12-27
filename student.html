@@ -80,6 +80,10 @@ function upBtn(){if(!D.form)return'';const hk=t=>{const m=String(t||'').match(/L
 if(CLOSED.indexOf(h)>-1||CLOSED.indexOf(q)>-1){location.replace('closed.html');throw new Error('closed');}})();
 </script>
 <script>
+/* 28/12 (🆕): لينك مشترك لحاجة معينة (?go=الفولدر&i=الحاجة) — بيفتح صفحة الطالب نفسه من الموبايل ده */
+(function(){const q=new URLSearchParams(location.search);if(!q.get('go')||(location.hash||'').length>2)return;let me='';try{me=localStorage.getItem('mc_me')||''}catch(e){}
+ const t=(me.split('#')[1]||'').trim();if(t){location.replace('student.html?'+q.toString()+'#'+t);return}
+ document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="font-family:Cairo,sans-serif;max-width:480px;margin:60px auto;padding:24px;text-align:center;background:#fff;border-radius:18px;box-shadow:0 4px 18px #0002;line-height:1.9"><div style="font-size:46px">🔐</div><h2 style="color:#0E3A6B">افتح صفحتك الأول</h2><p>افتح لينك صفحتك اللي المستر بعتهولك مرة واحدة على الموبايل ده، وبعدين ارجع دوس على اللينك ده تاني.</p><small>Mr. Mahmoud Abolsaad – Math Cafe</small></div>'})})();
 const API='https://script.google.com/macros/s/AKfycbz0KsGkPt3DQHljbcIBsax1xub_RfA-uuJFtUMAQ6VZinbiN00Vghm9-18a41JYsKJn/exec';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -124,7 +128,7 @@ function render(){
   $('mot').textContent=mot(avg,(D.pend||[]).filter(x=>!x.rc).length);$('stats').innerHTML=`<div class="st"><b>${(D.pend||[]).filter(x=>!x.rc).length}</b><span>واجبات مطلوبة</span></div><div class="st"><b>${g.length}</b><span>ورقة متصححة</span></div><div class="st"><b>${avg==null?'—':avg+'%'}</b><span>متوسط الدرجات</span></div><div class="st"><b>${at.length?pr+'/'+(pr+ab):'—'}</b><span>الحضور</span></div>`;
   $('up').innerHTML=upHTML();
   if(!FOLD&&history.state&&history.state.f)FOLD=history.state.f; /* 23/12: رجع من البنك → يفتح نفس الفولدر */
-  drawHome();if(FOLD)drawFold(FOLD);
+  drawHome();if(FOLD)drawFold(FOLD); goTo();
 }
 /* 22/12 (🆕): الطالب يرفع صورته (اختياري) — بتتصغّر لـ 256 بكسل وبتتحفظ على درايف المستر، وبتظهر في صفحته هو بس */
 document.addEventListener('click',e=>{if(e.target.closest('#av')){if(!confirm('عايز تحط صورتك؟\nالصورة بتظهر في صفحتك إنت بس، ومحدش تاني بيشوفها.'))return;$('phIn').click()}});
@@ -177,6 +181,10 @@ function fItems(k){ /* كل حاجة جوه الفولدر ليها id علشا�
   if(k==='ex'){const A=(D.grades||[]).filter(x=>x.k==='EXAM').map(x=>({id:'e:'+x.t,d:x.d,nw:x.new}));SHF('ex').forEach(f=>(f.items||[]).forEach(i=>A.push({id:i.id,d:i.d})));return A}
   const f=(D.shelf||[]).find(x=>x.id===k);if(f&&isAuto(f))return autoItems().concat((f.items||[]).filter(i=>!/^auto:/.test(i.p||'')).map(i=>({id:i.id,d:i.d})));return f?(f.items||[]).map(i=>({id:i.id,d:i.d})):[]}
 function badge(k){const O=LS('open'),A=fItems(k);if(k==='hw')return A.filter(x=>x.must||(isNew(x.d)&&!O[x.id])).length;return A.filter(x=>(x.nw||isNew(x.d))&&!O[x.id]).length}
+function goTo(){const q=new URLSearchParams(location.search),g=q.get('go');if(!g||window._goDone)return;window._goDone=1;if(window._lock)return;
+  const id=q.get('i')||(q.get('u')?'ar:'+q.get('u'):'');try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+  try{openFold(g)}catch(e){return}let n=0;const t=setInterval(()=>{const el=id&&[...document.querySelectorAll('[data-iid]')].find(x=>x.dataset.iid===id);
+   if(el){clearInterval(t);el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='3px solid #F28C28';el.style.boxShadow='0 0 0 6px #F28C2833';setTimeout(()=>{el.style.outline='';el.style.boxShadow=''},4000)}else if(++n>40)clearInterval(t)},150)}
 function drawHome(){
   const g=D.grades||[],ps=g.map(pct).filter(x=>x!=null),avg=ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null;
   $('av').innerHTML=(D.photo?`<img src="${esc(D.photo)}" alt="">`:esc(String(D.n||'').trim().charAt(0)))+'<span style="position:absolute;bottom:2px;left:2px;background:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0003">📷</span>';
@@ -195,7 +203,7 @@ function drawHome(){
   (D.shelf||[]).forEach(f=>(f.items||[]).filter(i=>i.req&&!DN[i.id]).forEach(i=>T.push(`<button type="button" class="tr" data-f="${esc(f.into==='vid'?'vd':f.into==='pdf'?'pdf':f.into||f.id)}"><i>⭐</i><div><b dir="auto">${esc(i.t)}</b><small>مطلوب منك · ${esc(f.n)}</small></div><em>${i.v?'اتفرج':'افتح'}</em></button>`)));
   $('todo').innerHTML=T.length?`<div class="todo"><div class="th">📌 المطلوب منك دلوقتي <span>${T.length}</span></div>${T.join('')}</div>`:'';
 }
-function card(i,fn){const DN=LS('done'),on=!!DN[i.id];return `<div class="ic"><div class="ih"><b dir="auto">${esc(i.t)}<small>${i.d?esc(fd(i.d)):''}${fn?' · '+esc(fn):''}</small></b>${(isNew(i.d)&&!on)?'<span class="nwt">جديد</span>':''}${i.req?'<span class="rqt">⭐ مطلوب</span>':''}</div><div class="ib">${(()=>{const L=String(i.v||'').split(/\n+/).map(z=>z.trim()).filter(Boolean);return L.map((u,k)=>`<a class="bv" target="_blank" href="${esc(u)}" data-seen="${esc(i.id)}">▶ ${L.length>1?'فيديو '+(k+1):'الفيديو'}</a>`).join('')})()}${(()=>{const S=x=>String(x||'').split(/\n+/).map(z=>z.trim()).filter(Boolean),P=S(i.p),Q=S(i.ps),n=(L,k)=>L.length>1?' '+(k+1):'';return P.map((u,k)=>`<a class="bp"${/bank\.html/.test(u)?'':' target="_blank"'} href="${esc(u)}" data-seen="${esc(i.id)}">📄 ${Q.length?'من غير حل':'الـ PDF'}${n(P,k)}</a>`).join('')+Q.map((u,k)=>`<a class="bp" style="background:#E8F7EF;color:#14653D"${/bank\.html/.test(u)?'':' target="_blank"'} href="${esc(u)}" data-seen="${esc(i.id)}">✅ محلول${n(Q,k)}</a>`).join('')})()}${qtBtn(i.t)}<button type="button" class="bdn${on?' on':''}" data-done="${esc(i.id)}">${on?'✔ خلصته':'علّم خلصته'}</button></div></div>`}
+function card(i,fn){const DN=LS('done'),on=!!DN[i.id];return `<div class="ic" data-iid="${esc(i.id)}"><div class="ih"><b dir="auto">${esc(i.t)}<small>${i.d?esc(fd(i.d)):''}${fn?' · '+esc(fn):''}</small></b>${(isNew(i.d)&&!on)?'<span class="nwt">جديد</span>':''}${i.req?'<span class="rqt">⭐ مطلوب</span>':''}</div><div class="ib">${(()=>{const L=String(i.v||'').split(/\n+/).map(z=>z.trim()).filter(Boolean);return L.map((u,k)=>`<a class="bv" target="_blank" href="${esc(u)}" data-seen="${esc(i.id)}">▶ ${L.length>1?'فيديو '+(k+1):'الفيديو'}</a>`).join('')})()}${(()=>{const S=x=>String(x||'').split(/\n+/).map(z=>z.trim()).filter(Boolean),P=S(i.p),Q=S(i.ps),n=(L,k)=>L.length>1?' '+(k+1):'';return P.map((u,k)=>`<a class="bp"${/bank\.html/.test(u)?'':' target="_blank"'} href="${esc(u)}" data-seen="${esc(i.id)}">📄 ${Q.length?'من غير حل':'الـ PDF'}${n(P,k)}</a>`).join('')+Q.map((u,k)=>`<a class="bp" style="background:#E8F7EF;color:#14653D"${/bank\.html/.test(u)?'':' target="_blank"'} href="${esc(u)}" data-seen="${esc(i.id)}">✅ محلول${n(Q,k)}</a>`).join('')})()}${qtBtn(i.t)}<button type="button" class="bdn${on?' on':''}" data-done="${esc(i.id)}">${on?'✔ خلصته':'علّم خلصته'}</button></div></div>`}
 function shelfHTML(k){return SHF(k).filter(f=>(f.items||[]).length).map(f=>(f.sys?'':`<h3>${esc(f.ic||'📁')} ${esc(f.n)}</h3>`)+(f.items||[]).map(i=>card(i)).join('')).join('')}
 function paneHW(){let h='';const g=D.grades||[];const RC={};(D.rcv||[]).forEach(r=>RC[hkT(r.t)]=r);
   h+=upBtn();
