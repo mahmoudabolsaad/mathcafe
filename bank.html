@@ -104,9 +104,9 @@ function lessons(){document.title='Math Cafe · بنك الأسئلة';$a.innerH
  document.querySelectorAll('details.dd').forEach(d=>d.addEventListener('toggle',()=>{ddOpen=d.open}));
  document.getElementById('sr').addEventListener('keydown',e=>{if(e.key==='Enter'){qs=e.target.value.trim().toLowerCase();if(qs){cur=null;list()}}});}
 function card(x,n){return `<div class="qq"><span class="src">${esc(x.src)}</span><div class="qt">${fmt(x.q)}</div>${figH({fig:x.f})}<button class="shw" data-n="${n}">✅ اعرض الإجابة</button><div class="ans" id="a${n}" hidden><b>Answer:</b> ${fmt(x.a)}${x.s&&x.s.length?'<div class="sol">'+stepsHTML(x.s)+'</div>':''}</div></div>`}
-function list(){const L=cur!=null?B.filter(x=>x.u===U[cur]):B.filter(x=>(x.q+' '+x.a+' '+x.u).toLowerCase().includes(qs));  /* 27/12: عنوان الورقة واسم ملف الـ PDF = اسم الحاجة اللي اتختارت */ document.title=(cur!=null?U[cur]:'بحث '+qs)+' · '+(GN[BG]||'')+(HA==='1'?' · محلول':HA==='0'?' · من غير حل':'');
+function list(){const L=cur!=null?B.filter(x=>x.u===U[cur]):B.filter(x=>(x.q+' '+x.a+' '+x.u).toLowerCase().includes(qs));  /* 27/12: عنوان الورقة واسم ملف الـ PDF = اسم الحاجة اللي اتختارت */ const TT=cur!=null?U[cur]:([...new Set(L.map(x=>x.u))].join(' + ')||qs); document.title=TT; /* 27/12 🆕 قاعدة ثابتة: العنوان واسم الـ PDF = الاسم اللي اتختار بالظبط، ولو أكتر من حاجة أساميهم كلهم */
  const S=[...new Set(L.map(x=>x.src))];const F=src?L.filter(x=>x.src===src):L;
- $a.innerHTML=`<div class="nav" style="margin:0 0 10px"><button class="btn g" id="bk">→ رجوع للدروس</button></div><h2 dir="ltr" style="text-align:left">${esc(cur!=null?U[cur]:'🔍 '+qs)}</h2>
+ $a.innerHTML=`<div class="nav" style="margin:0 0 10px"><button class="btn g" id="bk">→ رجوع للدروس</button></div><h2 dir="ltr" style="text-align:left" class="noprint">${esc(cur!=null?U[cur]:'🔍 '+qs)}</h2><h2 dir="ltr" class="pt" style="text-align:left;display:none">${esc(TT)}</h2>
  <div class="chips" style="margin:8px 0 12px"><button class="chip${src?'':' all'}" data-s="">الكل (${L.length})</button>${S.map(s=>`<button class="chip${src===s?' all':''}" data-s="${esc(s)}" style="direction:rtl">${esc(s)} (${L.filter(x=>x.src===s).length})</button>`).join('')}</div>`+(F.map(card).join('')||'<div class="empty">مفيش أسئلة</div>');
  scrollTo(0,0);}
 $a.addEventListener('click',e=>{const t=e.target.closest('[data-u],[data-n],[data-s],#bk');if(!t)return;
@@ -124,7 +124,7 @@ document.addEventListener('click',e=>{if(!HL||!e.target.closest('#bk'))return;e.
  if(history.length>1&&document.referrer)history.back();else if(u)location.href=u;else history.back()},true);
 function deep(){if(!HL)return false;const i=HU?U.indexOf(HU):U.findIndex(u=>new RegExp('Lesson\\s*'+HL.replace('-','\\s*-\\s*')+'(?![0-9])','i').test(u));if(i<0)return false;cur=i;
  const _l=list;list=function(){_l();if(cur===i)mode()};list();
- const st=document.createElement('style');st.textContent='@media print{.noprint,header,#toMe,.shw,.chips,.nav{display:none!important}body{background:#fff}.qq{break-inside:avoid}}';document.head.appendChild(st);return true}
+ const st=document.createElement('style');st.textContent='@media print{.pt{display:block!important}.noprint,header,#toMe,.shw,.chips,.nav{display:none!important}body{background:#fff}.qq{break-inside:avoid}}';document.head.appendChild(st);return true}
 fetch('bank_'+BG+'.json').then(r=>r.json()).then(d=>{B=d;U=[...new Set(B.map(x=>x.u))];if(!deep())lessons()}).catch(()=>$a.innerHTML='<div class="empty">البنك مش متاح دلوقتي — افتحه مرة وإنت متصل بالإنترنت</div>');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><script>/* 22/12: زرار الرجوع لصفحة الطالب */(function(){const a=document.getElementById('toMe');if(!a)return;let u='';try{u=localStorage.getItem('mc_me')||''}catch(e){}const q=new URLSearchParams(location.search).get('s');if(q)u='student.html#'+q;if(!u){a.onclick=e=>{e.preventDefault();if(history.length>1)history.back();else window.close()};return}a.href=u;a.onclick=e=>{if(history.length>1&&document.referrer.indexOf('student.html')>-1){e.preventDefault();history.back()}}})();</script></body></html>
