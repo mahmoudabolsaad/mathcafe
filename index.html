@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ب</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1716,7 +1716,8 @@ function shList(){ DB.shelf = DB.shelf || []; shSysInit(); shLockOld(); shCur = 
 let _shT = {id: '', tab: 'in', gf: '', open: -1};
 // 28/12: لينك واحد للجروب بيفتح لكل طالب صفحته هو على الحاجة دي بالظبط (من غير ما لينك يوتيوب/درايف يبان)
 function shGoKey(fid){ const f = DB.shelf.find(x => x.id === fid); if (!f || !f.sys) return fid; return fid === 'sys_vid' ? 'vd' : fid.replace(/^sys_/, ''); }
-async function shShare(fid, k, v){ const u = 'https://mahmoudabolsaad.github.io/mathcafe/student.html?go=' + encodeURIComponent(shGoKey(fid)) + '&' + k + '=' + encodeURIComponent(v);
+function goH(t){ let h = 2166136261; for (const c of String(t)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36).padStart(7, '0').slice(-6); }
+async function shShare(fid, k, v){ const u = 'https://mahmoudabolsaad.github.io/mathcafe/v.html?' + goH(shGoKey(fid) + '|' + (k === 'u' ? 'ar:' + v : v)); /* 28/12: لينك قصير */
   try { await navigator.clipboard.writeText(u); toast('🔗 اتنسخ — ابعته للولاد على الجروب'); } catch (e) { prompt('انسخ اللينك ده وابعته للولاد:', u); } }
 function shTab(t){ _shT.tab = t; document.querySelectorAll('[data-shpane]').forEach(p => p.style.display = p.dataset.shpane === t ? '' : 'none'); document.querySelectorAll('[data-shtab]').forEach(b => { const on = b.dataset.shtab === t; b.style.background = on ? '#0E3A6B' : '#EEF2F7'; b.style.color = on ? '#fff' : '#0E3A6B'; }); }
 function shGF(c){ _shT.gf = c; _shT.open = -1; shEdit(shCur.id); }
