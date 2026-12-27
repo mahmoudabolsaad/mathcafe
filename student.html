@@ -187,7 +187,7 @@ const goKey=f=>f.sys?(f.id==='sys_vid'?'vd':String(f.id).replace(/^sys_/,'')):f.
 async function goFind(v){for(const f of (D.shelf||[])){const k=goKey(f);for(const i of (f.items||[]))if(goH(k+'|'+i.id)===v)return[k,i.id];if(isAuto(f)){let A=[];try{A=await autoLoad(f)}catch(e){}const G=BKG[String(D.grade)]||'';for(const i of A)if(goH(k+'|'+i.id+'@'+G)===v||goH(k+'|'+i.id)===v)return[k,i.id]}}return null}
 async function goTo(){const q=new URLSearchParams(location.search);let g=q.get('go'),id=q.get('i')||(q.get('u')?'ar:'+q.get('u'):'');const v=q.get('v');if(!(g||v)||window._goDone)return;window._goDone=1;if(window._lock)return;
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
-  if(v){const r=await goFind(v);if(!r)return;[g,id]=r}
+  if(v){const r=await goFind(v);if(!r){const n=document.createElement('div');n.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:60;background:#0E3A6B;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;box-shadow:0 6px 20px #0004;max-width:90%;text-align:center';n.textContent='📌 اللينك ده لحاجة مش موجودة في صفحتك (ممكن تكون لصف تاني)';document.body.appendChild(n);setTimeout(()=>n.remove(),6000);return}[g,id]=r}
   try{openFold(g)}catch(e){return}let n=0;const t=setInterval(()=>{const el=id&&[...document.querySelectorAll('[data-iid]')].find(x=>x.dataset.iid===id);
    if(el){clearInterval(t);el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='3px solid #F28C28';el.style.boxShadow='0 0 0 6px #F28C2833';setTimeout(()=>{el.style.outline='';el.style.boxShadow=''},4000);
    /* 28/12: لو فيها فيديو يشتغل لوحده، وتحته زراير الـ PDF بتوع نفس الكارت */
