@@ -297,4 +297,23 @@ async function load(){
 }
 document.addEventListener('change',e=>{const t=e.target;if(!t.classList||!t.classList.contains('hws')||!t.value)return;const w=window.open(t.value,'_blank','noopener');if(!w)location.href=t.value;t.selectedIndex=0});
 window.addEventListener('hashchange',load);load();
-</script></body></html>
+</script><script>/* 28/12 (🆕): وضع التعديل للمستر — student.html?ed=1 جوه التطبيق بس. صفحة الطالب العادية ما بتتأثرش */
+(function(){const ED=new URLSearchParams(location.search).get('ed')==='1'&&window.parent!==window;if(!ED)return;window._ED=1;
+ const post=(act,id)=>parent.postMessage({type:'mcEd',act,fold:FOLD,id},'*');
+ const apply=()=>{if(!D||!window._edShelf)return;D.shelf=JSON.parse(JSON.stringify(window._edShelf));const MG=BKG[String(D.grade)];D.shelf.forEach(f=>{f.items=(f.items||[]).filter(i=>{const m=/^g(m1|m2|m3|s1)~/.exec(i.id||'');return !m||m[1]===MG})});try{drawHome();if(FOLD)drawFold(FOLD)}catch(e){}};
+ window.addEventListener('message',e=>{const m=e.data||{};if(m.type==='mcShelf'){window._edShelf=m.shelf;apply()}});
+ const st=document.createElement('style');st.textContent='.edm{position:absolute;top:8px;left:8px;z-index:5;width:38px;height:38px;border-radius:50%;border:2px solid #0E3A6B;background:#fff;color:#0E3A6B;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px #0002}.ic{position:relative}.edmn{position:absolute;top:50px;left:8px;z-index:20;background:#fff;border:2px solid #0E3A6B;border-radius:14px;box-shadow:0 8px 24px #0003;padding:6px;display:flex;flex-direction:column;min-width:210px}.edmn button{background:none;border:0;text-align:right;padding:11px 12px;font:700 15px Cairo,sans-serif;color:#0E3A6B;border-radius:10px;cursor:pointer}.edmn button:hover{background:#EEF2F7}.edmn .dl{color:#B91C1C}.edadd{display:block;width:100%;margin:14px 0 30px;padding:16px;border:3px dashed #16A34A;border-radius:16px;background:#F0FDF4;color:#14653D;font:800 17px Cairo,sans-serif;cursor:pointer}.edbn{position:sticky;top:0;z-index:60;background:#14653D;color:#fff;text-align:center;padding:8px;font:700 14px Cairo,sans-serif}';document.head.appendChild(st);
+ const ADD=new Set(['hw','ex','pdf','vd']);
+ const deco=()=>{const P=document.getElementById('pane');if(!P||!FOLD)return;
+  P.querySelectorAll('.ic[data-iid]').forEach(c=>{if(c.querySelector(':scope>.edm'))return;const b=document.createElement('button');b.className='edm';b.textContent='▾';b.title='اختيارات';b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();document.querySelectorAll('.edmn').forEach(x=>x.remove());const id=c.dataset.iid,au=/^ar:/.test(id),m=document.createElement('div');m.className='edmn';
+    const B=(t,a,cl)=>{const x=document.createElement('button');x.textContent=t;if(cl)x.className=cl;x.onclick=e2=>{e2.stopPropagation();m.remove();post(a,id)};m.appendChild(x)};
+    if(!au)B('⭐ مطلوب / مش مطلوب','req');B('↑ لفوق','up');B('↓ لتحت','dn');if(!au)B('✏️ تغيير الاسم','ren');B('🎬 لينك فيديو الشرح','vid');if(!au)B('➕ ضيف حاجة بعد دي','addAfter');if(!au)B('🗑 حذف','del','dl');c.appendChild(m)};c.appendChild(b)});
+  const f=(D&&D.shelf||[]).find(x=>(x.sys?(x.id==='sys_vid'?'vd':String(x.id).replace(/^sys_/,'')):x.id)===FOLD);const can=f&&(!f.sys||ADD.has(FOLD));
+  if(can&&!P.querySelector('.edadd')){const a=document.createElement('button');a.className='edadd';a.textContent='➕ ضيف هنا 🆕';a.onclick=()=>post('add','');P.appendChild(a)}};
+ document.addEventListener('click',e=>{if(e.target.closest('.edmn,.edm'))return;document.querySelectorAll('.edmn').forEach(x=>x.remove());
+  /* دوسة على الكارت نفسه (مش على زرار أو لينك) بتفتح نفس القايمة */ const c=e.target.closest('#pane .ic[data-iid]');if(c&&!e.target.closest('a,button,input,select,textarea')){const b=c.querySelector(':scope>.edm');if(b)b.click()}});
+ document.addEventListener('DOMContentLoaded',()=>{const bn=document.createElement('div');bn.className='edbn';bn.textContent='✏️ وضع التعديل 🆕 — دي صفحة الطالب بالظبط، دوس ▾ جنب أي حاجة';document.body.prepend(bn);
+  new MutationObserver(()=>{clearTimeout(window._edT);window._edT=setTimeout(deco,60)}).observe(document.body,{childList:true,subtree:true});
+  const t=setInterval(()=>{if(D){clearInterval(t);parent.postMessage({type:'mcEdReady'},'*');apply()}},200)});
+})();</script>
+</body></html>
