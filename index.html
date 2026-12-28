@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ح</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ط</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1762,14 +1762,15 @@ function shKind(u){ if (/forms\.gle|docs\.google\.com\/forms/i.test(u)) return '
 function shSort(){ const T = (document.getElementById('shAll') || {}).value || '', L = T.match(/https?:\/\/\S+/g) || [], old = {}; _shAll.forEach(x => old[x.u] = x.k);
   _shAll = L.map(u => ({u, k: old[u] || shKind(u)})); shAllDraw(); }
 function shAllSet(i, k){ if (_shAll[i]) _shAll[i].k = k; shAllDraw(); }
-function shAllDraw(){ const W = document.getElementById('shAllL'); if (!W) return; const N = {v: '🎬 فيديو', p: '📄 من غير حل', s: '✅ محلول', q: '📝 امتحن نفسك'};
+function shAllDraw(){ const W = document.getElementById('shAllL'); if (!W) return; const N = {v: '🎬 فيديو', p: '📄 من غير حل', s: '✅ محلول'};
   W.innerHTML = _shAll.map((x, i) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0;padding:6px;border-radius:8px;background:${x.k ? '#fff' : '#FFF7ED'}"><span dir="ltr" style="flex:1;min-width:150px;font-size:12px;overflow-wrap:anywhere">${esc(x.u.slice(0, 60))}${x.u.length > 60 ? '…' : ''}</span>${x.k ? '' : '<b style="color:#C2410C">ده إيه؟</b>'}${Object.keys(N).map(k => `<button type="button" class="btn" onclick="shAllSet(${i},'${k}')" style="padding:4px 8px;font-size:13px;${x.k === k ? 'background:#0E3A6B;color:#fff' : ''}">${N[k]}</button>`).join('')}</div>`).join('');
   const put = (id, k) => { const e = document.getElementById(id); if (e) e.value = _shAll.filter(x => x.k === k).map(x => x.u).join('\n'); };
   if (_shAll.length) { put('shIV', 'v'); put('shIP', 'p'); put('shIS', 's'); put('shIQ', 'q'); } }
 // 28/12 (🆕): رجّع آخر تعديل في الفولدرات
-const _shUndo = [];
-function shSnap(){ try { _shUndo.push(JSON.stringify(DB.shelf || [])); if (_shUndo.length > 30) _shUndo.shift(); } catch (e) {} }
-function shUndo(){ if (!_shUndo.length) return toast('مفيش تعديل أرجّعه'); DB.shelf = JSON.parse(_shUndo.pop()); save(); toast('↩ رجع زي ما كان'); if (_ED) edSend(); const bx = document.getElementById('shBox'); if (bx && !bx.hidden && shCur) { const f = DB.shelf.find(x => x.id === shCur.id); if (f) shEdit(f.id); else shList(); } }
+let _shUndo = []; try { _shUndo = JSON.parse(localStorage.getItem('mc_shUndo') || '[]'); } catch (e) { _shUndo = []; } /* بيفضل محفوظ حتى لو التطبيق اتقفل */
+const shUndoSave = () => { for (let n = _shUndo.length; n >= 0; n--) { try { localStorage.setItem('mc_shUndo', JSON.stringify(_shUndo)); return; } catch (e) { _shUndo.shift(); } } };
+function shSnap(){ try { _shUndo.push(JSON.stringify(DB.shelf || [])); if (_shUndo.length > 20) _shUndo.shift(); shUndoSave(); } catch (e) {} }
+function shUndo(){ if (!_shUndo.length) return toast('مفيش تعديل أرجّعه'); DB.shelf = JSON.parse(_shUndo.pop()); shUndoSave(); save(); toast('↩ رجع زي ما كان'); if (_ED) edSend(); const bx = document.getElementById('shBox'); if (bx && !bx.hidden && shCur) { const f = DB.shelf.find(x => x.id === shCur.id); if (f) shEdit(f.id); else shList(); } }
 function shTab(t){ _shT.tab = t; document.querySelectorAll('[data-shpane]').forEach(p => p.style.display = p.dataset.shpane === t ? '' : 'none'); document.querySelectorAll('[data-shtab]').forEach(b => { const on = b.dataset.shtab === t; b.style.background = on ? '#0E3A6B' : '#EEF2F7'; b.style.color = on ? '#fff' : '#0E3A6B'; }); }
 function shGF(c){ _shT.gf = c; _shT.open = -1; shEdit(shCur.id); }
 function shOpen(i){ _shT.open = _shT.open === i ? -1 : i; shEdit(shCur.id); }
@@ -1802,7 +1803,7 @@ function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return s
     ${canAdd ? P('add', `<div style="padding:12px;border:2px solid #F28C28;border-radius:12px;background:#FFF7ED"><b>١) الحاجة دي لأنهي صف؟</b><input type="hidden" id="shIG" value="">
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${SHG.map(([c, n]) => big('data-pg', 'shPickG', c, n, '#C2410C')).join('')}</div></div>
       <div id="shStep2" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;opacity:.45"><b>٢) حط اللينكات</b>
-        <div style="margin-top:6px;padding:10px;border:2px solid #16A34A;border-radius:10px;background:#F0FDF4"><b>🔗 الصق كل اللينكات هنا مرة واحدة</b> <small style="color:#F28C28">🆕 جديد</small><div class="hint">يوتيوب ← فيديو · Google Form ← امتحن نفسك · درايف أو PDF ← هتختار نوعه</div>
+        <div style="margin-top:6px;padding:10px;border:2px solid #16A34A;border-radius:10px;background:#F0FDF4"><b>🔗 الصق كل اللينكات هنا مرة واحدة</b> <small style="color:#F28C28">🆕 جديد</small><div class="hint">يوتيوب ← فيديو · بنك الأسئلة ← من غير حل/محلول · درايف أو PDF ← هتختار نوعه (🧠 اختبر نفسك بيتعمل لوحده من البنك)</div>
           <textarea id="shAll" rows="3" dir="ltr" placeholder="الصق لينك أو أكتر (كل لينك في سطر أو بينهم مسافة)" oninput="shSort()" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px;font:inherit"></textarea><div id="shAllL" style="margin-top:6px"></div></div>
         <div class="hint" style="margin-top:8px">أو حط كل لينك في خانته:</div>
         <div style="background:#EEF9F7;border-radius:10px;padding:8px;margin-top:6px"><b>📚 من بنك الأسئلة</b> <small class="hint">(اختار الدرس، ولينك الأسئلة من غير حل والمحلول يتحطوا لوحدهم)</small>
@@ -1810,7 +1811,7 @@ function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return s
         <textarea id="shIV" rows="2" placeholder="🎬 لينك الفيديو (لو أكتر من فيديو: كل لينك في سطر)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px;font:inherit"></textarea>
         <textarea id="shIP" rows="2" placeholder="📄 لينك الـ PDF من غير حل (لو أكتر من ملف: كل لينك في سطر)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px;font:inherit"></textarea>
         <textarea id="shIS" rows="2" placeholder="✅ لينك الـ PDF المحلول (لو أكتر من ملف: كل لينك في سطر)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px;font:inherit"></textarea>
-        <textarea id="shIQ" rows="1" placeholder="📝 لينك امتحان Google Form على الفيديو (اختياري) 🆕" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px;font:inherit"></textarea>
+        <input type="hidden" id="shIQ" value="">
         <input id="shIT" placeholder="الاسم (لو سبته فاضي هيتجاب لوحده)" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:6px">
         <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="shIR"> ⭐ مطلوب من الطالب (يطلع في "المطلوب منك")</label></div>
       <button class="btn primary" data-sh="add" style="width:100%;margin-top:12px;padding:12px;font-size:16px">٣) ➕ ضيفه</button>`) : ''}
@@ -1858,7 +1859,6 @@ function shClick(ev){ const b = ev.target.closest('[data-sh]'); if (!b) { if (ev
   if (k === 'iu' || k === 'idn') { const i = +b.dataset.i, H = x => /^auto:(vid|ord):/.test(x.p || ''); let j = i; do { j += k === 'iu' ? -1 : 1; } while (j >= 0 && j < f.items.length && H(f.items[j])); if (j >= 0 && j < f.items.length) { [f.items[j], f.items[i]] = [f.items[i], f.items[j]]; save(); } return shEdit(f.id); }
   if (k === 'ien') { const x = f.items[+b.dataset.i]; if (!x) return; const n = prompt('اسم جديد (سيبه فاضي عشان الاسم يتجاب لوحده من الفيديو):', x.t || ''); if (n === null) return; x.t = n.trim(); const FR = /forms\.gle|docs\.google\.com\/forms/i, VA = String(x.v || '').split(/\s+/).filter(Boolean); let VV = VA.filter(u => !FR.test(u)), VF = VA.filter(u => FR.test(u));
     const lv = prompt('لينكات الفيديو — لو أكتر من فيديو افصل بينهم بمسافة (سيبها زي ما هي لو مش عايز تغيّر):', VV.join(' ')); if (lv !== null) VV = lv.match(/https?:\/\/\S+/g) || [];
-    const lq = prompt('📝 لينك امتحان Google Form (سيبه فاضي لو مفيش):', VF.join(' ')); if (lq !== null) VF = lq.match(/https?:\/\/\S+/g) || [];
     x.v = VV.concat(VF).join('\n'); if (!/^auto:/.test(x.p || '')) { const lp = prompt('لينكات الـ PDF من غير حل — افصل بينهم بمسافة:', String(x.p || '').split(/\s+/).join(' ')); if (lp !== null) x.p = (lp.match(/https?:\/\/\S+/g) || []).join('\n'); const ls = prompt('لينكات الـ PDF المحلول — افصل بينهم بمسافة:', String(x.ps || '').split(/\s+/).join(' ')); if (ls !== null) x.ps = (ls.match(/https?:\/\/\S+/g) || []).join('\n') || undefined; } save(); toast('✔ اتعدّل'); return shEdit(f.id); } // 26/12
   if (k === 'ir') { const x = f.items[+b.dataset.i]; x.req = x.req ? undefined : true; save(); return shEdit(f.id); }
   if (k === 'ix') { if (!confirm('تمسح الحاجة دي من الفولدر؟')) return; f.items.splice(+b.dataset.i, 1); save(); return shEdit(f.id); }
