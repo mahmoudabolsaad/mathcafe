@@ -307,7 +307,7 @@ window.addEventListener('hashchange',load);load();
  const deco=()=>{const P=document.getElementById('pane');if(!P||!FOLD)return;
   P.querySelectorAll('.ic[data-iid]').forEach(c=>{if(c.querySelector(':scope>.edm'))return;const b=document.createElement('button');b.className='edm';b.textContent='▾';b.title='اختيارات';b.onclick=ev=>{ev.stopPropagation();ev.preventDefault();document.querySelectorAll('.edmn').forEach(x=>x.remove());const id=c.dataset.iid,au=/^ar:/.test(id),m=document.createElement('div');m.className='edmn';
     const B=(t,a,cl)=>{const x=document.createElement('button');x.textContent=t;if(cl)x.className=cl;x.onclick=e2=>{e2.stopPropagation();m.remove();post(a,id)};m.appendChild(x)};
-    if(!au)B('⭐ مطلوب / مش مطلوب','req');B('↑ لفوق','up');B('↓ لتحت','dn');if(!au)B('✏️ تغيير الاسم','ren');B('🎬 لينك فيديو الشرح','vid');if(!au)B('➕ ضيف حاجة بعد دي','addAfter');if(!au)B('🗑 حذف','del','dl');c.appendChild(m)};c.appendChild(b)});
+    if(!au)B('⭐ مطلوب / مش مطلوب','req');B('↑ لفوق','up');B('↓ لتحت','dn');if(!au)B('✏️ تغيير الاسم','ren');B('🔗 لينك للولاد (واتساب) 🆕','share');B('🎬 لينك فيديو الشرح','vid');if(!au)B('➕ ضيف حاجة بعد دي','addAfter');if(!au)B('🗑 حذف','del','dl');c.appendChild(m)};c.appendChild(b)});
   const f=(D&&D.shelf||[]).find(x=>(x.sys?(x.id==='sys_vid'?'vd':String(x.id).replace(/^sys_/,'')):x.id)===FOLD);const can=f&&(!f.sys||ADD.has(FOLD));
   if(can&&!P.querySelector('.edadd')){const a=document.createElement('button');a.className='edadd';a.textContent='➕ ضيف هنا 🆕';a.onclick=()=>post('add','');P.appendChild(a)}};
  document.addEventListener('click',e=>{if(e.target.closest('.edmn,.edm'))return;document.querySelectorAll('.edmn').forEach(x=>x.remove());
