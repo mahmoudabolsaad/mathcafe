@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ي</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ك</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1720,7 +1720,7 @@ function shGoKey(fid){ const f = DB.shelf.find(x => x.id === fid); if (!f || !f.
 function goH(t){ let h = 2166136261; for (const c of String(t)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36).padStart(7, '0').slice(-6); }
 async function shShare(fid, k, v, g, nm){ const u = 'https://mahmoudabolsaad.github.io/mathcafe/v.html?' + goH(shGoKey(fid) + '|' + (k === 'u' ? 'ar:' + v + '@' + g : v)); /* امتحانات البنك: الصف جوه الكود عشان نفس الاسم في صفين ما يتلخبطش */ /* 28/12: لينك قصير */
   const gc = g || ((/^g(m1|m2|m3|s1)~/.exec(k === 'i' ? v : '') || [])[1]) || '', gn = (SHG.find(z => z[0] === gc) || [])[1] || '';
-  const txt = u + '\n' + (String(nm || '').trim() || (k === 'u' ? v : 'فيديو / PDF')) + (gn ? ' — ' + gn : ''); /* 28/12: اسم الحاجة في السطر اللي تحت اللينك */
+  const txt = u + '\n' + (String(nm || '').trim() || (k === 'u' ? v : 'فيديو / PDF')) + ''; /* 28/12: اسم الحاجة في السطر اللي تحت اللينك */
   try { await navigator.clipboard.writeText(txt); toast('🔗 اتنسخ اللينك واسمه — ابعتهم للولاد'); } catch (e) { prompt('انسخ ده وابعته للولاد:', txt); } }
 // 28/12 (🆕): التعديل من شكل صفحة الطالب نفسها — iframe لـ student.html?ed=1 والفولدرات بتتبعتله من هنا على طول
 let _ED = null;
