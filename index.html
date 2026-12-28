@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ل</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 م</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1772,6 +1772,9 @@ let _shUndo = []; try { _shUndo = JSON.parse(localStorage.getItem('mc_shUndo') |
 const shUndoSave = () => { for (let n = _shUndo.length; n >= 0; n--) { try { localStorage.setItem('mc_shUndo', JSON.stringify(_shUndo)); return; } catch (e) { _shUndo.shift(); } } };
 function shSnap(){ try { _shUndo.push(JSON.stringify(DB.shelf || [])); if (_shUndo.length > 20) _shUndo.shift(); shUndoSave(); } catch (e) {} }
 function shUndo(){ if (!_shUndo.length) return toast('مفيش تعديل أرجّعه'); DB.shelf = JSON.parse(_shUndo.pop()); shUndoSave(); save(); toast('↩ رجع زي ما كان'); if (_ED) edSend(); const bx = document.getElementById('shBox'); if (bx && !bx.hidden && shCur) { const f = DB.shelf.find(x => x.id === shCur.id); if (f) shEdit(f.id); else shList(); } }
+// 28/12: صفحات الصفوف بتاعة المستر (Private mX | Middle X) — لينكات الواتساب على أجهزته بتفتحها بدل آخر صفحة طالب
+function gpSave(){ try { const L = SHG.map(([c, , n]) => { const g = DB.groups.find(x => x.name.toLowerCase() === 'private ' + c); const s = g && (g.students || []).find(x => x.name === n); const u = s ? portalOf(g, s) : ''; return (u.split('#')[1] || ''); }).filter(Boolean); if (L.length) localStorage.setItem('mc_gp', JSON.stringify(L)); } catch (e) {} }
+setTimeout(gpSave, 2500);
 function shTab(t){ _shT.tab = t; document.querySelectorAll('[data-shpane]').forEach(p => p.style.display = p.dataset.shpane === t ? '' : 'none'); document.querySelectorAll('[data-shtab]').forEach(b => { const on = b.dataset.shtab === t; b.style.background = on ? '#0E3A6B' : '#EEF2F7'; b.style.color = on ? '#fff' : '#0E3A6B'; }); }
 function shGF(c){ _shT.gf = c; _shT.open = -1; shEdit(shCur.id); }
 function shOpen(i){ _shT.open = _shT.open === i ? -1 : i; shEdit(shCur.id); }
