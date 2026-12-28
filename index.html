@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ك</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ل</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1735,7 +1735,7 @@ function edOpen(gid){ const gs = DB.groups.filter(g => (g.students || []).some(s
   let w = document.getElementById('edOv'); if (!w) { w = document.createElement('div'); w.id = 'edOv'; w.style.cssText = 'position:fixed;inset:0;z-index:9990;background:#0E3A6B;display:flex;flex-direction:column'; document.body.appendChild(w); }
   w.hidden = false; w.innerHTML = `<div style="display:flex;gap:8px;align-items:center;padding:8px 10px;color:#fff;flex-wrap:wrap"><button class="btn" onclick="edClose()">→ رجوع</button><button class="btn" onclick="shUndo()" style="background:#FFF7ED;color:#9A3412">↩ رجّع آخر تعديل 🆕</button><b style="flex:1;min-width:140px">✏️ صفحة الطالب — تعديل بالشكل <small style="color:#FDBA74">🆕 جديد</small></b>
     <select onchange="edOpen(this.value)" style="padding:8px;border-radius:10px;font-size:15px">${gs.map(x => `<option value="${x.id}"${x.id === g.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
-    <iframe id="edFr" src="${esc(u.slice(0, i) + '?ed=1' + u.slice(i))}" style="flex:1;border:0;background:#fff;width:100%"></iframe>`; }
+    <iframe id="edFr" src="${esc(u.slice(0, i) + '?ed=1&t=' + Date.now() + u.slice(i))}" style="flex:1;border:0;background:#fff;width:100%"></iframe>`; }
 function edClose(){ const w = document.getElementById('edOv'); if (w) { w.hidden = true; w.innerHTML = ''; } _ED = null; }
 function edGC(){ return ((SHG.find(z => z[2] === (_ED && _ED.g.grade)) || [])[0]) || ''; }
 async function edRevList(gc, f){ if (!SH_BL['rv' + gc]) { const d = await (await fetch('bank_' + gc + '.json', {cache: 'no-cache'})).json(), seen = {}, L = []; d.forEach(x => { if (!seen[x.u]) { seen[x.u] = 1; if (!/^Lesson\s*\d/i.test(x.u) && REV_RX.test(x.u)) L.push(x.u); } }); SH_BL['rv' + gc] = L; }
