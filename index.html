@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 م</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ن</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1730,11 +1730,11 @@ function edShelf(g){ const today = new Date().toISOString().slice(0, 10), t0 = f
   return (DB.shelf || []).filter(f => f.sys || live(f)).sort((a, b) => (a.o || 0) - (b.o || 0)).map(f => ({id: f.id, sys: f.sys || '', hide: f.sys ? !!f.off : false, o: f.o || 0, n: f.n || 'فولدر', ic: f.ic || '📁', into: f.into || '',
     items: (f.items || []).filter(i => !i.off && (!f.sys || live(f))).map(i => ({id: i.id, t: i.t || (/^auto:/.test(i.p || '') ? 'درس' : '(الاسم هيتجاب لوحده)'), v: i.v || '', p: i.p || '', ps: i.ps || '', d: i.d || '', req: !!i.req}))})); }
 function edSend(){ if (!_ED) return; const fr = document.getElementById('edFr'); if (fr && fr.contentWindow) fr.contentWindow.postMessage({type: 'mcShelf', shelf: edShelf(_ED.g)}, '*'); }
-function edOpen(gid){ const gs = DB.groups.filter(g => (g.students || []).some(s => portalOf(g, s))); const g = gs.find(x => x.id === gid) || gs[0]; if (!g) return toast('مفيش جروب ليه صفحات لسه');
-  const s = g.students.find(x => portalOf(g, x)), u = portalOf(g, s), i = u.indexOf('#'); _ED = {g};
+function edOpen(code){ /* 28/12: بيفتح صفحة الصف بتاعة المستر (Private mX | Middle X) */ const P = SHG.map(([c, n, gn]) => { const g = DB.groups.find(x => x.name.toLowerCase() === 'private ' + c), s = g && (g.students || []).find(x => x.name === gn); return s && portalOf(g, s) ? {c, n, g, s} : null; }).filter(Boolean);
+  if (!P.length) return toast('صفحات الصفوف مش موجودة في التطبيق'); const E = P.find(x => x.c === code) || P[0], g = E.g, s = E.s, u = portalOf(g, s), i = u.indexOf('#'); _ED = {g};
   let w = document.getElementById('edOv'); if (!w) { w = document.createElement('div'); w.id = 'edOv'; w.style.cssText = 'position:fixed;inset:0;z-index:9990;background:#0E3A6B;display:flex;flex-direction:column'; document.body.appendChild(w); }
   w.hidden = false; w.innerHTML = `<div style="display:flex;gap:8px;align-items:center;padding:8px 10px;color:#fff;flex-wrap:wrap"><button class="btn" onclick="edClose()">→ رجوع</button><button class="btn" onclick="shUndo()" style="background:#FFF7ED;color:#9A3412">↩ رجّع آخر تعديل 🆕</button><b style="flex:1;min-width:140px">✏️ صفحة الطالب — تعديل بالشكل <small style="color:#FDBA74">🆕 جديد</small></b>
-    <select onchange="edOpen(this.value)" style="padding:8px;border-radius:10px;font-size:15px">${gs.map(x => `<option value="${x.id}"${x.id === g.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+    <select onchange="edOpen(this.value)" style="padding:8px;border-radius:10px;font-size:15px">${P.map(x => `<option value="${x.c}"${x.c === E.c ? ' selected' : ''}>صفحتي · ${x.n}</option>`).join('')}</select></div>
     <iframe id="edFr" src="${esc(u.slice(0, i) + '?ed=1&t=' + Date.now() + u.slice(i))}" style="flex:1;border:0;background:#fff;width:100%"></iframe>`; }
 function edClose(){ const w = document.getElementById('edOv'); if (w) { w.hidden = true; w.innerHTML = ''; } _ED = null; }
 function edGC(){ return ((SHG.find(z => z[2] === (_ED && _ED.g.grade)) || [])[0]) || ''; }
