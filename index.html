@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 29/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 30/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1738,6 +1738,7 @@ function edSend(){ if (!_ED) return; const fr = document.getElementById('edFr');
 function edOpen(code){ /* 28/12: بيفتح صفحة الصف بتاعة المستر (Private mX | Middle X) */ const P = SHG.map(([c, n, gn]) => { const g = DB.groups.find(x => x.name.toLowerCase() === 'private ' + c), s = g && (g.students || []).find(x => x.name === gn); return s && portalOf(g, s) ? {c, n, g, s} : null; }).filter(Boolean);
   if (!P.length) return toast('صفحات الصفوف مش موجودة في التطبيق'); const E = P.find(x => x.c === code) || P[0], g = E.g, s = E.s, u = portalOf(g, s), i = u.indexOf('#'); _ED = {g};
   let w = document.getElementById('edOv'); if (!w) { w = document.createElement('div'); w.id = 'edOv'; w.style.cssText = 'position:fixed;inset:0;z-index:9990;background:#0E3A6B;display:flex;flex-direction:column'; document.body.appendChild(w); }
+  if (!(history.state && history.state.ed)) { try { history.pushState({ed: 1}, ''); } catch (e) {} }
   w.hidden = false; w.innerHTML = `<div style="display:flex;gap:8px;align-items:center;padding:8px 10px;color:#fff;flex-wrap:wrap"><button class="btn" onclick="edClose()">→ رجوع</button><button class="btn" onclick="shUndo()" style="background:#FFF7ED;color:#9A3412">↩ رجّع آخر تعديل 🆕</button><b style="flex:1;min-width:140px">✏️ صفحة الطالب — تعديل بالشكل <small style="color:#FDBA74">🆕 جديد</small></b>
     <select onchange="edOpen(this.value)" style="padding:8px;border-radius:10px;font-size:15px">${P.map(x => `<option value="${x.c}"${x.c === E.c ? ' selected' : ''}>صفحتي · ${x.n}</option>`).join('')}</select></div>
     <iframe id="edFr" src="${esc(u.slice(0, i) + '?ed=1&t=' + Date.now() + u.slice(i))}" style="flex:1;border:0;background:#fff;width:100%"></iframe>`; }
@@ -1761,7 +1762,9 @@ async function edAct(m){ const f = (DB.shelf || []).find(x => shGoKey(x.id) === 
   if (m.act === 'vid') { const FR = /forms\.gle|docs\.google\.com\/forms/i, A = String(x.v || '').split(/\s+/).filter(Boolean), VF = A.filter(u => FR.test(u)); const lv = prompt('🎬 حط لينك فيديو الشرح ودوس OK — لو أكتر من فيديو حط بينهم مسافة.\n(لو عايز تشيل الفيديو: امسح اللينك ودوس OK)', A.filter(u => !FR.test(u)).join(' ')); if (lv === null) return; x.v = (lv.match(/https?:\/\/\S+/g) || []).concat(VF).join('\n'); }
   if (m.act === 'del') { if (!confirm('🗑 تمسح "' + (x.t || 'الحاجة دي') + '" من الفولدر؟ مش هترجع تاني.')) return; f.items.splice(i, 1); }
   save(); toast('✔ اتعمل'); edSend(); }
-window.addEventListener('message', e => { const m = e.data || {}; if (!_ED) return; if (m.type === 'mcEdReady') edSend(); if (m.type === 'mcEd') edAct(m); });
+window.addEventListener('message', e => { const m = e.data || {}; if (!_ED) return; if (m.type === 'mcEdReady') edSend(); if (m.type === 'mcEd') edAct(m); if (m.type === 'mcBackOut') edClose(); });
+/* 30/12: زرار الرجوع بتاع الموبايل في شاشة التعديل: يقفل الفيديو ← الفولدر ← الشاشة، بالترتيب */
+window.addEventListener('popstate', () => { if (!_ED) return; try { history.pushState({ed: 1}, ''); } catch (e) {} const fr = document.getElementById('edFr'); if (fr && fr.contentWindow) fr.contentWindow.postMessage({type: 'mcBack'}, '*'); });
 // 28/12 (🆕): خانة واحدة لكل اللينكات — كل لينك بيروح لخانته لوحده
 let _shAll = [];
 function shKind(u){ if (/forms\.gle|docs\.google\.com\/forms/i.test(u)) return 'q'; if (/youtu\.?be/i.test(u)) return 'v'; if (/bank\.html/i.test(u)) return /[?&]a=1/.test(u) ? 's' : 'p'; return ''; }
