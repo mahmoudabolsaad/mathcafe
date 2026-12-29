@@ -123,7 +123,7 @@ button{cursor:pointer}
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 28/12 ن</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 29/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -880,7 +880,11 @@ function parseOne(txt){
   return {kind, date, out, miss, ans, title, max, forT};
 }
 $('#impG').addEventListener('click', () => { $('#gText').value=''; $('#gPrev').textContent=''; $('#gOk').disabled = true; gParsed = null; $('#mG').hidden = false; });
-$('#gText').addEventListener('input', () => { try { gParsed = parseGrades($('#gText').value);
+$('#gText').addEventListener('input', () => { try { /* 29/12 (🆕): كود واحد فيه كذا جزء (طلبة + لينكات + فولدرات) */
+    { const all = $('#gText').value.split(/\r?\n/), st = all.map((l, i) => /^\s*MATHCAFE-(STUDENTS|PORTAL|SHELF|FOLDERS)\b/.test(l) && !/PORTAL-(SEND|STOP)/.test(l) ? i : -1).filter(i => i >= 0);
+      if (st.length > 1) { const parts = st.map((a, j) => parseGrades(all.slice(a, st[j + 1]).join('\n'))), N = {STUDENTS: '👥 طلبة', PORTAL: '🌐 لينكات صفحات', SHELF: '📂 فولدرات', FOLDERS: '📚 مكتبات'};
+        gParsed = {kind: 'COMBO', parts, out: [], miss: []}; $('#gPrev').innerHTML = '<b>📦 كود واحد فيه ' + parts.length + ' أجزاء 🆕</b><br>' + parts.map(x => '• ' + (N[x.kind] || x.kind) + (x.rows ? ': ' + x.rows.map(r => esc(r.g.name) + ' – ' + esc(r.name)).join('، ') : x.map ? ': ' + Object.keys(x.map).length : '')).join('<br>'); $('#gOk').disabled = false; return; } }
+    gParsed = parseGrades($('#gText').value);
     if (gParsed.kind === 'SYNC') { $('#gPrev').innerHTML = '<b>☁️ ربط المزامنة مع جوجل درايف</b><br>بعد الحفظ الجهاز ده هيتزامن تلقائي مع أي جهاز تاني متربط.'; $('#gOk').disabled = false; return; }
     if (gParsed.kind === 'STUDENTS') { const nw = gParsed.rows.filter(r => !r.g.students.some(x => nk(x.name) === nk(r.name))).length;
       $('#gPrev').innerHTML = `<b>👥 طلبة: ${gParsed.rows.length}</b> (جديد ${nw} · تحديث ${gParsed.rows.length - nw})<br>` + gParsed.rows.map(r => `• ${esc(r.g.name)} – ${esc(r.name)} · ولي الأمر ${esc(r.phone || '—')} · الطالب ${esc(r.sphone || '—')}${r.link ? ' · 📚' : ''}`).join('<br>') + (gParsed.miss.length ? `<br><span style="color:var(--bad)">مش موجود: ${esc(gParsed.miss.join('، '))}</span>` : '');
@@ -898,6 +902,7 @@ $('#gText').addEventListener('input', () => { try { gParsed = parseGrades($('#gT
     $('#gPrev').innerHTML = `<b>${{HW:'📚 واجب',QUIZ:'📝 كويز',EXAM:'🧾 امتحان'}[gParsed.kind]}${gParsed.title ? ': ' + esc(gParsed.title) : ''}</b><br>${dateLabel(gParsed.date)} · ${gParsed.out.length} طالب · المجموعات: <b dir="ltr">${gs.map(esc).join('، ')}</b>` + (gParsed.ans ? '<br>✅ فيه لينك نموذج الإجابة' : '') + (gParsed.out.some(o => o.paper) ? `<br>📝 لينكات الورق المصحح: ${gParsed.out.filter(o => o.paper).length} طالب` : '') + (gParsed.miss.length ? `<br><span style="color:var(--bad)">أسامي مش موجودة في المجموعة: ${gParsed.miss.map(esc).join('، ')}</span>` : '');
     $('#gOk').disabled = !gParsed.out.length; } catch(e){ gParsed = null; $('#gOk').disabled = true; $('#gPrev').innerHTML = `<span style="color:var(--bad)">${esc(e)}</span>`; } });
 $('#gOk').addEventListener('click', () => { if (!gParsed) return;
+  if (gParsed.kind === 'COMBO') { const P = gParsed.parts; P.forEach(x => { gParsed = x; $('#gOk').disabled = false; $('#gOk').click(); }); gParsed = null; toast('✔ اتعمل الكود كله (' + P.length + ' أجزاء)'); return; }
   if (gParsed.kind === 'SYNC') { SY = {url: gParsed.url, k: gParsed.k, base: 0, dirty: 0}; sySave(); $('#mG').hidden = true; toast('☁️ جاري المزامنة…'); syRun(true); return; }
   if (gParsed.kind === 'STUDENTS') { let a = 0, u = 0; DB.folders = DB.folders || {};
     gParsed.rows.forEach(r => { let st = r.g.students.find(x => nk(x.name) === nk(r.name));
