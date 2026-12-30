@@ -124,7 +124,7 @@ button{cursor:pointer}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cairo:wght@600;700&display=swap"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 30/12 هـ</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 30/12 و</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1798,6 +1798,7 @@ function certOpen(){ let w = document.getElementById('certM'); if (!w) { w = doc
     <label style="display:block;margin-top:8px">الشهادة على إيه (Appreciation for)<input id="ceR" value="Excellence in Mathematics" oninput="certDraw()" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${['Excellence in Mathematics', 'Outstanding Performance', 'Top Score in the Exam', 'Hard Work and Commitment', 'Excellent Homework'].map(t => `<button type="button" class="chip" onclick="document.getElementById('ceR').value='${t}';certDraw()">${t}</button>`).join('')}</div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:8px;padding:8px;border-radius:10px;background:#FFF7ED"><input type="checkbox" id="ceP" onchange="certDraw()" style="width:20px;height:20px"> 📷 حط صورة الطالب في الشهادة <small style="color:#F28C28">🆕</small> <small class="hint">(لو حاطط صورة على صفحته — خلي بالك لو هتبعتها في الجروب)</small></label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:6px;padding:8px;border-radius:10px;background:#EEF2F7"><input type="checkbox" id="ceM" checked onchange="certDraw()" style="width:20px;height:20px"> 👨‍🏫 حط صورتي (المستر) في الشهادة <small style="color:#F28C28">🆕</small></label>
     <label style="display:block;margin-top:8px">التاريخ<input id="ceD" value="${dd}" oninput="certDraw()" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label>
     <canvas id="ceC" width="2256" height="1594" style="width:100%;margin-top:12px;border-radius:10px;box-shadow:0 2px 10px #0002"></canvas>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" onclick="certShare()" style="flex:1">📤 ابعت المتختارين (واتساب)</button><button class="btn" onclick="certSave()" style="flex:1">💾 حفظ صور</button><button class="btn" onclick="certPdf()" style="flex:1">🖨 PDF واحد لكلهم</button></div></div>`;
@@ -1809,7 +1810,7 @@ function certList(){ const g = DB.groups.find(x => x.id === document.getElementB
   document.getElementById('ceN').textContent = _ceSel.length ? `متختار ${_ceSel.length} — الشهادة اللي ظاهرة تحت بتاعة الاسم اللي عليه إطار برتقالي` : 'اختار طالب على الأقل'; }
 function certTog(id){ const i = _ceSel.indexOf(id); if (i >= 0 && _ceCur === id) { _ceSel.splice(i, 1); _ceCur = _ceSel[_ceSel.length - 1] || ''; } else { if (i < 0) _ceSel.push(id); _ceCur = id; } certList(); certDraw(); }
 function certAll(on){ const g = DB.groups.find(x => x.id === document.getElementById('ceG').value) || {students: []}; _ceSel = on ? g.students.map(s => s.id) : []; _ceCur = _ceSel[0] || ''; certList(); certDraw(); }
-let _ceImg = null; const _cePh = {};
+let _ceImg = null, _ceMr = null; const _cePh = {};
 /* 30/12: صورة الطالب من صفحته (السكريبت بيرجعها مع بيانات الصفحة بمفتاح المستر) */
 async function certPhoto(g, s){ const u = portalOf(g, s), tok = (u.split('#')[1] || ''); if (!tok || !SY.url) return null; if (tok in _cePh) return _cePh[tok];
   _cePh[tok] = null; try { const o = await (await fetch(SY.url + '?s=' + encodeURIComponent(tok) + '&k=' + encodeURIComponent(SY.k) + '&_=' + Date.now())).json(); const ph = o && o.d && o.d.photo;
@@ -1823,6 +1824,8 @@ async function certDraw(){ const c = document.getElementById('ceC'); if (!c) ret
   const nm = s ? s.name : ''; x.fillStyle = '#4C1D95'; fit(nm, '#px "Great Vibes", "Brush Script MT", cursive', 1040, 118); x.fillText(nm, 1128, 645);
   const rs = document.getElementById('ceR').value.trim(); x.fillStyle = '#7A3E00'; fit(rs, '700 #px Cairo, sans-serif', 1080, 56); x.fillText(rs, 1128, 885);
   x.fillStyle = '#333'; x.font = '600 40px Cairo, sans-serif'; x.fillText(document.getElementById('ceD').value.trim(), 808, 1205);
+  const circ = (im, cx, cy, r) => { x.save(); x.beginPath(); x.arc(cx, cy, r + 14, 0, 7); x.fillStyle = '#F2A33A'; x.fill(); x.beginPath(); x.arc(cx, cy, r + 5, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const k = Math.max(2 * r / im.naturalWidth, 2 * r / im.naturalHeight); x.drawImage(im, cx - im.naturalWidth * k / 2, cy - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); x.restore(); };
+  /* 30/12: صورة المستر على اليمين */ if ((document.getElementById('ceM') || {}).checked) { if (!_ceMr) { _ceMr = new Image(); _ceMr.src = 'mr.jpg'; await new Promise(r => { _ceMr.onload = r; _ceMr.onerror = r; }); } if (_ceMr.naturalWidth) { circ(_ceMr, 1906, 790, 148); x.fillStyle = '#0E3A6B'; x.font = '700 27px Cairo, sans-serif'; x.fillText('Mr. Mahmoud Abolsaad', 1906, 995); } }
   if ((document.getElementById('ceP') || {}).checked && g && s) { const im = await certPhoto(g, s); if (im) { const cx = 350, cy = 790, r = 148; x.save(); x.beginPath(); x.arc(cx, cy, r + 14, 0, 7); x.fillStyle = '#F2A33A'; x.fill(); x.beginPath(); x.arc(cx, cy, r + 5, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const k = Math.max(2 * r / im.naturalWidth, 2 * r / im.naturalHeight); x.drawImage(im, cx - im.naturalWidth * k / 2, cy - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); x.restore(); } }
   x.fillStyle = '#0E3A6B'; fit('Mahmoud Abolsaad', '#px "Great Vibes", "Brush Script MT", cursive', 420, 76); x.fillText('Mahmoud Abolsaad', 1496, 1208); }
 function certName(id){ const g = DB.groups.find(z => z.id === document.getElementById('ceG').value), s = g && g.students.find(z => z.id === id); return 'شهادة ' + ((s && s.name) || '').replace(/[^\p{L}\p{N} ]/gu, '').trim(); }
