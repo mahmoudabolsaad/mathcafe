@@ -124,7 +124,7 @@ button{cursor:pointer}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cairo:wght@600;700&display=swap"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 30/12 ج</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 30/12 د</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1792,30 +1792,43 @@ function certOpen(){ let w = document.getElementById('certM'); if (!w) { w = doc
   w.hidden = false; w.innerHTML = `<div style="background:#fff;border-radius:16px;padding:16px;max-width:760px;width:100%;line-height:1.7">
     <div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:18px">🏅 شهادة تقدير <small style="color:#F28C28">🆕 جديد</small></b><button class="btn" onclick="document.getElementById('certM').hidden=true">✖</button></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label style="flex:1;min-width:150px">الجروب<select id="ceG" onchange="certStu()" style="width:100%;padding:8px">${DB.groups.map(g => `<option value="${g.id}"${g.id === g0.id ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
-      <label style="flex:2;min-width:200px">الطالب<select id="ceS" onchange="certDraw()" style="width:100%;padding:8px"></select></label></div>
+</div>
+    <div style="margin-top:8px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">الطلبة <small style="color:#F28C28">🆕 اختار واحد أو أكتر</small></b><button type="button" class="btn" onclick="certAll(1)" style="padding:4px 10px">✔ الكل</button><button type="button" class="btn" onclick="certAll(0)" style="padding:4px 10px">✖ ولا حد</button></div>
+      <div id="ceL" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:190px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:10px"></div><small id="ceN" class="hint"></small></div>
     <label style="display:block;margin-top:8px">الشهادة على إيه (Appreciation for)<input id="ceR" value="Excellence in Mathematics" oninput="certDraw()" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${['Excellence in Mathematics', 'Outstanding Performance', 'Top Score in the Exam', 'Hard Work and Commitment', 'Excellent Homework'].map(t => `<button type="button" class="chip" onclick="document.getElementById('ceR').value='${t}';certDraw()">${t}</button>`).join('')}</div>
     <label style="display:block;margin-top:8px">التاريخ<input id="ceD" value="${dd}" oninput="certDraw()" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label>
     <canvas id="ceC" width="2256" height="1594" style="width:100%;margin-top:12px;border-radius:10px;box-shadow:0 2px 10px #0002"></canvas>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" onclick="certShare()" style="flex:1">📤 ابعتها (واتساب)</button><button class="btn" onclick="certSave()" style="flex:1">💾 حفظ صورة</button><button class="btn" onclick="certPdf()" style="flex:1">🖨 PDF / طباعة</button></div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" onclick="certShare()" style="flex:1">📤 ابعت المتختارين (واتساب)</button><button class="btn" onclick="certSave()" style="flex:1">💾 حفظ صور</button><button class="btn" onclick="certPdf()" style="flex:1">🖨 PDF واحد لكلهم</button></div></div>`;
   certStu(); }
-function certStu(){ const g = DB.groups.find(x => x.id === document.getElementById('ceG').value) || {students: []}; document.getElementById('ceS').innerHTML = (g.students || []).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join(''); certDraw(); }
+let _ceSel = [], _ceCur = '';
+function certStu(){ const g = DB.groups.find(x => x.id === document.getElementById('ceG').value) || {students: []}; _ceSel = []; _ceCur = ((g.students || [])[0] || {}).id || ''; if (_ceCur) _ceSel = [_ceCur]; certList(); certDraw(); }
+function certList(){ const g = DB.groups.find(x => x.id === document.getElementById('ceG').value) || {students: []};
+  document.getElementById('ceL').innerHTML = (g.students || []).map(s => { const on = _ceSel.includes(s.id); return `<button type="button" onclick="certTog('${s.id}')" style="padding:7px 12px;border-radius:20px;border:2px solid ${on ? '#5B21B6' : 'var(--line)'};background:${on ? '#EDE9FE' : '#fff'};color:#2E1065;font-weight:${on ? 800 : 500};${_ceCur === s.id ? 'outline:3px solid #F28C28;' : ''}" dir="ltr">${on ? '✔ ' : ''}${esc(s.name)}</button>`; }).join('');
+  document.getElementById('ceN').textContent = _ceSel.length ? `متختار ${_ceSel.length} — الشهادة اللي ظاهرة تحت بتاعة الاسم اللي عليه إطار برتقالي` : 'اختار طالب على الأقل'; }
+function certTog(id){ const i = _ceSel.indexOf(id); if (i >= 0 && _ceCur === id) { _ceSel.splice(i, 1); _ceCur = _ceSel[_ceSel.length - 1] || ''; } else { if (i < 0) _ceSel.push(id); _ceCur = id; } certList(); certDraw(); }
+function certAll(on){ const g = DB.groups.find(x => x.id === document.getElementById('ceG').value) || {students: []}; _ceSel = on ? g.students.map(s => s.id) : []; _ceCur = _ceSel[0] || ''; certList(); certDraw(); }
 let _ceImg = null;
 async function certDraw(){ const c = document.getElementById('ceC'); if (!c) return; const x = c.getContext('2d');
   if (!_ceImg) { _ceImg = new Image(); _ceImg.src = 'cert_bg.jpg'; await new Promise(r => { _ceImg.onload = r; _ceImg.onerror = r; }); }
   try { await Promise.all([document.fonts.load('120px "Great Vibes"'), document.fonts.load('700 40px Cairo')]); } catch (e) {}
-  const g = DB.groups.find(z => z.id === document.getElementById('ceG').value), s = g && g.students.find(z => z.id === document.getElementById('ceS').value);
+  const g = DB.groups.find(z => z.id === document.getElementById('ceG').value), s = g && g.students.find(z => z.id === (arguments[0] || _ceCur));
   x.clearRect(0, 0, c.width, c.height); x.drawImage(_ceImg, 0, 0, c.width, c.height); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   const fit = (t, f, max, sz) => { let n = sz; do { x.font = f.replace('#', n); n -= 4; } while (x.measureText(t).width > max && n > 20); };
   const nm = s ? s.name : ''; x.fillStyle = '#4C1D95'; fit(nm, '#px "Great Vibes", "Brush Script MT", cursive', 1040, 118); x.fillText(nm, 1128, 645);
   const rs = document.getElementById('ceR').value.trim(); x.fillStyle = '#7A3E00'; fit(rs, '700 #px Cairo, sans-serif', 1080, 56); x.fillText(rs, 1128, 885);
   x.fillStyle = '#333'; x.font = '600 40px Cairo, sans-serif'; x.fillText(document.getElementById('ceD').value.trim(), 808, 1205);
   x.fillStyle = '#0E3A6B'; fit('Mahmoud Abolsaad', '#px "Great Vibes", "Brush Script MT", cursive', 420, 76); x.fillText('Mahmoud Abolsaad', 1496, 1208); }
-function certName(){ const s = document.getElementById('ceS'); return 'شهادة ' + ((s.options[s.selectedIndex] || {}).text || '').replace(/[^\p{L}\p{N} ]/gu, '').trim(); }
-function certBlob(){ return new Promise(r => document.getElementById('ceC').toBlob(r, 'image/jpeg', 0.92)); }
-async function certSave(){ const b = await certBlob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = certName() + '.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-async function certShare(){ const b = await certBlob(), f = new File([b], certName() + '.jpg', {type: 'image/jpeg'}); if (navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f], title: certName()}); return; } catch (e) { if (e && e.name === 'AbortError') return; } } certSave(); toast('اتحفظت الصورة — ابعتها من الواتساب'); }
-function certPdf(){ const u = document.getElementById('ceC').toDataURL('image/jpeg', 0.95), w = window.open('', '_blank'); if (!w) return toast('اسمح بفتح الصفحات الجديدة'); w.document.write(`<!DOCTYPE html><html><head><title>${esc(certName())}</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;height:100%}img{width:100%;height:100%;object-fit:contain;display:block}</style></head><body><img src="${u}" onload="setTimeout(()=>print(),300)"></body></html>`); w.document.close(); }
+function certName(id){ const g = DB.groups.find(z => z.id === document.getElementById('ceG').value), s = g && g.students.find(z => z.id === id); return 'شهادة ' + ((s && s.name) || '').replace(/[^\p{L}\p{N} ]/gu, '').trim(); }
+/* 30/12: كذا طالب مرة واحدة — بنرسم شهادة لكل واحد ونرجع للي كانت ظاهرة */
+async function certAllOut(kind){ if (!_ceSel.length) return toast('اختار طالب على الأقل'); const c = document.getElementById('ceC'), out = [], keep = _ceCur;
+  for (const id of _ceSel) { await certDraw(id); out.push({id, n: certName(id), b: await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)), u: kind === 'pdf' ? c.toDataURL('image/jpeg', 0.9) : ''}); }
+  await certDraw(keep); return out; }
+async function certSave(){ const L = await certAllOut('img'); if (!L) return; for (const x of L) { const a = document.createElement('a'); a.href = URL.createObjectURL(x.b); a.download = x.n + '.jpg'; a.click(); await new Promise(r => setTimeout(r, 400)); } toast('💾 اتحفظ ' + L.length + ' شهادة'); }
+async function certShare(){ const L = await certAllOut('img'); if (!L) return; const F = L.map(x => new File([x.b], x.n + '.jpg', {type: 'image/jpeg'}));
+  if (navigator.canShare && navigator.canShare({files: F})) { try { await navigator.share({files: F, title: 'شهادات تقدير'}); return; } catch (e) { if (e && e.name === 'AbortError') return; } } certSave(); toast('اتحفظت الصور — ابعتها من الواتساب'); }
+async function certPdf(){ const w = window.open('', '_blank'); if (!w) return toast('اسمح بفتح الصفحات الجديدة'); w.document.write('<p style="font-family:sans-serif;text-align:center;margin-top:40vh">جاري التجهيز…</p>'); const L = await certAllOut('pdf'); if (!L) { w.close(); return; }
+  w.document.open(); w.document.write(`<!DOCTYPE html><html><head><title>شهادات تقدير (${L.length})</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0}.pg{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto}img{max-width:100%;max-height:100%}</style></head><body>${L.map(x => `<div class="pg"><img src="${x.u}"></div>`).join('')}<script>window.onload=()=>setTimeout(()=>print(),400)<\/script></body></html>`); w.document.close(); }
 function shTab(t){ _shT.tab = t; document.querySelectorAll('[data-shpane]').forEach(p => p.style.display = p.dataset.shpane === t ? '' : 'none'); document.querySelectorAll('[data-shtab]').forEach(b => { const on = b.dataset.shtab === t; b.style.background = on ? '#0E3A6B' : '#EEF2F7'; b.style.color = on ? '#fff' : '#0E3A6B'; }); }
 function shGF(c){ _shT.gf = c; _shT.open = -1; shEdit(shCur.id); }
 function shOpen(i){ _shT.open = _shT.open === i ? -1 : i; shEdit(shCur.id); }
