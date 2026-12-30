@@ -124,7 +124,7 @@ button{cursor:pointer}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cairo:wght@600;700&display=swap"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 30/12 و</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 31/12</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1797,7 +1797,7 @@ function certOpen(){ let w = document.getElementById('certM'); if (!w) { w = doc
       <div id="ceL" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:190px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:10px"></div><small id="ceN" class="hint"></small></div>
     <label style="display:block;margin-top:8px">الشهادة على إيه (Appreciation for)<input id="ceR" value="Excellence in Mathematics" oninput="certDraw()" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${['Excellence in Mathematics', 'Outstanding Performance', 'Top Score in the Exam', 'Hard Work and Commitment', 'Excellent Homework'].map(t => `<button type="button" class="chip" onclick="document.getElementById('ceR').value='${t}';certDraw()">${t}</button>`).join('')}</div>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;padding:8px;border-radius:10px;background:#FFF7ED"><input type="checkbox" id="ceP" onchange="certDraw()" style="width:20px;height:20px"> 📷 حط صورة الطالب في الشهادة <small style="color:#F28C28">🆕</small> <small class="hint">(لو حاطط صورة على صفحته — خلي بالك لو هتبعتها في الجروب)</small></label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;padding:8px;border-radius:10px;background:#FFF7ED"><input type="checkbox" id="ceP" onchange="certDraw()" style="width:20px;height:20px"> 📷 حط صورة الطالب في الشهادة <small style="color:#F28C28">🆕</small> <small class="hint">(لو حاطط صورة على صفحته — خلي بالك لو هتبعتها في الجروب)</small></label><div id="cePs" class="hint" style="margin:2px 8px"></div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:6px;padding:8px;border-radius:10px;background:#EEF2F7"><input type="checkbox" id="ceM" checked onchange="certDraw()" style="width:20px;height:20px"> 👨‍🏫 حط صورتي (المستر) في الشهادة <small style="color:#F28C28">🆕</small></label>
     <label style="display:block;margin-top:8px">التاريخ<input id="ceD" value="${dd}" oninput="certDraw()" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></label>
     <canvas id="ceC" width="2256" height="1594" style="width:100%;margin-top:12px;border-radius:10px;box-shadow:0 2px 10px #0002"></canvas>
@@ -1812,9 +1812,11 @@ function certTog(id){ const i = _ceSel.indexOf(id); if (i >= 0 && _ceCur === id)
 function certAll(on){ const g = DB.groups.find(x => x.id === document.getElementById('ceG').value) || {students: []}; _ceSel = on ? g.students.map(s => s.id) : []; _ceCur = _ceSel[0] || ''; certList(); certDraw(); }
 let _ceImg = null, _ceMr = null; const _cePh = {};
 /* 30/12: صورة الطالب من صفحته (السكريبت بيرجعها مع بيانات الصفحة بمفتاح المستر) */
-async function certPhoto(g, s){ const u = portalOf(g, s), tok = (u.split('#')[1] || ''); if (!tok || !SY.url) return null; if (tok in _cePh) return _cePh[tok];
-  _cePh[tok] = null; try { const o = await (await fetch(SY.url + '?s=' + encodeURIComponent(tok) + '&k=' + encodeURIComponent(SY.k) + '&_=' + Date.now())).json(); const ph = o && o.d && o.d.photo;
-    if (ph) { const im = new Image(); im.src = ph; await new Promise(r => { im.onload = r; im.onerror = r; }); if (im.naturalWidth) _cePh[tok] = im; } } catch (e) {} return _cePh[tok]; }
+async function certPhoto(g, s){ const u = portalOf(g, s), tok = (u.split('#')[1] || ''); if (!tok || !SY.url) return null; if (tok in _cePh) { const e = document.getElementById('cePs'); if (e) e.textContent = _cePh[tok] ? '✅ صورة ' + s.name + ' اتحطت' : '📷 ' + s.name + ' لسه ما حطش صورة على صفحته'; return _cePh[tok]; }
+  const st = t => { const e = document.getElementById('cePs'); if (e) e.textContent = t; }; st('⏳ بجيب صورة ' + s.name + '…');
+  try { const o = await (await fetch(SY.url + '?s=' + encodeURIComponent(tok) + '&k=' + encodeURIComponent(SY.k) + '&_=' + Date.now())).json(); const ph = o && o.d && o.d.photo;
+    if (ph) { const im = new Image(); im.src = ph; await new Promise(r => { im.onload = r; im.onerror = r; }); if (im.naturalWidth) { _cePh[tok] = im; st('✅ صورة ' + s.name + ' اتحطت'); return im; } }
+    _cePh[tok] = null; st('📷 ' + s.name + ' لسه ما حطش صورة على صفحته'); } catch (e) { st('⚠️ ما قدرتش أجيب الصورة — النت؟ جرّب تاني'); return null; } return null; }
 async function certDraw(){ const c = document.getElementById('ceC'); if (!c) return; const x = c.getContext('2d');
   if (!_ceImg) { _ceImg = new Image(); _ceImg.src = 'cert_bg.jpg'; await new Promise(r => { _ceImg.onload = r; _ceImg.onerror = r; }); }
   try { await Promise.all([document.fonts.load('120px "Great Vibes"'), document.fonts.load('700 40px Cairo')]); } catch (e) {}
