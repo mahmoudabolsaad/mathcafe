@@ -124,7 +124,7 @@ button{cursor:pointer}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cairo:wght@600;700&display=swap"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 1/1</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 1/1 ب</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -891,7 +891,7 @@ $('#gText').addEventListener('input', () => { try { /* 29/12 (🆕): كود وا
     if (gParsed.kind === 'STUDENTS') { const nw = gParsed.rows.filter(r => !r.g.students.some(x => nk(x.name) === nk(r.name))).length;
       $('#gPrev').innerHTML = `<b>👥 طلبة: ${gParsed.rows.length}</b> (جديد ${nw} · تحديث ${gParsed.rows.length - nw})<br>` + gParsed.rows.map(r => `• ${esc(r.g.name)} – ${esc(r.name)} · ولي الأمر ${esc(r.phone || '—')} · الطالب ${esc(r.sphone || '—')}${r.link ? ' · 📚' : ''}`).join('<br>') + (gParsed.miss.length ? `<br><span style="color:var(--bad)">مش موجود: ${esc(gParsed.miss.join('، '))}</span>` : '');
       $('#gOk').disabled = false; return; }
-    if (gParsed.kind === 'SHELF') { $('#gPrev').innerHTML = '<b>📂 فولدرات صفحة الطالب:</b><br>' + gParsed.F.filter(f => !f.del).map(f => `${esc(f.ic || '📁')} ${esc(f.n)} · ${esc(shWho(f))} · ${f.items.some(i => /^auto:/.test(i.p || '')) ? 'أوتوماتيك من البنك' : f.items.length + ' حاجة'}${(DB.shelf || []).some(x => x.id === f.id) ? ' <small>(هيتحدّث)</small>' : ' <small>(جديد)</small>'}`).join('<br>'); $('#gOk').disabled = false; return; }
+    if (gParsed.kind === 'SHELF') { $('#gPrev').innerHTML = '<b>📂 فولدرات صفحة الطالب:</b><br>' + gParsed.F.filter(f => !f.del).map(f => `${esc(f.ic || '📁')} ${esc(f.n)} · ${esc(shWho(f))} · ${f.items.some(i => i.p === 'auto:review') ? 'أوتوماتيك من البنك' : f.items.length + ' حاجة'}${(DB.shelf || []).some(x => x.id === f.id) ? ' <small>(هيتحدّث)</small>' : ' <small>(جديد)</small>'}`).join('<br>'); $('#gOk').disabled = false; return; }
     if (gParsed.kind === 'PORTALSW') { $('#gPrev').innerHTML = gParsed.on ? '<b>🌐 تشغيل لينك الموقع في رسايل الطلبة وأولياء الأمور</b>' : '<b>🌐 إيقاف لينك الموقع من الرسايل</b>'; $('#gOk').disabled = false; return; }
     if (gParsed.kind === 'PORTAL') { $('#gPrev').innerHTML = `<b>🌐 لينكات صفحات الطلبة على الموقع: ${Object.keys(gParsed.map).length} طالب</b>`; $('#gOk').disabled = false; return; }
     if (gParsed.kind === 'FOLDERS') { $('#gPrev').innerHTML = `<b>📂 لينكات فولدرات أولياء الأمور: ${Object.keys(gParsed.map).length} طالب</b>`; $('#gOk').disabled = false; return; }
@@ -1731,6 +1731,8 @@ async function shShare(fid, k, v, g, nm){ const u = 'https://mahmoudabolsaad.git
   try { await navigator.clipboard.writeText(txt); toast('🔗 اتنسخ اللينك واسمه — ابعتهم للولاد'); } catch (e) { prompt('انسخ ده وابعته للولاد:', txt); } }
 // 28/12 (🆕): التعديل من شكل صفحة الطالب نفسها — iframe لـ student.html?ed=1 والفولدرات بتتبعتله من هنا على طول
 let _ED = null;
+/* 1/1: الواجبات/الامتحانات اللي اتخفت الليلة لكل الصفوف مرة واحدة → تتحول لإخفاء في كل صف لوحده (نفس اللي الولاد شايفينه) */
+function mig11(){ try { if (!DB || !DB.shelf || localStorage.getItem('mc_mig11')) return; let ch = 0; DB.shelf.forEach(f => { if ((f.id === 'sys_hw' || f.id === 'sys_ex') && f.off === true) { f.off = false; f.items = f.items || []; ['m1', 'm2', 'm3', 's1'].forEach(c => { if (!f.items.some(x => x.p === 'auto:fhid:' + c)) f.items.push({id: shId('fh'), t: 'مخفي', p: 'auto:fhid:' + c}); }); ch = 1; } }); localStorage.setItem('mc_mig11', '1'); if (ch) save(); } catch (e) {} }
 function edShelf(g){ const today = new Date().toISOString().slice(0, 10), t0 = f => f.to || {};
   const aud = f => { const t = t0(f); if (f.sys && !(t.g || []).length && !(t.gr || []).length) return true; return (t.g || []).indexOf(g.grade) > -1 || (t.gr || []).indexOf(g.id) > -1; };
   const live = f => !f.off && aud(f) && (!f.from || today >= f.from) && (!f.until || today <= f.until);
@@ -1739,7 +1741,7 @@ function edShelf(g){ const today = new Date().toISOString().slice(0, 10), t0 = f
     items: (f.items || []).filter(i => !f.sys || vis(f)).map(i => ({id: i.id, t: i.t || (/^auto:/.test(i.p || '') ? 'درس' : '(الاسم هيتجاب لوحده)'), v: i.v || '', p: i.p || '', ps: i.ps || '', d: i.d || '', req: !!i.req, off: !!i.off}))})); }
 function edSend(){ if (!_ED) return; const fr = document.getElementById('edFr'); if (fr && fr.contentWindow) fr.contentWindow.postMessage({type: 'mcShelf', shelf: edShelf(_ED.g)}, '*'); }
 function edOpen(code){ /* 28/12: بيفتح صفحة الصف بتاعة المستر (Private mX | Middle X) */ const P = SHG.map(([c, n, gn]) => { const g = DB.groups.find(x => x.name.toLowerCase() === 'private ' + c), s = g && (g.students || []).find(x => x.name === gn); return s && portalOf(g, s) ? {c, n, g, s} : null; }).filter(Boolean);
-  if (!P.length) return toast('صفحات الصفوف مش موجودة في التطبيق'); const E = P.find(x => x.c === code) || P[0], g = E.g, s = E.s, u = portalOf(g, s), i = u.indexOf('#'); _ED = {g};
+  if (!P.length) return toast('صفحات الصفوف مش موجودة في التطبيق'); mig11(); const E = P.find(x => x.c === code) || P[0], g = E.g, s = E.s, u = portalOf(g, s), i = u.indexOf('#'); _ED = {g};
   let w = document.getElementById('edOv'); if (!w) { w = document.createElement('div'); w.id = 'edOv'; w.style.cssText = 'position:fixed;inset:0;z-index:9990;background:#0E3A6B;display:flex;flex-direction:column'; document.body.appendChild(w); }
   if (!(history.state && history.state.ed)) { try { history.pushState({ed: 1}, ''); } catch (e) {} }
   w.hidden = false; w.innerHTML = `<div style="display:flex;gap:8px;align-items:center;padding:8px 10px;color:#fff;flex-wrap:wrap"><button class="btn" onclick="edBack()">→ رجوع</button><button class="btn" onclick="shUndo()" style="background:#FFF7ED;color:#9A3412">↩ رجّع آخر تعديل 🆕</button><b style="flex:1;min-width:140px">✏️ صفحة الطالب — تعديل بالشكل <small style="color:#FDBA74">🆕 جديد</small></b>
@@ -1750,20 +1752,22 @@ function edClose(){ const w = document.getElementById('edOv'); if (w) { w.hidden
 function edGC(){ return ((SHG.find(z => z[2] === (_ED && _ED.g.grade)) || [])[0]) || ''; }
 async function edRevList(gc, f){ if (!SH_BL['rv' + gc]) { const d = await (await fetch('bank_' + gc + '.json', {cache: 'no-cache'})).json(), seen = {}, L = []; d.forEach(x => { if (!seen[x.u]) { seen[x.u] = 1; if (!/^Lesson\s*\d/i.test(x.u) && REV_RX.test(x.u)) L.push(x.u); } }); SH_BL['rv' + gc] = L; }
   const it = (f.items || []).find(x => x.p === 'auto:ord:' + gc); let O = []; try { O = it ? JSON.parse(it.t || '[]') : []; } catch (e) {} return revSort(SH_BL['rv' + gc], O); }
-async function edAct(m){ const f = (DB.shelf || []).find(x => shGoKey(x.id) === m.fold); if (!f) return; if (!['add', 'addAfter', 'share'].includes(m.act)) shSnap(); f.items = f.items || []; const gc = edGC(), H = x => /^auto:(vid|ord|hid):/.test(x.p || '');
-  if (m.act === 'fhide') { f.off = !f.off; save(); toast(f.off ? '🙈 الفولدر اتخفى عن الولاد' : '👁 الفولدر بقى ظاهر للولاد'); return edSend(); }
+async function edAct(m){ const f = (DB.shelf || []).find(x => shGoKey(x.id) === m.fold); if (!f) return; if (!['add', 'addAfter', 'share'].includes(m.act)) shSnap(); f.items = f.items || []; const gc = edGC(), H = x => /^auto:(vid|ord|hid|fhid):/.test(x.p || '');
+  /* 1/1 🆕: الإخفاء لكل صف لوحده — بند p='auto:fhid:<الصف>' للفولدر، و p='auto:hid:<الصف>' t=[ids] للحاجات */
+  const hidT = key => { const P = 'auto:hid:' + gc, i = f.items.findIndex(x => x.p === P); let L = []; try { L = JSON.parse(i >= 0 ? f.items[i].t || '[]' : '[]'); } catch (e) {} const k = L.indexOf(key); if (k < 0) L.push(key); else L.splice(k, 1); if (!L.length && i >= 0) f.items.splice(i, 1); else { const it = {id: i >= 0 ? f.items[i].id : shId('rh'), t: JSON.stringify(L), p: P, d: new Date().toISOString().slice(0, 10)}; if (i >= 0) f.items[i] = it; else f.items.push(it); } toast(k < 0 ? '🙈 اتخفى عن الولاد في الصف ده بس' : '👁 بقى ظاهر للولاد في الصف ده'); };
+  if (m.act === 'fhide') { const P = 'auto:fhid:' + gc, i = f.items.findIndex(x => x.p === P); if (i >= 0) f.items.splice(i, 1); else f.items.push({id: shId('fh'), t: 'مخفي', p: P}); save(); toast(i < 0 ? '🙈 الفولدر اتخفى عن الولاد في الصف ده بس' : '👁 الفولدر بقى ظاهر للولاد في الصف ده'); return edSend(); }
   if (m.act === 'share') { if (/^ar:/.test(m.id || '')) { const u = m.id.slice(3); return shShare(f.id, 'u', u, gc, u); } const it = f.items.find(z => z.id === m.id); return shShare(f.id, 'i', m.id, '', it ? it.t : ''); }
   if (/^ar:/.test(m.id || '')) { const u = m.id.slice(3);
     if (m.act === 'up' || m.act === 'dn') { const U = await edRevList(gc, f), k = U.indexOf(u), j = k + (m.act === 'up' ? -1 : 1); if (k < 0 || j < 0 || j >= U.length) return; [U[k], U[j]] = [U[j], U[k]]; const P = 'auto:ord:' + gc, i = f.items.findIndex(x => x.p === P), it = {id: i >= 0 ? f.items[i].id : shId('ro'), t: JSON.stringify(U), p: P, d: new Date().toISOString().slice(0, 10)}; if (i >= 0) f.items[i] = it; else f.items.push(it); }
     if (m.act === 'vid') { const P = 'auto:vid:' + gc + ':' + u, i = f.items.findIndex(x => x.p === P), v = prompt('🎬 حط لينك فيديو الشرح لـ ' + u + ' ودوس OK.\n(لو عايز تشيل الفيديو: امسح اللينك ودوس OK)', i >= 0 ? f.items[i].v || '' : ''); if (v === null) return; const vv = v.trim();
       if (!vv) { if (i >= 0) f.items.splice(i, 1); } else { const it = {id: i >= 0 ? f.items[i].id : shId('rv'), t: 'فيديو شرح ' + u, v: vv, p: P, d: new Date().toISOString().slice(0, 10)}; if (i >= 0) f.items[i] = it; else f.items.push(it); } }
-    if (m.act === 'hide') { const P = 'auto:hid:' + gc, i = f.items.findIndex(x => x.p === P); let L = []; try { L = JSON.parse(i >= 0 ? f.items[i].t || '[]' : '[]'); } catch (e) {} const k = L.indexOf(u); if (k < 0) L.push(u); else L.splice(k, 1); const it = {id: i >= 0 ? f.items[i].id : shId('rh'), t: JSON.stringify(L), p: P, d: new Date().toISOString().slice(0, 10)}; if (i >= 0) f.items[i] = it; else f.items.push(it); toast(k < 0 ? '🙈 اتخفى عن الولاد' : '👁 بقى ظاهر للولاد'); }
+    if (m.act === 'hide') hidT(u);
     save(); return edSend(); }
   const i = f.items.findIndex(x => x.id === m.id), x = f.items[i];
   if (m.act === 'add' || m.act === 'addAfter') { window._edIns = m.act === 'addAfter' && i >= 0 ? i + 1 : null; shCur = f; _shT = {id: f.id, tab: 'add', gf: '', open: -1}; shEdit(f.id); document.getElementById('shBox').hidden = false; setTimeout(() => { if (gc) shPickG(gc); }, 60); return; }
   if (!x) return;
   if (m.act === 'req') x.req = x.req ? undefined : true;
-  if (m.act === 'hide') { x.off = x.off ? undefined : true; save(); toast(x.off ? '🙈 اتخفى عن الولاد' : '👁 بقى ظاهر للولاد'); return edSend(); }
+  if (m.act === 'hide') { if (x.off) x.off = undefined; else hidT(x.id); save(); return edSend(); }
   if (m.act === 'up' || m.act === 'dn') { let j = i; do { j += m.act === 'up' ? -1 : 1; } while (j >= 0 && j < f.items.length && H(f.items[j])); if (j < 0 || j >= f.items.length) return; [f.items[j], f.items[i]] = [f.items[i], f.items[j]]; }
   if (m.act === 'ren') { const n = prompt('اكتب الاسم الجديد ودوس OK.\n(لو مسحت الاسم، هيتكتب لوحده من الفيديو)', x.t || ''); if (n === null) return; x.t = n.trim(); }
   if (m.act === 'vid') { const FR = /forms\.gle|docs\.google\.com\/forms/i, A = String(x.v || '').split(/\s+/).filter(Boolean), VF = A.filter(u => FR.test(u)); const lv = prompt('🎬 حط لينك فيديو الشرح ودوس OK — لو أكتر من فيديو حط بينهم مسافة.\n(لو عايز تشيل الفيديو: امسح اللينك ودوس OK)', A.filter(u => !FR.test(u)).join(' ')); if (lv === null) return; x.v = (lv.match(/https?:\/\/\S+/g) || []).concat(VF).join('\n'); }
@@ -1855,7 +1859,7 @@ function shEdit(id){ const f = DB.shelf.find(x => x.id === id); if (!f) return s
   const grp = SH_GR.map(gr => { const gs = DB.groups.filter(g => g.grade === gr); return gs.length ? `<div style="font-size:12px;color:var(--muted);margin-top:4px">${SH_GN[gr]}:</div>` + gs.map(g => `<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 8px 2px 0" dir="ltr"><input type="checkbox" data-shgr="${g.id}" ${(f.to.gr || []).includes(g.id) ? 'checked' : ''}> ${esc(g.name)}</label>`).join('') : ''; }).join('');
   const isRev = f.items.some(x => x.p === 'auto:review'), canAdd = !(f.sys && !SH_HOLD.has(f.sys));
   const GC = {m1: ['أولى', '#2563EB'], m2: ['تانية', '#16A34A'], m3: ['تالتة', '#9333EA'], s1: ['ثانوي', '#DC2626']};
-  const vis = f.items.map((x, i) => [x, i]).filter(([x]) => !/^auto:(vid|ord):/.test(x.p || ''));
+  const vis = f.items.map((x, i) => [x, i]).filter(([x]) => !/^auto:(vid|ord|hid|fhid):/.test(x.p || ''));
   const shown = vis.filter(([x]) => !_shT.gf || shGOf(x) === _shT.gf || (/^auto:/.test(x.p || '')));
   const chip = (c, n) => `<button class="btn" onclick="shGF('${c}')" style="padding:6px 12px;${_shT.gf === c ? 'background:#0E3A6B;color:#fff' : ''}">${n}</button>`;
   const row = ([x, i]) => { const c = shGOf(x), auto = /^auto:/.test(x.p || ''), op = _shT.open === i;
@@ -1929,7 +1933,7 @@ function shClick(ev){ const b = ev.target.closest('[data-sh]'); if (!b) { if (ev
     const vv = (v + '\n' + ((document.getElementById('shIQ') || {}).value || '')).match(/https?:\/\/\S+/g)?.join('\n') || '';
     const LK = x => (x.match(/https?:\/\/\S+/g) || []).join('\n');
     f.items.push({id: 'g' + gc + '~' + shId('i'), t, v: vv, p: LK(p), ps: LK(ps) || undefined, d: shToday(), req: r || undefined}); save(); toast('➕ اتضاف'); if (window._edIns != null) { const nw = f.items.pop(); f.items.splice(Math.min(window._edIns, f.items.length), 0, nw); window._edIns = null; save(); } if (_ED) { document.getElementById('shBox').hidden = true; edSend(); return; } _shT.tab = 'in'; _shT.gf = gc; _shT.open = -1; return shEdit(f.id); }
-  if (k === 'iu' || k === 'idn') { const i = +b.dataset.i, H = x => /^auto:(vid|ord):/.test(x.p || ''); let j = i; do { j += k === 'iu' ? -1 : 1; } while (j >= 0 && j < f.items.length && H(f.items[j])); if (j >= 0 && j < f.items.length) { [f.items[j], f.items[i]] = [f.items[i], f.items[j]]; save(); } return shEdit(f.id); }
+  if (k === 'iu' || k === 'idn') { const i = +b.dataset.i, H = x => /^auto:(vid|ord|hid|fhid):/.test(x.p || ''); let j = i; do { j += k === 'iu' ? -1 : 1; } while (j >= 0 && j < f.items.length && H(f.items[j])); if (j >= 0 && j < f.items.length) { [f.items[j], f.items[i]] = [f.items[i], f.items[j]]; save(); } return shEdit(f.id); }
   if (k === 'ien') { const x = f.items[+b.dataset.i]; if (!x) return; const n = prompt('اسم جديد (سيبه فاضي عشان الاسم يتجاب لوحده من الفيديو):', x.t || ''); if (n === null) return; x.t = n.trim(); const FR = /forms\.gle|docs\.google\.com\/forms/i, VA = String(x.v || '').split(/\s+/).filter(Boolean); let VV = VA.filter(u => !FR.test(u)), VF = VA.filter(u => FR.test(u));
     const lv = prompt('لينكات الفيديو — لو أكتر من فيديو افصل بينهم بمسافة (سيبها زي ما هي لو مش عايز تغيّر):', VV.join(' ')); if (lv !== null) VV = lv.match(/https?:\/\/\S+/g) || [];
     x.v = VV.concat(VF).join('\n'); if (!/^auto:/.test(x.p || '')) { const lp = prompt('لينكات الـ PDF من غير حل — افصل بينهم بمسافة:', String(x.p || '').split(/\s+/).join(' ')); if (lp !== null) x.p = (lp.match(/https?:\/\/\S+/g) || []).join('\n'); const ls = prompt('لينكات الـ PDF المحلول — افصل بينهم بمسافة:', String(x.ps || '').split(/\s+/).join(' ')); if (ls !== null) x.ps = (ls.match(/https?:\/\/\S+/g) || []).join('\n') || undefined; } save(); toast('✔ اتعدّل'); return shEdit(f.id); } // 26/12
