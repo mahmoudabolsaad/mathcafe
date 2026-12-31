@@ -183,8 +183,10 @@ const LS=k=>{try{return JSON.parse(localStorage.getItem('mc_'+k+'_'+TOK())||'{}'
 const LSW=(k,o)=>{try{localStorage.setItem('mc_'+k+'_'+TOK(),JSON.stringify(o))}catch(e){}};
 const isNew=d=>{if(!d)return false;const t=Date.parse(d+'T12:00:00');return isFinite(t)&&Date.now()-t<7*864e5};
 const lesOf=t=>{const m=String(t||'').match(/Lesson\s*(\d+)\s*-\s*(\d+)/i);return m?m[1]+'-'+m[2]:''};
+/* 1/1 🆕 الترم التاني: من لينك البنك نفسه (t=2)، ولو مفيش لينك بنك يبقى من الاسم (مكتوب فيه "الترم التاني") */
+const isT2=(t,it)=>{const B=(String((it&&it.p)||'')+'\n'+String((it&&it.ps)||'')).match(/bank\.html\S*/);return B?/[?&]t=2(?!\d)/.test(B[0]):/ترم\s*(ال)?(تاني|ثاني|تانى|ثانى|2|٢)|فصل\s*(الدراسي\s*)?(ال)?(ثاني|تاني|ثانى|تانى)|(2nd|second)\s*term|\bterm\s*2\b/i.test(String(t||''))};
 const qtBtn=(t,it)=>{const P=String((it&&it.p)||''),G=IXG[String(D.grade)];let L=lesOf(t)||((P.match(/[?&]l=(\d+-\d+)/)||[])[1]||''),U='';if(!L){const m=P.match(/[?&]u=([^&\n]+)/);if(m){try{U=decodeURIComponent(m[1])}catch(e){U=m[1]}}}
-  /* 28/12: الامتحان من نفس درس/امتحان الـ PDF اللي في البنك */ return (L||U)&&G&&!HID.has('ix')?`<a class="bq" href="exam.html?s=${encodeURIComponent(TOK())}&${L?'l='+L:'u='+encodeURIComponent(U)}#${G}">🧠 اختبر نفسك</a>`:''};
+  /* 28/12: الامتحان من نفس درس/امتحان الـ PDF اللي في البنك */ return (L||U)&&G&&!HID.has('ix')?`<a class="bq" href="exam.html?s=${encodeURIComponent(TOK())}&${L?'l='+L:'u='+encodeURIComponent(U)}${isT2(t,it)?'&t=2':''}#${G}">🧠 اختبر نفسك</a>`:''};
 const hkT=t=>{const m=String(t||'').match(/Lesson\s*(\d+\s*-\s*\d+)/i);return m?'L'+m[1].replace(/\s/g,''):String(t||'').replace(/\s+/g,' ').trim().toLowerCase()};
 function upHTML(){return (HID.has('exams')?'':exams())+(HID.has('upload')?'':upBtn())}
 const SHF=k=>(D.shelf||[]).filter(f=>f.sys?f.sys===k:(f.into||'')===k);const SYSC=k=>(D.shelf||[]).find(f=>f.sys===k);

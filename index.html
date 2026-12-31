@@ -1933,15 +1933,19 @@ function shClick(ev){ const b = ev.target.closest('[data-sh]'); if (!b) { if (ev
   if (k === 'ix') { if (!confirm('تمسح الحاجة دي من الفولدر؟')) return; f.items.splice(+b.dataset.i, 1); save(); return shEdit(f.id); }
   if (k === 'hide') { shRead(); f.off = f.off ? undefined : true; save(); return shEdit(f.id); }
   if (k === 'del') { if (f.sys) { alert('ده فولدر ثابت — تقدر تخبّيه بس'); return; } if (!confirm('تمسح الفولدر ده وكل اللي جواه؟')) return; DB.shelf = DB.shelf.filter(x => x !== f); save(); return shList(); } }
-const SH_BL = {};
+/* 1/1 🆕 الترم التاني (أولى وتانية وتالتة): دروسه من bank_<الصف>_t2.json بتظهر فوق في نفس القايمة، وقيمتها بتبدأ بـ T2: واللينك بيتزود عليه t=2 */
+const SH_BL = {}, SH_T2 = 'T2:';
 async function shBank(g){ const L = document.getElementById('shBL'); if (!L) return; L.innerHTML = '<option value="">جاري التحميل…</option>';
-  try { if (!SH_BL[g]) { const d = await (await fetch('bank_' + g + '.json')).json(); SH_BL[g] = [...new Set(d.map(x => x.u))].filter(Boolean); }
-    const LS = SH_BL[g].filter(u => /Lesson\s*\d+\s*-\s*\d+/i.test(u)), OT = SH_BL[g].filter(u => !/Lesson\s*\d+\s*-\s*\d+/i.test(u)), O = u => `<option value="${esc(u)}" dir="ltr">${esc(u)}</option>`;
-    /* 28/12: التقييمات والامتحانات كمان، مش الدروس بس */ L.innerHTML = '<option value="">الدرس أو الامتحان…</option><optgroup label="📘 الدروس">' + LS.map(O).join('') + '</optgroup>' + (OT.length ? '<optgroup label="🧾 التقييمات والامتحانات">' + OT.map(O).join('') + '</optgroup>' : ''); } catch(e){ L.innerHTML = '<option value="">البنك مش متاح دلوقتي</option>'; } }
+  const here = () => (document.getElementById('shBG') || {}).value === g /* لو الصف اتغيّر والقايمة لسه بتحمّل */, nm = d => [...new Set(d.map(x => x.u))].filter(Boolean), isL = u => /Lesson\s*\d+\s*-\s*\d+/i.test(u), two = /^m[123]$/.test(g);
+  try { const [T1, S2] = await Promise.all([SH_BL[g] || fetch('bank_' + g + '.json').then(r => r.json()).then(d => SH_BL[g] = nm(d)), two ? fetch('bank_' + g + '_t2.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : []).then(nm).catch(() => []) : []]);
+    if (!here()) return;
+    const G = (n, A, t2) => A.length ? `<optgroup label="${n}">` + A.map(u => `<option value="${t2 ? SH_T2 : ''}${esc(u)}" dir="ltr">${esc(u)}${t2 ? ' · الترم التاني' : ''}</option>`).join('') + '</optgroup>' : '';
+    /* 28/12: التقييمات والامتحانات كمان، مش الدروس بس */ L.innerHTML = '<option value="">الدرس أو الامتحان…</option>' + (!two ? '' : S2.length ? G('📗 دروس الترم التاني 🆕', S2.filter(isL), 1) + G('🧾 تقييمات وامتحانات الترم التاني 🆕', S2.filter(u => !isL(u)), 1) : '<optgroup label="📗 الترم التاني 🆕"><option disabled>⏳ الدروس لسه بتتجهز</option></optgroup>')
+      + G(two ? '📘 دروس الترم الأول' : '📘 الدروس', T1.filter(isL)) + G(two ? '🧾 تقييمات وامتحانات الترم الأول' : '🧾 التقييمات والامتحانات', T1.filter(u => !isL(u))); } catch(e){ if (here()) L.innerHTML = '<option value="">البنك مش متاح دلوقتي</option>'; } }
 function shChange(ev){ const f = shCur; if (!f) return; const t = ev.target;
   if (t.id === 'shBG') { if (t.value) shBank(t.value); return; }
-  if (t.id === 'shBL') { const g = document.getElementById('shBG').value, u = t.value, m = /Lesson\s*(\d+)\s*-\s*(\d+)/i.exec(u || ''); if (!g || !u) return; const base = 'https://mahmoudabolsaad.github.io/mathcafe/bank.html#' + g + (m ? '?l=' + m[1] + '-' + m[2] : '?u=' + encodeURIComponent(u));
-    document.getElementById('shIP').value = base + '&a=0'; document.getElementById('shIS').value = base + '&a=1'; if (!document.getElementById('shIT').value) document.getElementById('shIT').value = u + ' — أسئلة البنك'; toast('📚 اتحطوا اللينكين — دوس ضيفه للفولدر'); return; }
+  if (t.id === 'shBL') { const g = document.getElementById('shBG').value, T2 = t.value.startsWith(SH_T2), u = T2 ? t.value.slice(SH_T2.length) : t.value, m = /Lesson\s*(\d+)\s*-\s*(\d+)/i.exec(u || ''); if (!g || !u) return; const base = 'https://mahmoudabolsaad.github.io/mathcafe/bank.html#' + g + (m ? '?l=' + m[1] + '-' + m[2] : '?u=' + encodeURIComponent(u)) + (T2 ? '&t=2' : '');
+    document.getElementById('shIP').value = base + '&a=0'; document.getElementById('shIS').value = base + '&a=1'; /* 1/1: الاسم اللي اتكتب لوحده بيتغير مع الاختيار، واللي المستر كتبه بإيده ما يتلمسش */ const TI = document.getElementById('shIT'); if (!TI.value || / — أسئلة البنك( · الترم التاني)?$/.test(TI.value)) TI.value = u + ' — أسئلة البنك' + (T2 ? ' · الترم التاني' : ''); toast('📚 اتحطوا اللينكين — دوس ضيفه للفولدر'); return; }
   if (t.dataset.shg) { const a = new Set(f.to.g || []); t.checked ? a.add(t.dataset.shg) : a.delete(t.dataset.shg); f.to.g = [...a]; save(); }
   else if (t.dataset.shgr) { const a = new Set(f.to.gr || []); t.checked ? a.add(t.dataset.shgr) : a.delete(t.dataset.shgr); f.to.gr = [...a]; save(); } }
 document.addEventListener('click', ev => { if (ev.target.closest('#shBtn')) shList(); });
