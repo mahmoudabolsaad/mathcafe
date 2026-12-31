@@ -152,7 +152,7 @@ window.addEventListener('popstate',()=>{if(document.getElementById('vpl'))closeV
 document.addEventListener('click',e=>{const a=e.target.closest('[data-vu]');if(!a)return;e.preventDefault();e.stopPropagation();if(a.dataset.seen){const o=LS('open');o[a.dataset.seen]=1;LSW('open',o)}let u='';try{u=decodeURIComponent(escape(atob(a.dataset.vu)))}catch(x){}playV(u);/* 28/12: تحت الفيديو زراير الـ PDF واختبر نفسك بتوع نفس الكارت */const ic=a.closest('.ic'),w=document.getElementById('vpl');if(ic&&w&&!w.querySelector('.vbar')){const bar=document.createElement('div');bar.className='vbar';ic.querySelectorAll('a.bp, a.bq').forEach(x=>bar.appendChild(x.cloneNode(true)));if(bar.children.length)w.appendChild(bar)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('vpl')){if(history.state&&history.state.v)history.back();else closeV()}});
 /* 23/12 (🆕): فولدر المراجعة الأوتوماتيك — أي امتحان/تقييم/محافظة/نموذج يتضاف للبنك يظهر لوحده (البند p='auto:review') */
-const REVRX=/Assessment|Governorate|Revision|Review|Exam|Model|امتحان|استرشادي|نموذج|Final/i;
+const REVRX=/Assessment|Governorate|Revision|Review|Exam|Model|امتحان|استرشادي|نموذج|Final|Month/i; /* 31/12: + تقييمات الشهور (كتاب التقييمات) (🆕 جديد) */
 const isAuto=f=>(f.items||[]).some(i=>/^auto:/.test(i.p||''));
 function autoCache(){const G=BKG[String(D.grade)]||'';try{return JSON.parse(localStorage.getItem('mc_rev_'+G)||'{}')}catch(e){return{}}}
 function autoItems(){const C=autoCache();return Object.keys(C).map(u=>({id:'ar:'+u,d:C[u]}))}
