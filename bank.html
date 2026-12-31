@@ -91,7 +91,8 @@ function stepsHTML(st){if(!st||!st.length)return '';const g=[];st.forEach(s=>{co
 
 function figH(q){if(!q.fig)return '';if(/^data:image/.test(q.fig))return '<div class="qf"><img src="'+q.fig+'"></div>';return '<div class="qf"><img src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q.fig)+'"></div>'}
 const BG=(location.hash||'#m1').slice(1).split('?')[0]||'m1';
-const T2=/^m[123]$/.test(BG);let TM=1;try{TM=T2&&(/[?&]t=2/.test(location.hash)||localStorage.getItem('mc_tm_'+BG)==='2')?2:1}catch(e){}
+/* 31/12 🆕 لينك درس معين (l أو u) بيفتح ترمه هو — t=2 يعني الترم التاني، من غيرها الترم الأول — مهما كان الطالب مختار إيه قبل كده */
+const T2=/^m[123]$/.test(BG),DL=/[?&][lu]=/.test(location.hash);let TM=1;try{TM=T2&&(/[?&]t=2/.test(location.hash)||(!DL&&localStorage.getItem('mc_tm_'+BG)==='2'))?2:1}catch(e){}
 const TMB=()=>T2?`<div class="tmb"><button type="button" data-tm="1" class="${TM==1?'on':''}">الترم الأول</button><button type="button" data-tm="2" class="${TM==2?'on':''}">الترم التاني <span class="tag">🆕 جديد</span></button></div>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;TM=+b.dataset.tm;try{localStorage.setItem('mc_tm_'+BG,TM)}catch(x){}ld()});
 const EY=u=>HDR(u)||(BG==='m2'&&/ Governorate · |^El-Azhar Exam$/.test(u)); /* 24/12 m2: امتحانات المحافظات جوه امتحانات آخر السنة (🆕 جديد) */
@@ -130,6 +131,7 @@ function deep(){if(!HL)return false;const i=HU?U.indexOf(HU):U.findIndex(u=>new 
  const _l=list;list=function(){_l();if(cur===i)mode()};list();
  const st=document.createElement('style');st.textContent='@media print{.pt{display:block!important}.noprint,header,#toMe,.shw,.chips,.nav{display:none!important}body{background:#fff}.qq{break-inside:avoid}}';document.head.appendChild(st);return true}
 /* 31/12 🆕 الترم الأول / الترم التاني (أولى وتانية وتالتة) — الترم التاني في bank_<g>_t2.json */
-function ld(first){cur=null;fetch('bank_'+BG+(TM==2?'_t2':'')+'.json?'+(TM==2?Date.now():'')).then(r=>r.ok?r.json():[]).then(d=>{B=d;U=[...new Set(B.map(x=>x.u))];if(!(first&&TM==1&&deep()))lessons()}).catch(()=>$a.innerHTML=TMB()+'<div class="empty">البنك مش متاح دلوقتي — افتحه مرة وإنت متصل بالإنترنت</div>')}ld(1);
+/* no-cache: بيسأل عن الجديد كل مرة، بس ما بينزّلش الملف كله تاني لو ما اتغيرش، ومن غير نت يفتح آخر نسخة */
+function ld(first){cur=null;const t=TM;fetch('bank_'+BG+(t==2?'_t2.json':'.json?'),t==2?{cache:'no-cache'}:{}).then(r=>r.ok?r.json():[]).then(d=>{if(t!==TM)return;B=d;U=[...new Set(B.map(x=>x.u))];if(!(first&&deep()))lessons()}).catch(()=>{if(t===TM)$a.innerHTML=TMB()+'<div class="empty">البنك مش متاح دلوقتي — افتحه مرة وإنت متصل بالإنترنت</div>'})}ld(1);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script><script>/* 22/12: زرار الرجوع لصفحة الطالب */(function(){const a=document.getElementById('toMe');if(!a)return;let u='';try{u=localStorage.getItem('mc_me')||''}catch(e){}const q=new URLSearchParams(location.search).get('s');if(q)u='student.html#'+q;if(!u){a.onclick=e=>{e.preventDefault();if(history.length>1)history.back();else window.close()};return}a.href=u;a.onclick=e=>{if(history.length>1&&document.referrer.indexOf('student.html')>-1){e.preventDefault();history.back()}}})();</script></body></html>
