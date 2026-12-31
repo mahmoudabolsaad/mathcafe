@@ -9,7 +9,7 @@ header{background:var(--n);border-bottom:5px solid var(--b);color:#fff;padding:1
 header img{width:38px;height:38px;border-radius:50%;border:2px solid #fff}header b{font-size:19px}header small{display:block;opacity:.85;font-size:12px}
 main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 h2{color:var(--n);font-size:19px;margin:6px 0 4px}.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
-.tag{background:#FFF1E0;color:#C2410C;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin-inline-start:6px}
+.tag{background:#FFF1E0;color:#C2410C;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin-inline-start:6px;white-space:nowrap}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .sec h3{margin:0 0 8px;font-size:15px;color:var(--n)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -48,7 +48,6 @@ h2{color:var(--n);font-size:19px;margin:6px 0 4px}.sub{color:var(--mut);font-siz
 .opts.c4,.opts.c2,.opts.c1{display:block}
 .qt .opts,.fb .opts{display:flex!important;flex-wrap:wrap;gap:6px 28px;margin-top:8px}
 .empty{color:var(--mut);text-align:center;padding:30px}
-.tmb{display:flex;gap:8px;margin:6px 0 12px}.tmb button{flex:1;border:2px solid #4C1D95;background:#fff;color:#4C1D95;font:inherit;font-weight:800;font-size:15px;border-radius:12px;padding:10px}.tmb button.on{background:#4C1D95;color:#fff}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>Math Cafe</b><small>Mr. Mahmoud Abolsaad · امتحان تفاعلي</small></div><a id="toMe" href="#" style="margin-inline-start:auto;flex:none;background:#ffffff26;color:#fff;text-decoration:none;font-weight:800;font-size:14px;border-radius:12px;padding:9px 14px">→ صفحتي</a></header>
 <main id="app"><div class="empty">جاري التحميل…</div></main>
@@ -94,22 +93,19 @@ function stepsHTML(st){if(!st||!st.length)return '';const g=[];st.forEach(s=>{co
 const GN={m1:'أولى إعدادي',m2:'تانية إعدادي',m3:'تالتة إعدادي',s1:'أولى ثانوي'};
 const G=(location.hash.replace('#','')||'m1').replace(/[^a-z0-9]/g,'');
 const TOK=(new URLSearchParams(location.search).get('s')||'').replace(/[^A-Za-z0-9_-]/g,'');
-/* 31/12 🆕 الترم الأول / الترم التاني (أولى وتانية وتالتة) زي البنك — الترم التاني في ix_<g>_t2.json، ودرجاته لوحدها. لينك درس معين (l أو u) = الترم الأول إلا لو فيه t=2 */
-const SP=new URLSearchParams(location.search),T2=/^m[123]$/.test(G);let TM=1;try{TM=T2&&(SP.get('t')==='2'||(!SP.get('l')&&!SP.get('u')&&localStorage.getItem('mc_tmx_'+G)==='2'))?2:1}catch(e){}
-const GK=()=>G+(TM==2?'_t2':'');
-const TMB=()=>T2?'<div class="tmb"><button type="button" data-tm="1" class="'+(TM==1?'on':'')+'">الترم الأول</button><button type="button" data-tm="2" class="'+(TM==2?'on':'')+'">الترم التاني <span class="tag">🆕 جديد</span></button></div>':'';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;TM=+b.dataset.tm;try{localStorage.setItem('mc_tmx_'+G,TM)}catch(x){}load()});
+/* 1/1 🆕 طلب المستر: كل ترم لينكه لوحده زي البنك، ومفيش زرار تبديل (أولى وتانية وتالتة). الترم الأول = exam.html#m2 · الترم التاني = exam.html?t=2#m2 (أسئلته في ix_<g>_t2.json)، ودرجات كل ترم لوحدها */
+const T2=/^m[123]$/.test(G),TM=T2&&new URLSearchParams(location.search).get('t')==='2'?2:1,GK=G+(TM==2?'_t2':''),TMN=!T2?'':TM==2?' · الترم التاني':' · الترم الأول';
 const API='https://script.google.com/macros/s/AKfycbz0KsGkPt3DQHljbcIBsax1xub_RfA-uuJFtUMAQ6VZinbiN00Vghm9-18a41JYsKJn/exec';
 let QS=[],set=[],i=0,ans=[],title='';
 const $=id=>document.getElementById(id),app=$('app');
 const ls={g(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function figH(q){if(!q.fig)return '';if(/^data:image/.test(q.fig))return '<div class="qf"><img src="'+q.fig+'"></div>';return '<div class="qf"><img src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(q.fig)+'"></div>'}
 function home(){
- const best=ls.g('ix_best_'+GK())||{};const groups=[];const m={};
+ const best=ls.g('ix_best_'+GK)||{};const groups=[];const m={};
  QS.forEach(q=>{if(!m[q.u]){m[q.u]=[];groups.push(q.u)}m[q.u].push(q)});
  const unitOf=u=>{const a=u.match(/Lesson (\d+)-/);if(a)return +a[1];const b=u.match(/Unit (One|Two|Three|Four|Five|\d)/);return b?({One:1,Two:2,Three:3,Four:4,Five:5}[b[1]]||+b[1]):9};
  const units={};groups.forEach(u=>{const k=unitOf(u);(units[k]=units[k]||[]).push(u)});
- let h='<h2>🧠 امتحان تفاعلي · '+GN[G]+(TM==2?' · الترم التاني':'')+'<span class="tag">🆕 جديد</span></h2>'+TMB();
+ let h='<h2>🧠 امتحان تفاعلي · '+GN[G]+TMN+'<span class="tag">🆕 جديد</span></h2>';
  if(TM==2&&!QS.length){app.innerHTML=h+'<div class="empty">⏳ أسئلة الترم التاني بتتجهز — الدروس هتنزل هنا واحدة ورا التانية</div>';return}
  h+='<p class="sub">'+(G==='s1'?'حل السؤال في ورقة، وبعدين اعرض الحل وقول بصراحة حليته صح ولا لأ. الحل بيظهر خطوة بخطوة.':'أسئلة الاختيار من متعدد من كتاب المدرسة والتقييمات والنماذج الاسترشادية. اختار الدرس وجاوب. لو اخترت غلط هتقدر تختار تاني لحد ما توصل للصح، وبعدها يظهرلك الحل خطوة بخطوة.')+' <span class="tag">🆕 جديد</span></p>';
  h+='<div class="sec"><div class="chips"><button class="chip all" data-u="*">ابدأ كل الأسئلة ('+QS.length+')</button></div></div>';
@@ -137,7 +133,7 @@ function show(){
 }
 function result(){
  const sc=set.reduce((s,q,k)=>s+(ans[k]&&ans[k].ok&&!ans[k].w.length?1:0),0);const p=Math.round(100*sc/set.length);
- if(title!=='كل الأسئلة'){const best=ls.g('ix_best_'+GK())||{};const o=best[title];if(!o||sc>o[0])best[title]=[sc,set.length];ls.s('ix_best_'+GK(),best)}
+ if(title!=='كل الأسئلة'){const best=ls.g('ix_best_'+GK)||{};const o=best[title];if(!o||sc>o[0])best[title]=[sc,set.length];ls.s('ix_best_'+GK,best)}
  const wr=set.map((q,k)=>[q,k]).filter(([q,k])=>!(ans[k]&&ans[k].ok&&!ans[k].w.length));
  let sent='';if(TOK&&!window.EXLOCK){try{fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify({ix:1,s:TOK,gr:G,t:title+(TM==2?' · الترم التاني':''),sc:sc,of:set.length,w:wr.map(x=>x[0].id)})}).catch(()=>{})}catch(e){}}
  let h='<div class="q res" style="direction:rtl"><div>'+esc(title)+'</div><div class="big">'+sc+' / '+set.length+'</div><p style="margin:0">الدرجة = الأسئلة اللي جاوبتها صح من أول مرة</p><p>'+(p>=90?'🌟 ممتاز جدًا!':p>=75?'👏 شغل حلو، كمّل!':p>=50?'💪 كويس، راجع الأسئلة الغلط':'📚 محتاج تذاكر الدرس ده تاني')+'</p>';
@@ -150,6 +146,6 @@ function result(){
 function quick(){const U=new URLSearchParams(location.search).get('u')||'';if(U){const m=QS.filter(q=>(q.u||q.t||'')===U);if(!m.length)return false;const a=m.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}set=a.slice(0,10);title=U+' · اختبر نفسك';i=0;ans=[];show();return true} /* 28/12: امتحان من امتحان مراجعة في البنك */
  const L=(new URLSearchParams(location.search).get('l')||'').replace(/[^0-9-]/g,'');if(!L)return false;const m=QS.filter(q=>new RegExp('Lesson\\s*'+L.replace('-','\\s*-\\s*')+'(?![0-9])','i').test(q.u||q.t||''));if(!m.length)return false;
  const a=m.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}set=a.slice(0,5);title=(m[0].u||('Lesson '+L))+' · اختبر نفسك';i=0;ans=[];show();return true}
-function load(first){const t=TM;fetch('ix_'+GK()+'.json'+(t==2?'':'?v=1796943091'),t==2?{cache:'no-cache'}:{}).then(r=>t==2&&r.status===404?[]:r.json()).then(d=>{if(t!==TM)return;QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');if(!(first&&quick()))home()}).catch(()=>{if(t===TM)app.innerHTML=TMB()+'<div class="empty">الامتحان ده لسه مش متاح</div>'})}load(1);
+fetch('ix_'+GK+'.json'+(TM==2?'':'?v=1796943091'),TM==2?{cache:'no-cache'}:{}).then(r=>TM==2&&r.status===404?[]:r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');if(!quick())home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
 window.addEventListener('hashchange',()=>location.reload());
 </script><script>/* 22/12: زرار الرجوع لصفحة الطالب */(function(){const a=document.getElementById('toMe');if(!a)return;let u='';try{u=localStorage.getItem('mc_me')||''}catch(e){}const q=new URLSearchParams(location.search).get('s');if(q)u='student.html#'+q;if(!u){a.onclick=e=>{e.preventDefault();if(history.length>1)history.back();else window.close()};return}a.href=u;a.onclick=e=>{if(history.length>1&&document.referrer.indexOf('student.html')>-1){e.preventDefault();history.back()}}})();</script></body></html>
