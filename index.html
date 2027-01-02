@@ -124,7 +124,7 @@ button{cursor:pointer}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cairo:wght@600;700&display=swap"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0E3A6B"><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));</script></head>
 <body>
 <header class="top">
-  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 1/1 و</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
+  <div class="brand"><img id="lg" alt=""><b>Math Cafe</b> <small style="opacity:.7;font-size:11px;margin-inline-start:6px">نسخة 2/1</small> <small id="syncBadge" style="opacity:.8;font-size:11px;margin-inline-start:6px"></small></div>
   <div class="teacher">Mr. Mahmoud Abolsaad</div>
 </header>
 <div class="wrap">
@@ -1766,6 +1766,7 @@ async function edRevList(gc, f){ if (!SH_BL['rv' + gc]) { const d = await (await
 async function edAct(m){ const f = (DB.shelf || []).find(x => shGoKey(x.id) === m.fold); if (!f) return; if (!['add', 'addAfter', 'share'].includes(m.act)) shSnap(); f.items = f.items || []; const gc = edGC(), H = x => /^auto:(vid|ord|hid|fhid):/.test(x.p || '');
   /* 1/1 🆕: الإخفاء لكل صف لوحده — بند p='auto:fhid:<الصف>' للفولدر، و p='auto:hid:<الصف>' t=[ids] للحاجات */
   const hidT = key => { const P = 'auto:hid:' + gc, i = f.items.findIndex(x => x.p === P); let L = []; try { L = JSON.parse(i >= 0 ? f.items[i].t || '[]' : '[]'); } catch (e) {} const k = L.indexOf(key); if (k < 0) L.push(key); else L.splice(k, 1); if (!L.length && i >= 0) f.items.splice(i, 1); else { const it = {id: i >= 0 ? f.items[i].id : shId('rh'), t: JSON.stringify(L), p: P, d: new Date().toISOString().slice(0, 10)}; if (i >= 0) f.items[i] = it; else f.items.push(it); } toast(k < 0 ? '🙈 اتخفى عن الولاد في الصف ده بس' : '👁 بقى ظاهر للولاد في الصف ده'); };
+  if (m.act === 'fshare') { /* 2/1 🆕: لينك واتساب للفولدر كله */ const u = 'https://mahmoudabolsaad.github.io/mathcafe/v.html?' + goH('F|' + m.fold), txt = u + '\n📂 ' + (m.nm || f.n || 'فولدر'); navigator.clipboard.writeText(txt).then(() => toast('🔗 اتنسخ لينك الفولدر — ابعته للولاد')).catch(() => prompt('انسخ ده وابعته للولاد:', txt)); return; }
   if (m.act === 'fhide') { /* 1/1: فولدر ثابت مش موجّه للصف ده (زي ملفات PDF لأولى بس) — نضيف الصف لجمهوره عشان علامة الإخفاء توصل، والحاجات القديمة بتفضل لصفها (gXX~) */ const gn = (SHG.find(z => z[0] === gc) || [])[2], T = f.to = f.to || {}; T.g = T.g || []; if (f.sys && gn && T.g.length && T.g.indexOf(gn) < 0) { shLockOld(); T.g.push(gn); }
   const P = 'auto:fhid:' + gc, i = f.items.findIndex(x => x.p === P); if (i >= 0) f.items.splice(i, 1); else f.items.push({id: shId('fh'), t: 'مخفي', p: P}); save(); toast(i < 0 ? '🙈 الفولدر اتخفى عن الولاد في الصف ده بس' : '👁 الفولدر بقى ظاهر للولاد في الصف ده'); return edSend(); }
   if (m.act === 'share') { if (/^ar:/.test(m.id || '')) { const u = m.id.slice(3); return shShare(f.id, 'u', u, gc, u); } const it = f.items.find(z => z.id === m.id); return shShare(f.id, 'i', m.id, '', it ? it.t : ''); }
