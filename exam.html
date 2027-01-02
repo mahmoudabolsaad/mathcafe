@@ -113,7 +113,7 @@ function home(){
  app.innerHTML=h;
  app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const u=b.dataset.u;set=u==='*'?QS.slice():m[u];title=u==='*'?'كل الأسئلة':u;i=0;ans=[];show()});
 }
-function show(){
+function show(){if(window.WK)return wkShow();
  const q=set[i];const a=ans[i]||(ans[i]={w:[],ok:false});
  let h='<div class="bar"><button class="chip" id="bk" style="direction:rtl">→ الدروس</button><div class="prog"><i style="width:'+(100*i/set.length)+'%"></i></div><span class="cnt">سؤال '+(i+1)+' من '+set.length+'</span></div>';
  h+='<div class="q"><div class="tp">'+esc(q.u)+(q.src?' · <span style="color:#C2410C">'+esc(q.src)+'</span>':'')+'</div>'+figH(q)+'<div class="qt">'+fmt(q.q)+'</div><div class="opts">';
@@ -131,7 +131,7 @@ function show(){
  app.querySelectorAll('.op:not([disabled])').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===q.a)a.ok=true;else a.w.push(k);show()});
  if($('nx'))$('nx').onclick=()=>{i++;show()};if($('fin'))$('fin').onclick=result;
 }
-function result(){
+function result(){if(window.WK)return wkRes();
  const sc=set.reduce((s,q,k)=>s+(ans[k]&&ans[k].ok&&!ans[k].w.length?1:0),0);const p=Math.round(100*sc/set.length);
  if(title!=='كل الأسئلة'){const best=ls.g('ix_best_'+GK)||{};const o=best[title];if(!o||sc>o[0])best[title]=[sc,set.length];ls.s('ix_best_'+GK,best)}
  const wr=set.map((q,k)=>[q,k]).filter(([q,k])=>!(ans[k]&&ans[k].ok&&!ans[k].w.length));
@@ -146,6 +146,28 @@ function result(){
 function quick(){const U=new URLSearchParams(location.search).get('u')||'';if(U){const m=QS.filter(q=>(q.u||q.t||'')===U);if(!m.length)return false;const a=m.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}set=a.slice(0,10);title=U+' · اختبر نفسك';i=0;ans=[];show();return true} /* 28/12: امتحان من امتحان مراجعة في البنك */
  const L=(new URLSearchParams(location.search).get('l')||'').replace(/[^0-9-]/g,'');if(!L)return false;const m=QS.filter(q=>new RegExp('Lesson\\s*'+L.replace('-','\\s*-\\s*')+'(?![0-9])','i').test(q.u||q.t||''));if(!m.length)return false;
  const a=m.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}set=a.slice(0,5);title=(m[0].u||('Lesson '+L))+' · اختبر نفسك';i=0;ans=[];show();return true}
-fetch('ix_'+GK+'.json'+(TM==2?'':'?v=1796943091'),TM==2?{cache:'no-cache'}:{}).then(r=>TM==2&&r.status===404?[]:r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');if(!quick())home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
+/* 2/1 🆕 امتحانات الأسبوع: exam.html?s=TOKEN&wk=1..3#g — 30 سؤال، إجابة واحدة لكل سؤال من غير ما يبان الصح، ومرة واحدة بس، ومفتوح 10:30 بالليل لحد 12:30 */
+const WKD={1:['التلات','2027-01-05T22:30:00+02:00','2027-01-06T00:30:00+02:00'],2:['الأربع','2027-01-06T22:30:00+02:00','2027-01-07T00:30:00+02:00'],3:['الخميس','2027-01-07T22:30:00+02:00','2027-01-08T00:30:00+02:00']};
+window.WK=+(new URLSearchParams(location.search).get('wk')||0);if(!WKD[window.WK])window.WK=0;
+function wkMsg(t){app.innerHTML='<div class="q res" style="direction:rtl;text-align:center"><div style="font-size:20px;font-weight:800">📝 امتحان '+WKD[WK][0]+' · '+(GN[G]||'')+'</div><p style="font-size:17px">'+t+'</p></div>'}
+function wkShow(){const q=set[i],a=ans[i]||(ans[i]={w:[],ok:false});const done=ans.filter(x=>x&&x.p!=null).length;
+ let h='<div class="bar"><div class="prog"><i style="width:'+(100*done/set.length)+'%"></i></div><span class="cnt">سؤال '+(i+1)+' من '+set.length+' · جاوبت '+done+'</span></div>';
+ h+='<div class="q">'+figH(q)+'<div class="qt">'+fmt(q.q)+'</div><div class="opts">';
+ for(let k=0;k<q.o.length;k++)h+='<button class="op'+(a.p===k?' sel':'')+'" data-k="'+k+'" style="'+(a.p===k?'background:#DBEAFE;border-color:#1D4ED8;font-weight:800':'')+'"><span class="l">'+'abcd'[k]+'</span><span>'+fmtLine(q.o[k])+'</span></button>';
+ h+='</div><div class="nav">'+(i>0?'<button class="btn g" id="pv">→ اللي قبله</button>':'')+(i+1<set.length?'<button class="btn" id="nx">اللي بعده ←</button>':'<button class="btn" id="fin" style="background:#15803D">✅ سلّم الامتحان</button>')+'</div></div>';
+ app.innerHTML=h;window.scrollTo(0,0);
+ app.querySelectorAll('.op').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;a.p=k;a.ok=k===q.a;a.w=a.ok?[]:[k];ls.s('wk_ans_'+G+'_'+WK,ans.map(x=>x&&x.p!=null?x.p:null));if(i+1<set.length)setTimeout(()=>{i++;show()},250);else show()});
+ if($('pv'))$('pv').onclick=()=>{i--;show()};if($('nx'))$('nx').onclick=()=>{i++;show()};
+ if($('fin'))$('fin').onclick=()=>{const left=set.length-done;if(left&&!confirm('فاضل '+left+' سؤال من غير إجابة. تسلّم كده؟')){i=ans.findIndex((x,k)=>k<set.length&&!(x&&x.p!=null));if(i<0)i=0;for(let k=0;k<set.length;k++)if(!(ans[k]&&ans[k].p!=null)){i=k;break}show();return}wkRes()}}
+function wkRes(){for(let k=0;k<set.length;k++)if(!ans[k])ans[k]={w:[-1],ok:false};const sc=set.reduce((s,q,k)=>s+(ans[k].ok?1:0),0);
+ const wr=set.filter((q,k)=>!ans[k].ok);if(TOK){try{fetch(API,{method:'POST',mode:'no-cors',body:JSON.stringify({ix:1,s:TOK,gr:G,t:title,sc:sc,of:set.length,w:wr.map(x=>x.id)})}).catch(()=>{})}catch(e){}}
+ ls.s('wk_done_'+G+'_'+WK,[sc,set.length]);
+ app.innerHTML='<div class="q res" style="direction:rtl;text-align:center"><div>'+esc(title)+'</div><div class="big">'+sc+' / '+set.length+'</div><p>'+(sc>=27?'🌟 ممتاز جدًا!':sc>=22?'👏 شغل حلو!':sc>=15?'💪 كويس، راجع الغلط':'📚 محتاج تراجع المنهج ده تاني')+'</p><p>✅ الامتحان اتسلّم والدرجة وصلت للمستر</p></div>'}
+if(window.WK){const MKW=(()=>{try{return !!(localStorage.getItem('mathcafe_tracker_v1_sync')||localStorage.getItem('mc_mk'))}catch(e){return false}})(),W=WKD[WK],now=Date.now(),s0=+new Date(W[1]),e0=+new Date(W[2]),old=ls.g('wk_done_'+G+'_'+WK);title='امتحان '+W[0]+' · مراجعة الأسبوع';document.title='Math Cafe · '+title;
+ if(old)wkMsg('✅ إنت سلّمت الامتحان ده قبل كده<br>درجتك: <b>'+old[0]+' / '+old[1]+'</b>');
+ else if(!MKW&&now<s0)wkMsg('⏰ الامتحان بيفتح '+W[0]+' الساعة 10:30 بالليل');
+ else if(!MKW&&now>=e0+15*6e4)wkMsg('✅ الامتحان خلص (كان لحد 12:30)');
+ else fetch('exw/wk_'+G+'.json?'+Date.now()).then(r=>r.json()).then(d=>{set=d[WK]||[];const sv=ls.g('wk_ans_'+G+'_'+WK)||[];ans=set.map((q,k)=>sv[k]!=null?{p:sv[k],ok:sv[k]===q.a,w:sv[k]===q.a?[]:[sv[k]]}:undefined);i=0;if(!set.length)wkMsg('الامتحان لسه مش جاهز');else show()}).catch(()=>wkMsg('افتح الصفحة تاني وإنت متصل بالإنترنت'));
+} else fetch('ix_'+GK+'.json'+(TM==2?'':'?v=1796943091'),TM==2?{cache:'no-cache'}:{}).then(r=>TM==2&&r.status===404?[]:r.json()).then(d=>{QS=d;document.title='Math Cafe · امتحان تفاعلي · '+(GN[G]||'');if(!quick())home()}).catch(()=>{app.innerHTML='<div class="empty">الامتحان ده لسه مش متاح</div>'});
 window.addEventListener('hashchange',()=>location.reload());
 </script><script>/* 22/12: زرار الرجوع لصفحة الطالب */(function(){const a=document.getElementById('toMe');if(!a)return;let u='';try{u=localStorage.getItem('mc_me')||''}catch(e){}const q=new URLSearchParams(location.search).get('s');if(q)u='student.html#'+q;if(!u){a.onclick=e=>{e.preventDefault();if(history.length>1)history.back();else window.close()};return}a.href=u;a.onclick=e=>{if(history.length>1&&document.referrer.indexOf('student.html')>-1){e.preventDefault();history.back()}}})();</script></body></html>
