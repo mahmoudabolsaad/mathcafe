@@ -363,12 +363,13 @@ window.addEventListener('hashchange',load);load();
 (function(){const GP=['8om6hgJLPg0u','r4YkCfvEaVWj','YrYk9JQhLIu6','BX3OkjQt5EEw'];let M=false;try{M=GP.indexOf(TOK())>-1||!!localStorage.getItem('mathcafe_tracker_v1_sync')}catch(e){}
  if(!M||/[?&]ed=1/.test(location.search))return;
  const cp=t=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{const n=document.createElement('div');n.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;background:#128C7E;color:#fff;padding:10px 16px;border-radius:12px;font-weight:800';n.textContent='🔗 اتنسخ — ابعته للولاد';document.body.appendChild(n);setTimeout(()=>n.remove(),2500)}).catch(()=>prompt('انسخ ده:',t))};
+ /* اسم الفيديو الحقيقي من يوتيوب للرسالة */ const YT={};const ytT=u=>{if(!/youtu\.?be/.test(u))return Promise.resolve('');if(!YT[u])YT[u]=fetch('https://noembed.com/embed?url='+encodeURIComponent(u)).then(r=>r.json()).then(j=>String(j.title||'').trim()).catch(()=>'');return YT[u]};
  const code=iid=>{const G=BKG[String(D.grade)]||'';return /^ar:/.test(iid)?goH('rev_auto|'+iid+'@'+G):goH(FOLD+'|'+iid)};
  const add=()=>{const P=document.getElementById('pane');if(!P||!FOLD||!D)return;P.querySelectorAll('.ic[data-iid]').forEach(c=>{if(c.querySelector('.mlnk'))return;const iid=c.dataset.iid,t=(c.querySelector('.ih b')||{}).firstChild,nm=t?String(t.textContent).trim():'';
   const V=[...c.querySelectorAll('.ib [data-vu], .ib a.bv')].filter((x,k,A)=>A.indexOf(x)===k),base='https://mahmoudabolsaad.github.io/mathcafe/v.html?'+code(iid);
   const w=document.createElement('div');w.className='mlnk';w.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px';
-  const B=(lb,u,msg)=>{const b=document.createElement('button');b.type='button';b.textContent=lb;b.style.cssText='border:2px solid #128C7E;background:#fff;color:#128C7E;font:800 13px Cairo,sans-serif;border-radius:999px;padding:4px 12px;cursor:pointer';b.onclick=e=>{e.stopPropagation();cp(u+'\n'+msg)};w.appendChild(b)};
-  if(V.length>1)V.forEach((x,k)=>B('🔗 لينك فيديو '+(k+1),base+'&n='+(k+1),'▶️ '+nm+' · فيديو '+(k+1)));
-  B(V.length>1?'🔗 لينك الكارت كله':'🔗 لينك',base,(V.length?'▶️ ':'📄 ')+nm);c.appendChild(w)})};
+  const B=(lb,u,msg,vu)=>{const b=document.createElement('button');b.type='button';b.textContent=lb;b._m=msg;if(vu)ytT(vu).then(n=>{if(n)b._m='▶️ '+n});b.style.cssText='border:2px solid #128C7E;background:#fff;color:#128C7E;font:800 13px Cairo,sans-serif;border-radius:999px;padding:4px 12px;cursor:pointer';b.onclick=e=>{e.stopPropagation();cp(u+'\n'+b._m)};w.appendChild(b)};
+  const VU=x=>{if(x.dataset.vu){try{return decodeURIComponent(escape(atob(x.dataset.vu)))}catch(e){}}return x.getAttribute('href')||''};if(V.length>1)V.forEach((x,k)=>B('🔗 لينك فيديو '+(k+1),base+'&n='+(k+1),'▶️ '+nm+' · فيديو '+(k+1),VU(x)));
+  B(V.length>1?'🔗 لينك الكارت كله':'🔗 لينك',base,(V.length?'▶️ ':'📄 ')+nm,V.length===1?VU(V[0]):'');c.appendChild(w)})};
  new MutationObserver(add).observe(document.body,{childList:true,subtree:true})})();</script>
 </body></html>
